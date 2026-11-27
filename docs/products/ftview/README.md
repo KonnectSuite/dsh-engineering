@@ -1,6 +1,6 @@
 # FactoryTalk View ME
 
-`@aryacode/dsh-engineering` ships 52 tools that read a FactoryTalk View ME text export, check its
+`@aryacode/dsh-engineering` ships 53 tools that read a FactoryTalk View ME text export, check its
 structure, compare two exports, author displays and HMI tags into a new export folder, render the screens
 before anyone imports them, package the result for Studio's Graphics Import Export Wizard, and search the
 authored FactoryTalk View corpus.
@@ -15,7 +15,7 @@ and PanelView Plus runtime remain the engineer's steps, not the bundle's.
 | Component id | `ftview` — *FactoryTalk View ME* |
 | Capability class | `offline-file` (it reads an export folder; Studio is used only for discovery, export and import) |
 | Stability | beta, since `v0.4.4` |
-| Tools | 52 in the `ftview_` namespace — 23 read, 25 edit, 3 Studio, 1 documentation |
+| Tools | 53 in the `ftview_` namespace — 23 read, 26 edit, 3 Studio, 1 documentation |
 | Package / entry | `packages/ftview` → `entries/ftview.js` and its edit and Studio rows |
 | Skill | `factorytalk-view` (`packages/ftview/SKILL.md`, 9,500-character budget) |
 | Probe | `ftview_capabilities` |
@@ -75,7 +75,7 @@ wrong one.
 | Documentation | `ftview_docs` | `contents`, `search`, `read`, `status` and `lookup` over the authored corpus (workflow, tags, runtime, errors, what XML cannot prove) plus the installed ME and SE help indexes; installed-help pages are parsed from the local help at call time, never shipped |
 | Snapshots and handover | `ftview_tag_snapshot`, `ftview_alarm_snapshot`, `ftview_studio_export_prepare`, `ftview_studio_export_accept`, `ftview_document`, `ftview_capabilities`, `ftview_apps`, `ftview_export` | write the wizard-identical tag CSV or alarm XML without the wizard; the wizard fallback when the database cannot be read; a handover bundle (`overview.md`, `displays.csv`, `tags.csv`, `bindings.csv`) for a reviewer who never opens Studio |
 | Author | `ftview_draft_display_create`, `ftview_draft_display_add`, `ftview_draft_display_scaffold`, `ftview_draft_screen`, `ftview_draft_popup` | a new display, a copy of an existing one, the shared chrome, a whole screen from a card-and-navigation description, or a modal popup |
-| Edit objects | `ftview_draft_object_add`, `ftview_draft_object_set`, `ftview_draft_object_delete`, `ftview_draft_object_order`, `ftview_draft_display_set`, `ftview_draft_display_attrs`, `ftview_bulk_set`, `ftview_draft_restyle` | add, change, remove or reorder objects; change display settings; the same change across every match in one call; repaint a display in the house theme |
+| Edit objects | `ftview_draft_object_recipe`, `ftview_draft_object_add`, `ftview_draft_object_set`, `ftview_draft_object_delete`, `ftview_draft_object_order`, `ftview_draft_display_set`, `ftview_draft_display_attrs`, `ftview_bulk_set`, `ftview_draft_restyle` | add a ready-made control from a named recipe or add, change, remove or reorder objects by hand; change display settings; the same change across every match in one call; repaint a display in the house theme |
 | Edit tags and alarms | `ftview_draft_tag_upsert`, `ftview_draft_tags`, `ftview_draft_alarm_add`, `ftview_draft_alarm_set`, `ftview_draft_alarm_delete` | upsert one or many HMI tags; add, change or remove an alarm trigger with its message rows |
 | Stage and prove | `ftview_draft_ops`, `ftview_draft_drop`, `ftview_draft_discard`, `ftview_validate`, `ftview_apply`, `ftview_render`, `ftview_verify_import` | inspect or drop a staged operation; schema-validate the draft without writing; write to a new folder; draw the result; prove the import landed |
 | Studio handoff | `ftview_studio_status`, `ftview_studio_preflight`, `ftview_studio_handoff`, `ftview_studio_import_prepare`, `ftview_component_package` | discover installed ME tooling; check the changed files for a manual import; return the ordered import plan; write the `BatchImport.xml` package; package displays for the Add Component Tool |

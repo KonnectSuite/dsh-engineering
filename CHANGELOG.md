@@ -16,6 +16,14 @@
   global-object and parameterized-global reuse patterns), and `alarm-and-tag-snapshot` (the locked tag
   database and the alarm stream-version mismatch, with the wizard fallback). The authored collection grows
   from ten pages to fourteen.
+- **`ftview_draft_object_recipe` authors a ready-made control in one call.** Fourteen named recipes —
+  `backdrop`, `header_band`, `footer_band`, `surface`, `title`, `subtitle`, `label`, `value_readout`, `lamp`,
+  `start_button`, `stop_button`, `reset_button`, `nav_button` and `close_button` — carry the house geometry,
+  palette and font, and the state faces a momentary button needs, so a screen fills with consistent chrome and
+  controls without hand-specifying every attribute. `attributes_json`, `caption`, `states_json` and
+  `connections_json` override any part of the recipe; the same schema vocabulary check `ftview_draft_object_add`
+  runs is applied after the merge, so a recipe cannot stage an element or attribute the installed schema
+  refuses. The edit surface grows from 52 tools to 53.
 
 ### Fixed
 

@@ -30,6 +30,7 @@ import { selectBulk } from './bulk.ts'
 import type { BulkMatch } from './bulk.ts'
 import { screenLayout, type ScreenCard, type ScreenNav, type ScreenSpec } from './screen.ts'
 import { popupLayout, type PopupButton, type PopupSpec } from './popup.ts'
+import { RECIPES, RECIPE_NAMES, resolveRecipe, type ObjectRecipe } from './object-recipes.ts'
 import { composeSheet, findBrowser, renderDisplaySvg, settingsFromXml, writeRender, type RasterImage, type RenderSettings } from '../render-svg.ts'
 import { parseDisplay } from '../model.ts'
 
@@ -336,6 +337,96 @@ export function editTools(session: ViewSession, drafts: EditDrafts, fs: FsServic
       nextValidate(draft.id),
       EDIT_COVERAGE,
     )
+  }
+  /** Validate one object against the installed schema and stage it. Shared by
+   * ftview_draft_object_add and ftview_draft_object_recipe so both enforce the
+   * same vocabulary and the same caption/state-face rules. */
+  const addObjectChecked = (
+    exec: ExecContext | undefined,
+    viewId: string | undefined,
+    display: { readonly file: string },
+    type: string,
+    name: string,
+    attributes: Record<string, string>,
+    caption: string | undefined,
+    states: ReturnType<typeof jsonStates>,
+    animations: ReturnType<typeof jsonAnimations>,
+    connections: Record<string, string>,
+    children: ReturnType<typeof jsonChildren>,
+    parent: string | undefined,
+    index: number | undefined,
+    profileId: string | undefined,
+  ) => {
+    const vocab = vocabulary()
+    if (!vocab.model.displayChildren.includes(type)) {
+      const near = nearNames(type, vocab.model.displayChildren)
+      const hint = PHANTOM_HINTS[type]
+      throw new EngineeringError(
+        'UNKNOWN_OBJECT_TYPE',
+        `${JSON.stringify(type)} is not an element ${vocab.schema} declares for a display.`,
+        hint ?? `Use an element ${vocab.schema} declares. ${near.length > 0 ? `Nearest: ${near.join(', ')}.` : `ftview_object_types lists the ${vocab.model.displayChildren.length} element names the schema declares.`}`,
+        near.length > 0 ? near : vocab.model.displayChildren.slice(0, 12),
+      )
+    }
+    const profile = profileId === undefined ? undefined : profileOf?.(profileId) as {
+      hmi?: { button?: { value: string }[]; fonts?: { value: string }[] }
+    } | undefined
+    if (profile !== undefined) {
+      const cluster = profile.hmi?.button?.[0]?.value
+      if (/button$/iu.test(type) && cluster !== undefined && attributes.width === undefined && attributes.height === undefined) {
+        const [width, height] = cluster.split('x')
+        if (width !== undefined && height !== undefined) {
+          attributes.width = width
+          attributes.height = height
+        }
+      }
+      const font = profile.hmi?.fonts?.[0]?.value
+      if (font !== undefined && attributes.fontFamily === undefined && (/text$/iu.test(type) || /button$/iu.test(type))) attributes.fontFamily = font
+    }
+    for (const [key, value] of [['left', '10'], ['top', '10'], ['width', '100'], ['height', '30']] as const) {
+      if (attributes[key] === undefined) attributes[key] = value
+    }
+    const family = objectFamily(vocab.model, type)
+    if (caption !== undefined && family?.states === true && family.faceCaptionType === undefined) {
+      throw new EngineeringError('INVALID_CAPTION', `${type} carries its words on state faces, and the schema gives this control's faces no <caption> child to hold them.`, 'Write the words on a text object, or choose a control whose faces take captions.')
+    }
+    const checked: [string, string][] = [...Object.entries(attributes)]
+    if (caption !== undefined && family !== undefined && !family.states && !family.captionChild) checked.push(['caption', caption])
+    const childNames: string[] = []
+    if (states !== undefined || family?.states === true) childNames.push('states')
+    if (caption !== undefined && family?.captionChild === true) childNames.push('caption')
+    if (Object.keys(connections).length > 0) childNames.push('connections')
+    if (animations !== undefined) childNames.push('animations')
+    for (const part of children ?? []) childNames.push(part.element)
+    const mismatched = [
+      ...checkDraftObject(vocab.model, type, checked, childNames, { requireAll: false }),
+      ...(states === undefined || family === undefined ? [] : checkStateFaces(family, states)),
+      ...(children === undefined ? [] : children.flatMap(part => checkDraftChild(vocab.model, type, part.element, Object.entries(part.attributes ?? {})))),
+      ...checkDraftCombos(vocab.model, type, checked, childNames, states ?? []),
+    ]
+    if (mismatched.length > 0) {
+      throw new EngineeringError(
+        'SCHEMA_VOCABULARY_MISMATCH',
+        `${type} does not match ${vocab.schema}: ${mismatched.map(finding => finding.message).join(' ')}`,
+        `Correct the object against ${vocab.schema}; ftview_object_types with type="${type}" lists its attributes and children.`,
+        mismatched.map(finding => finding.name),
+      )
+    }
+    const { draft } = stage(exec, viewId, {
+      kind: 'object_add',
+      file: display.file,
+      type,
+      name,
+      attributes,
+      ...(caption === undefined ? {} : { caption }),
+      ...(states === undefined ? {} : { states }),
+      ...(animations === undefined ? {} : { animations }),
+      ...(parent === undefined ? {} : { parent }),
+      ...(index === undefined ? {} : { index }),
+      ...(children === undefined ? {} : { children }),
+      ...(Object.keys(connections).length === 0 ? {} : { connections }),
+    })
+    return staged(draft, draft.operations[draft.operations.length - 1] as EditOperation, profileId)
   }
   return [
     tool({
@@ -818,6 +909,49 @@ export function editTools(session: ViewSession, drafts: EditDrafts, fs: FsServic
       },
     }),
     tool({
+      name: 'ftview_draft_object_recipe',
+      description: `Stage one ready-made display object from a named recipe (${RECIPE_NAMES.join(', ')}). The recipe supplies the object type, house palette, geometry and state faces; attributes_json, caption, states_json, connections_json, animations_json and children_json override any part. Validated against the installed Gfx-ME schema the same way ftview_draft_object_add is. Nothing is written until ftview_apply.`,
+      parameters: object({
+        view_id: VIEW_ID,
+        display: string('Display name as listed by ftview_list.'),
+        recipe: choice('Recipe name from the catalog.', RECIPE_NAMES),
+        name: string('New object name, unique inside the display.'),
+        attributes_json: string('Optional attributes to override the recipe defaults, e.g. {"left":"40","top":"80","width":"160","height":"40"}.'),
+        caption: string('Optional caption to override the recipe caption. Applies to text and caption-child controls (gotoButton, closeButton); stateful buttons carry their words on faces, so pass states_json to change a button label.'),
+        states_json: string('Optional state faces replacing the recipe faces entirely, e.g. [{"stateId":"0","caption":"RUN","backColor":"#24384A"},{"stateId":"1","caption":"RUN","backColor":"#2FA8E0"}].'),
+        connections_json: string('Optional connections as JSON, e.g. {"Value":"SystemRunning"} for a lamp or readout, {"Value":"Main"} for a nav button.'),
+        animations_json: string('Optional animations as JSON, e.g. {"visibility":{"expression":"{AutoRunning} = 0","expressionTrueState":"visible"}}.'),
+        children_json: string('Optional declared parts as JSON, keyed by child element name.'),
+        parent: string('Optional group name to add inside. Omit to add at the display root.'),
+        index: integer('Optional position among siblings, for z-order.', { minimum: 0 }),
+      }, ['display', 'recipe', 'name']),
+      async run(args, exec) {
+        const view = session.require(optionalString(args, 'view_id'), exec)
+        const display = displayOf(view, requiredString(args, 'display'), draftOf(drafts, exec))
+        const recipe = resolveRecipe(requiredString(args, 'recipe'))
+        const attributes = { ...recipe.attributes, ...jsonObject(optionalString(args, 'attributes_json'), 'attributes_json') }
+        const caption = optionalString(args, 'caption') ?? recipe.caption
+        const states = (jsonStates(optionalString(args, 'states_json')) ?? recipe.states) as ReturnType<typeof jsonStates>
+        const connections = { ...recipe.connections, ...jsonObject(optionalString(args, 'connections_json'), 'connections_json') }
+        return addObjectChecked(
+          exec,
+          optionalString(args, 'view_id'),
+          display,
+          recipe.type,
+          requiredString(args, 'name'),
+          attributes,
+          caption,
+          states,
+          jsonAnimations(optionalString(args, 'animations_json')),
+          connections,
+          jsonChildren(optionalString(args, 'children_json')),
+          optionalString(args, 'parent'),
+          optionalInteger(args, 'index'),
+          undefined,
+        )
+      },
+    }),
+    tool({
       name: 'ftview_draft_popup',
       description: 'Stage a modal popup in one call: an onTop display at the size and position given, a title, a wrapped message, and one to three buttons that close the popup or open another display. Creates the display when the export has none with that name. Nothing is written until ftview_apply.',
       parameters: object({
@@ -914,86 +1048,22 @@ export function editTools(session: ViewSession, drafts: EditDrafts, fs: FsServic
       async run(args, exec) {
         const view = session.require(optionalString(args, 'view_id'), exec)
         const display = displayOf(view, requiredString(args, 'display'), draftOf(drafts, exec))
-        const type = requiredString(args, 'type')
-        const vocab = vocabulary()
-        if (!vocab.model.displayChildren.includes(type)) {
-          const near = nearNames(type, vocab.model.displayChildren)
-          const hint = PHANTOM_HINTS[type]
-          throw new EngineeringError(
-            'UNKNOWN_OBJECT_TYPE',
-            `${JSON.stringify(type)} is not an element ${vocab.schema} declares for a display.`,
-            hint ?? `Use an element ${vocab.schema} declares. ${near.length > 0 ? `Nearest: ${near.join(', ')}.` : `ftview_object_types lists the ${vocab.model.displayChildren.length} element names the schema declares.`}`,
-            near.length > 0 ? near : vocab.model.displayChildren.slice(0, 12),
-          )
-        }
-        const attributes = { ...jsonObject(args.attributes_json, 'attributes_json') }
-        const profileId = optionalString(args, 'profile_id')
-        const profile = profileId === undefined ? undefined : profileOf?.(profileId) as {
-          hmi?: { button?: { value: string }[]; fonts?: { value: string }[] }
-        } | undefined
-        if (profile !== undefined) {
-          const cluster = profile.hmi?.button?.[0]?.value
-          if (/button$/iu.test(type) && cluster !== undefined && attributes.width === undefined && attributes.height === undefined) {
-            const [width, height] = cluster.split('x')
-            if (width !== undefined && height !== undefined) {
-              attributes.width = width
-              attributes.height = height
-            }
-          }
-          const font = profile.hmi?.fonts?.[0]?.value
-          if (font !== undefined && attributes.fontFamily === undefined && (/text$/iu.test(type) || /button$/iu.test(type))) attributes.fontFamily = font
-        }
-        for (const [key, value] of [['left', '10'], ['top', '10'], ['width', '100'], ['height', '30']] as const) {
-          if (attributes[key] === undefined) attributes[key] = value
-        }
-        const caption = optionalString(args, 'caption')
-        const states = jsonStates(optionalString(args, 'states_json'))
-        const animations = jsonAnimations(optionalString(args, 'animations_json'))
-        const connections = jsonObject(optionalString(args, 'connections_json'), 'connections_json')
-        const children = jsonChildren(optionalString(args, 'children_json'))
-        const parent = optionalString(args, 'parent')
-        const index = optionalInteger(args, 'index')
-        const family = objectFamily(vocab.model, type)
-        if (caption !== undefined && family?.states === true && family.faceCaptionType === undefined) {
-          throw new EngineeringError('INVALID_CAPTION', `${type} carries its words on state faces, and the schema gives this control's faces no <caption> child to hold them.`, 'Write the words on a text object, or choose a control whose faces take captions.')
-        }
-        const checked: [string, string][] = [...Object.entries(attributes)]
-        if (caption !== undefined && family !== undefined && !family.states && !family.captionChild) checked.push(['caption', caption])
-        const childNames: string[] = []
-        if (states !== undefined || family?.states === true) childNames.push('states')
-        if (caption !== undefined && family?.captionChild === true) childNames.push('caption')
-        if (Object.keys(connections).length > 0) childNames.push('connections')
-        if (animations !== undefined) childNames.push('animations')
-        for (const part of children ?? []) childNames.push(part.element)
-        const mismatched = [
-          ...checkDraftObject(vocab.model, type, checked, childNames, { requireAll: false }),
-          ...(states === undefined || family === undefined ? [] : checkStateFaces(family, states)),
-          ...(children === undefined ? [] : children.flatMap(part => checkDraftChild(vocab.model, type, part.element, Object.entries(part.attributes ?? {})))),
-          ...checkDraftCombos(vocab.model, type, checked, childNames, states ?? []),
-        ]
-        if (mismatched.length > 0) {
-          throw new EngineeringError(
-            'SCHEMA_VOCABULARY_MISMATCH',
-            `${type} does not match ${vocab.schema}: ${mismatched.map(finding => finding.message).join(' ')}`,
-            `Correct the object against ${vocab.schema}; ftview_object_types with type="${type}" lists its attributes and children.`,
-            mismatched.map(finding => finding.name),
-          )
-        }
-        const { draft } = stage(exec, optionalString(args, 'view_id'), {
-          kind: 'object_add',
-          file: display.file,
-          type,
-          name: requiredString(args, 'name'),
-          attributes,
-          ...(caption === undefined ? {} : { caption }),
-          ...(states === undefined ? {} : { states }),
-          ...(animations === undefined ? {} : { animations }),
-          ...(parent === undefined ? {} : { parent }),
-          ...(index === undefined ? {} : { index }),
-          ...(children === undefined ? {} : { children }),
-          ...(Object.keys(connections).length === 0 ? {} : { connections }),
-        })
-        return staged(draft, draft.operations[draft.operations.length - 1] as EditOperation, profileId)
+        return addObjectChecked(
+          exec,
+          optionalString(args, 'view_id'),
+          display,
+          requiredString(args, 'type'),
+          requiredString(args, 'name'),
+          { ...jsonObject(args.attributes_json, 'attributes_json') },
+          optionalString(args, 'caption'),
+          jsonStates(optionalString(args, 'states_json')),
+          jsonAnimations(optionalString(args, 'animations_json')),
+          jsonObject(optionalString(args, 'connections_json'), 'connections_json'),
+          jsonChildren(optionalString(args, 'children_json')),
+          optionalString(args, 'parent'),
+          optionalInteger(args, 'index'),
+          optionalString(args, 'profile_id'),
+        )
       },
     }),
     tool({

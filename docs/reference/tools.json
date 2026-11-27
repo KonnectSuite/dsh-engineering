@@ -125,6 +125,7 @@
     "ftview_draft_display_create",
     "ftview_draft_display_scaffold",
     "ftview_draft_screen",
+    "ftview_draft_object_recipe",
     "ftview_draft_popup",
     "ftview_draft_object_add",
     "ftview_draft_object_set",
@@ -410,6 +411,7 @@
         "ftview_draft_display_create",
         "ftview_draft_display_scaffold",
         "ftview_draft_screen",
+        "ftview_draft_object_recipe",
         "ftview_draft_popup",
         "ftview_draft_object_add",
         "ftview_draft_object_set",
@@ -425,7 +427,7 @@
         "ftview_apply",
         "ftview_render"
       ],
-      "contextChars": 26903
+      "contextChars": 29516
     },
     {
       "product": "FactoryTalk View",
@@ -499,14 +501,14 @@
     }
   ],
   "context": {
-    "characters": 152749,
+    "characters": 155362,
     "byProduct": {
       "L5X": 55453,
       "Migration": 10825,
       "PLC-5": 10922,
       "RSLogix 500": 6761,
       "Engineering resources": 1474,
-      "FactoryTalk View": 48826,
+      "FactoryTalk View": 51439,
       "MotionWorks IEC": 18488
     }
   }
