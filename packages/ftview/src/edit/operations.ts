@@ -9,7 +9,7 @@
  */
 
 import { EngineeringError } from '../core.ts'
-import { splitCsv } from '../model.ts'
+import { splitCsv, delimiterOf } from '../model.ts'
 import { decodeEntities, findNamed, firstChildOfType, insertChild, parseDisplayTree, removeNode, renderElement, setAttribute as setNodeAttribute, type DisplayNode, type DisplayTree } from '../display-tree.ts'
 import { defaultSchemaVersion } from '../schema.ts'
 import { displayType, domainText, FACE_FIELDS, faceFieldHome, objectFamily, stateIdAllowed, type ObjectFamily, type SchemaAttribute, type SchemaModel, type SchemaType } from '../xsd.ts'
@@ -30,12 +30,82 @@ export interface DisplayAddOperation {
   readonly name: string
 }
 
-/** Insert or update one HMI tag row. */
+/** Insert or update one HMI tag row, setting any wizard CSV columns the caller provides. */
 export interface TagUpsertOperation {
   readonly kind: 'tag_upsert'
   readonly name: string
   readonly description?: string
   readonly type?: string
+  readonly readOnly?: string
+  readonly dataSource?: string
+  readonly security?: string
+  readonly alarmed?: string
+  readonly nativeType?: string
+  readonly valueType?: string
+  readonly min?: string
+  readonly max?: string
+  readonly initial?: string
+  readonly scale?: string
+  readonly offset?: string
+  readonly deadBand?: string
+  readonly units?: string
+  readonly offLabel?: string
+  readonly onLabel?: string
+  readonly initialLabel?: string
+  readonly lengthString?: string
+  readonly initialString?: string
+  readonly retentive?: string
+  readonly address?: string
+}
+
+/**
+ * Each updatable tag field paired with the wizard CSV column it writes.
+ *
+ * Column names match `tagdb.ts` `HEADER` exactly so a full 29-column export and a
+ * short legacy fixture resolve the same way; a field whose column is absent from the
+ * file is reported rather than silently dropped.
+ */
+const TAG_COLUMNS: ReadonlyArray<readonly [keyof TagUpsertOperation, string]> = [
+  ['type', 'Tag Type'],
+  ['description', 'Tag Description'],
+  ['readOnly', 'Read Only'],
+  ['dataSource', 'Data Source'],
+  ['security', 'Security Code'],
+  ['alarmed', 'Alarmed'],
+  ['nativeType', 'Native Type'],
+  ['valueType', 'Value Type'],
+  ['min', 'Min Analog'],
+  ['max', 'Max Analog'],
+  ['initial', 'Initial Analog'],
+  ['scale', 'Scale'],
+  ['offset', 'Offset'],
+  ['deadBand', 'DeadBand'],
+  ['units', 'Units'],
+  ['offLabel', 'Off Label Digital'],
+  ['onLabel', 'On Label Digital'],
+  ['initialLabel', 'Initial Digital'],
+  ['lengthString', 'Length String'],
+  ['initialString', 'Initial String'],
+  ['retentive', 'Retentive'],
+  ['address', 'Address'],
+]
+
+/** The updatable tag field names, excluding `kind` and `name`. */
+export const TAG_UPSERT_FIELDS: readonly (keyof TagUpsertOperation)[] = TAG_COLUMNS.map(([field]) => field)
+
+/**
+ * Pull the tag columns present on a loose record (tool args or a JSON entry).
+ *
+ * Non-string values are ignored so a malformed entry cannot smuggle a number into a
+ * CSV cell; an empty string is kept, since blanking a column is a legitimate edit.
+ */
+export function tagFields(source: Record<string, unknown>): Partial<Omit<TagUpsertOperation, 'kind' | 'name'>> {
+  const fields: Record<string, string> = {}
+  for (const field of TAG_UPSERT_FIELDS) {
+    const value = source[field]
+    if (typeof value === 'string') fields[field] = value
+  }
+  return fields
 }
 
 /** Add one alarm trigger, with its first message row, to an Alarms.xml. */
@@ -190,9 +260,9 @@ export function escapeAttribute(value: string): string {
     .replaceAll('\n', '&#xA;')
 }
 
-/** Escape one CSV cell when it needs quoting. */
-export function encodeCell(value: string): string {
-  return /[";\r\n]/u.test(value) ? `"${value.replaceAll('"', '""')}"` : value
+/** Escape one CSV cell when it needs quoting, honouring the row's separator. */
+export function encodeCell(value: string, delimiter: ',' | ';' = ';'): string {
+  return /["\r\n]/u.test(value) || value.includes(delimiter) ? `"${value.replaceAll('"', '""')}"` : value
 }
 
 /** One tag span found in the document. */
@@ -288,29 +358,55 @@ export function upsertTag(csv: string, tag: TagUpsertOperation): string {
   if (versionIndex < 0) {
     throw new EngineeringError('TAG_CSV_MISSING', 'The tag CSV has no `###002` version line.', 'Pass an export whose tag file is the documented CSV export.')
   }
-  const headerIndex = lines.findIndex((line, index) => index > versionIndex && line.trim() !== '')
-  if (headerIndex < 0) throw new EngineeringError('TAG_CSV_MISSING', 'The tag CSV has no header row.', 'Re-export the HMI tag database as a CSV.')
-  const header = splitCsv(lines[headerIndex] as string).map(cell => cell.trim())
+  // The wizard writes the header BEFORE the version line, then `;` comment sections
+  // and folder rows; older files put the header after it. Find the header the same
+  // way `parseTagCsv` does so a real export is edited, not mistaken for a section.
+  const isComment = (line: string): boolean => line.trimStart().startsWith(';')
+  const headerCells = (line: string): string[] => splitCsv(line).map((cell, index) => {
+    const trimmed = cell.trim()
+    return index === 0 ? trimmed.replace(/^;/u, '').trim() : trimmed
+  })
+  const before = lines.slice(0, versionIndex).findIndex(line => headerCells(line).includes('Tag Name'))
+  const after = lines.findIndex((line, index) => index > versionIndex && line.trim() !== '' && !isComment(line) && headerCells(line).includes('Tag Name'))
+  const headerIndex = before >= 0 ? before : after
+  if (headerIndex < 0) throw new EngineeringError('TAG_CSV_MISSING', 'The tag CSV has no header row with a `Tag Name` column.', 'Re-export the HMI tag database as a CSV.')
+  const header = headerCells(lines[headerIndex] as string)
+  const delimiter = delimiterOf(lines[headerIndex] as string)
   const nameIndex = header.indexOf('Tag Name')
-  if (nameIndex < 0) throw new EngineeringError('TAG_CSV_MISSING', 'The tag CSV header has no `Tag Name` column.', 'Re-export the HMI tag database as a CSV.')
-  const descriptionIndex = header.indexOf('Tag Description')
   const typeIndex = header.indexOf('Tag Type')
-  if (tag.description !== undefined && descriptionIndex < 0) throw new EngineeringError('TAG_CSV_UNSUPPORTED', 'This tag CSV has no `Tag Description` column.', 'Set only the type, or re-export with descriptions enabled.')
-  if (tag.type !== undefined && typeIndex < 0) throw new EngineeringError('TAG_CSV_UNSUPPORTED', 'This tag CSV has no `Tag Type` column.', 'Set only the description, or re-export with tag types.')
-  const rowIndex = lines.findIndex((line, index) => index > headerIndex && line.trim() !== '' && (splitCsv(line)[nameIndex] ?? '').trim() === tag.name)
+  // Resolve every column the caller asked to set up front so a missing one is a
+  // clear error, not a half-written row.
+  const columnIndex = new Map<keyof TagUpsertOperation, number>()
+  for (const [field, columnName] of TAG_COLUMNS) {
+    if (tag[field] === undefined) continue
+    const index = header.indexOf(columnName)
+    if (index < 0) {
+      throw new EngineeringError('TAG_CSV_UNSUPPORTED', `This tag CSV has no \`${columnName}\` column, so ${field} cannot be set.`, 'Re-export with that column enabled, or omit the field.')
+    }
+    columnIndex.set(field, index)
+  }
+  const provided: Array<[number, string]> = []
+  for (const [field, index] of columnIndex) provided.push([index, tag[field] as string])
+  // Match a tag row, not a folder row that shares the name: skip rows whose Tag Type
+  // cell is the folder marker `F`.
+  const rowIndex = lines.findIndex((line, index) => {
+    if (index <= headerIndex || line.trim() === '' || isComment(line)) return false
+    const cells = splitCsv(line)
+    if ((cells[nameIndex] ?? '').trim() !== tag.name) return false
+    return typeIndex < 0 || (cells[typeIndex] ?? '').trim().toUpperCase() !== 'F'
+  })
   if (rowIndex >= 0) {
     const cells = splitCsv(lines[rowIndex] as string)
-    if (tag.description !== undefined) cells[descriptionIndex] = tag.description
-    if (tag.type !== undefined) cells[typeIndex] = tag.type
-    lines[rowIndex] = cells.map(encodeCell).join(';')
+    for (const [index, value] of provided) cells[index] = value
+    lines[rowIndex] = cells.map(cell => encodeCell(cell, delimiter)).join(delimiter)
     return lines.join(eol)
   }
   const cells = new Array<string>(header.length).fill('')
   cells[nameIndex] = tag.name
-  if (tag.description !== undefined) cells[descriptionIndex] = tag.description
-  if (tag.type !== undefined) cells[typeIndex] = tag.type
-  if (lines.length > 0 && lines[lines.length - 1] === '') lines.splice(lines.length - 1, 0, cells.map(encodeCell).join(';'))
-  else lines.push(cells.map(encodeCell).join(';'))
+  for (const [index, value] of provided) cells[index] = value
+  const row = cells.map(cell => encodeCell(cell, delimiter)).join(delimiter)
+  if (lines.length > 0 && lines[lines.length - 1] === '') lines.splice(lines.length - 1, 0, row)
+  else lines.push(row)
   return lines.join(eol)
 }
 

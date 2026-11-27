@@ -4,7 +4,7 @@
 
 The engineering bundle registers **167 tools** for L5X and Migration and PLC-5 and RSLogix 500 and Engineering resources and FactoryTalk View and MotionWorks IEC. Each tool answers with a summary,
 structured data and suggested next calls; expected failures return a code, a message and a fix.
-Those 167 definitions total **150820 characters** of model-visible JSON — name, description and
+Those 167 definitions total **152630 characters** of model-visible JSON — name, description and
 parameter schema — which is the cost the [component contract](components.md) budgets for a default-on row.
 See [Examples](../examples.md) for end-to-end usage and the [README](../../README.md) for components and switches.
 
@@ -1351,23 +1351,43 @@ Stage a new display by copying an existing display file under a new name. Nothin
 
 #### `ftview_draft_tag_upsert`
 
-Stage one HMI tag update: change an existing row's description or type, or append a new tag row. Nothing is written until ftview_apply.
+Stage one HMI tag update across any wizard CSV columns: change an existing row or append a new tag with its type, description, read-only flag, data source, security code, alarm flag, native/value type, analog limits and scale, digital labels, string length, retentive flag and device address. Nothing is written until ftview_apply.
 
 | Parameter | Type | Required | Meaning |
 |---|---|---|---|
 | `view_id` | string | no | View handle returned by ftview_open. Omit when exactly one export is open in this chat. |
 | `name` | string | yes | Tag name. Example: "StartPB". |
-| `description` | string | no | New tag description. Example: "Start pushbutton". |
-| `type` | string | no | New tag type. Example: "A" for analog or "D" for digital. |
+| `description` | string | no | Tag description. Example: "Start pushbutton". |
+| `type` | string | no | Tag type letter: "A" analog, "D" digital, "S" string, "B" block. |
+| `readOnly` | string | no | Read-only flag: "T" or "F". |
+| `dataSource` | string | no | Data source: "M" memory tag, "D" device/PLC tag. |
+| `security` | string | no | Security code, blank for none. |
+| `alarmed` | string | no | Alarmed flag: "T" or "F". |
+| `nativeType` | string | no | Analog native type letter, e.g. "I" integer, "F" float. |
+| `valueType` | string | no | Analog value type letter, e.g. "L" long, "F" float. |
+| `min` | string | no | Minimum analog value. |
+| `max` | string | no | Maximum analog value. |
+| `initial` | string | no | Initial analog value. |
+| `scale` | string | no | Display scale factor. |
+| `offset` | string | no | Display offset. |
+| `deadBand` | string | no | Alarm dead band. |
+| `units` | string | no | Engineering units label. |
+| `offLabel` | string | no | Digital OFF label. |
+| `onLabel` | string | no | Digital ON label. |
+| `initialLabel` | string | no | Digital initial label. |
+| `lengthString` | string | no | String tag length. |
+| `initialString` | string | no | String tag initial value. |
+| `retentive` | string | no | Retentive flag for a memory tag: "0" or "1". |
+| `address` | string | no | Device address, e.g. "PLC::[Program]:Tag". |
 
 #### `ftview_draft_tags`
 
-Stage many HMI tag updates in one call: each entry changes an existing row description or type, or appends a new row. Nothing is written until ftview_apply.
+Stage many HMI tag updates in one call: each entry sets any wizard CSV columns on an existing row or appends a new row. Nothing is written until ftview_apply.
 
 | Parameter | Type | Required | Meaning |
 |---|---|---|---|
 | `view_id` | string | no | View handle returned by ftview_open. Omit when exactly one export is open in this chat. |
-| `tags_json` | string | yes | Tags as JSON, e.g. [{"name":"SP_Start","description":"Start setpoint","type":"A"},{"name":"StartPB","description":"Start pushbutton"}]. |
+| `tags_json` | string | yes | Tags as JSON, e.g. [{"name":"SP_Start","description":"Start setpoint","type":"A","dataSource":"M","retentive":"1"},{"name":"StartPB","description":"Start pushbutton","type":"D","address":"PLC::[MainProgram]:CMD_Start"}]. |
 
 #### `ftview_draft_discard`
 

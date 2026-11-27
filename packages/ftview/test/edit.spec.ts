@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { harness } from './harness.ts'
-import { addObject, renameDisplay, setObject } from '../src/edit/operations.ts'
+import { addObject, renameDisplay, setObject, upsertTag } from '../src/edit/operations.ts'
 import { targetPath } from '../src/core.ts'
 import type { Application } from '../src/model.ts'
+import { parseTagCsv } from '../src/model.ts'
 import type { EditDraft } from '../src/edit/drafts.ts'
 import type { SchemaModel } from '../src/xsd.ts'
 import { verifyDraft } from '../src/edit/verify-draft.ts'
@@ -763,5 +764,72 @@ describe('verify against a hand-made export', () => {
     })
     expect(verified.error).toBeUndefined()
     expect(verified.summary).toContain('0/1 display(s) match')
+  })
+})
+
+describe('full-row tag authoring', () => {
+  // A wizard export: header BEFORE the version line, comma-separated with a leading
+  // ';' comment, folder rows marked "F", then quoted tag rows under a ";Tag Section".
+  const WIZARD = [
+    ';Tag Type, Tag Name, Tag Description, Read Only, Data Source, Security Code, Alarmed, Native Type, Value Type, Min Analog, Max Analog, Initial Analog, Scale, Offset, DeadBand, Units, Off Label Digital, On Label Digital, Initial Digital, Length String, Initial String, Retentive, Address',
+    ';###002 - THIS LINE CONTAINS VERSION INFORMATION. DO NOT REMOVE!!!',
+    '',
+    ';Folders Section (Must define folders before tags)',
+    '"F","Machine1","Machine folder","F"',
+    '',
+    ';Tag Section',
+    '"A","Speed","Motor speed","F","D","","F","I","L","0","100","0","1","0","0","rpm","","","","","","0","PLC::[Prog]:Speed"',
+    '',
+  ].join('\r\n')
+
+  /** The tag rows a written CSV parses back to, keyed by header name. */
+  const rowsOf = (csv: string): Map<string, Record<string, string>> => {
+    const parsed = parseTagCsv(csv)
+    const map = new Map<string, Record<string, string>>()
+    for (const row of parsed.rows) map.set(row.raw['Tag Name'] ?? '', row.raw)
+    return map
+  }
+
+  it('writes a full analog row that parses back with every column set', () => {
+    const next = upsertTag(WIZARD, {
+      kind: 'tag_upsert', name: 'Level', type: 'A', description: 'Tank level', readOnly: 'F', dataSource: 'D',
+      alarmed: 'T', nativeType: 'F', valueType: 'F', min: '0', max: '100', initial: '50', scale: '1', offset: '0', deadBand: '2', units: '%', retentive: '0', address: 'PLC::[Prog]:Level',
+    })
+    // The header stays the wizard's comma header, never rewritten to semicolons.
+    expect(next.split('\r\n')[0]).toContain('Tag Type, Tag Name')
+    const level = rowsOf(next).get('Level')
+    expect(level).toBeDefined()
+    expect(level?.['Tag Description']).toBe('Tank level')
+    expect(level?.['Units']).toBe('%')
+    expect(level?.['Address']).toBe('PLC::[Prog]:Level')
+    expect(level?.['Max Analog']).toBe('100')
+    // The folder row is never mistaken for the header and stays intact.
+    expect(next).toContain('"F","Machine1","Machine folder","F"')
+  })
+
+  it('updates description and address on an existing wizard row without touching other columns', () => {
+    const next = upsertTag(WIZARD, { kind: 'tag_upsert', name: 'Speed', description: 'Motor rpm', address: 'PLC::[Prog]:RPM' })
+    const speed = rowsOf(next).get('Speed')
+    expect(speed?.['Tag Description']).toBe('Motor rpm')
+    expect(speed?.['Address']).toBe('PLC::[Prog]:RPM')
+    // Untouched cells survive the round-trip: units and the analog maximum remain.
+    expect(speed?.['Units']).toBe('rpm')
+    expect(speed?.['Max Analog']).toBe('100')
+  })
+
+  it('keeps a semicolon export semicolon-delimited when a row is edited', () => {
+    const semi = [
+      ';###002 - THIS LINE CONTAINS VERSION INFORMATION. DO NOT REMOVE!!!',
+      'Tag Type;Tag Name;Tag Description;Data Source;Address',
+      'A;Speed;Motor speed;PLC;PLC::[Prog]:Speed',
+      '',
+    ].join('\n')
+    const next = upsertTag(semi, { kind: 'tag_upsert', name: 'Speed', description: 'Motor rpm' })
+    expect(next.split('\n')[1]).toBe('Tag Type;Tag Name;Tag Description;Data Source;Address')
+    expect(rowsOf(next).get('Speed')?.['Tag Description']).toBe('Motor rpm')
+  })
+
+  it('refuses to set a column the export does not carry', () => {
+    expect(() => upsertTag(CSV, { kind: 'tag_upsert', name: 'StartPB', address: 'PLC::[Prog]:X' })).toThrow(/Address/u)
   })
 })

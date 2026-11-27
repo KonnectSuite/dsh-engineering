@@ -112,6 +112,60 @@ describe('validate and apply', () => {
   })
 })
 
+describe('empty ladder routine', () => {
+  /** The fixture with MainRoutine exported the way a brand-new Studio project does: self-closing, no RLLContent region. */
+  function emptiedFixture(): Uint8Array {
+    const xml = new TextDecoder().decode(fixtureBytes())
+      .replace(/<Routine Name="MainRoutine"[^>]*>\s*<RLLContent>[\s\S]*?<\/RLLContent>\s*<\/Routine>/u, '<Routine Name="MainRoutine" Type="RLL" Description="Main control logic"/>')
+    return new TextEncoder().encode(xml)
+  }
+
+  it('creates the RLLContent region when the first rung lands in a routine with none', async () => {
+    const l5x = harness(new Map([['empty.l5x', emptiedFixture()]]), { editing: true })
+    const open = await l5x.call('l5x_open_project', { path: 'empty.l5x' })
+    expect(open.error).toBeUndefined()
+    const staged = await l5x.call('l5x_draft_rung', {
+      program: 'MainProgram', routine: 'MainRoutine', mode: 'insert', rung: 0,
+      text: 'XIC(StartPB)OTE(SystemRunning);', comment: 'First rung of a new project.',
+    })
+    expect(staged.error).toBeUndefined()
+    const applied = await l5x.call('l5x_draft_apply', { output_path: 'seeded.l5x' })
+    expect(applied.error).toBeUndefined()
+    const written = l5x.written.get('seeded.l5x') ?? ''
+    expect(written).toContain('<RLLContent>')
+    expect(written).toContain('XIC(StartPB)OTE(SystemRunning);')
+    // The seeded export then behaves like any routine: a second insert appends and the numbering is 0,1.
+    const reopened = harness(new Map([['seeded.l5x', new TextEncoder().encode(written)]]), { editing: true })
+    await reopened.call('l5x_open_project', { path: 'seeded.l5x' })
+    const second = await reopened.call('l5x_draft_rung', {
+      program: 'MainProgram', routine: 'MainRoutine', mode: 'insert', rung: 1,
+      text: 'XIC(SystemRunning)OTE(SystemRunning);',
+    })
+    expect(second.error).toBeUndefined()
+    const applied2 = await reopened.call('l5x_draft_apply', { output_path: 'seeded2.l5x' })
+    expect(applied2.error).toBeUndefined()
+    const twice = harness(new Map([['seeded2.l5x', new TextEncoder().encode(reopened.written.get('seeded2.l5x') ?? '')]]))
+    await twice.call('l5x_open_project', { path: 'seeded2.l5x' })
+    const routine = await twice.call('l5x_get_component', { kind: 'routine', name: 'MainRoutine', scope: 'MainProgram' })
+    const rungs = (routine.data?.component as { body: { rungs: { number: number, text: string, comment?: string }[] } }).body.rungs
+    expect(rungs.map(row => row.number)).toEqual([0, 1])
+    expect(rungs[0]?.comment).toContain('First rung of a new project.')
+  })
+
+  it('refuses a position other than 0 in an empty routine and names the only legal position', async () => {
+    const l5x = harness(new Map([['empty.l5x', emptiedFixture()]]), { editing: true })
+    await l5x.call('l5x_open_project', { path: 'empty.l5x' })
+    const staged = await l5x.call('l5x_draft_rung', {
+      program: 'MainProgram', routine: 'MainRoutine', mode: 'insert', rung: 3,
+      text: 'XIC(StartPB)OTE(SystemRunning);',
+    })
+    expect(staged.error).toBeUndefined()
+    const validated = await l5x.call('l5x_draft_validate', {})
+    expect(validated.error?.code).toBe('INVALID_OPERATION')
+    expect(validated.error?.message).toContain('position is 0')
+  })
+})
+
 describe('rung numbering', () => {
   it('inserts at the top and renumbers the rungs below it', async () => {
     const l5x = await opened()

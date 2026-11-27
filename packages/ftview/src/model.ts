@@ -92,7 +92,7 @@ const ATTRIBUTE = '@_'
  * prefix; older/semicolon exports exist too. Splitting on a fixed `;` turned every
  * real row into one cell, so a genuine export parsed as zero tags.
  */
-function delimiterOf(line: string): ',' | ';' {
+export function delimiterOf(line: string): ',' | ';' {
   let commas = 0
   let semicolons = 0
   let quoted = false

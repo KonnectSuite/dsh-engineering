@@ -519,7 +519,22 @@ function applyOperation(xml: string, operation: Operation, context: ApplyContext
     return replace(xml, content.start, content.end, stContent(operation.code))
   }
   if (routine.attributes.Type !== 'RLL') throw new EngineeringError('UNSUPPORTED_TARGET', 'Selected routine is not ladder')
-  const content = uniqueRegion(routine.children, 'RLLContent')
+  const content = routine.children.find(child => child.kind === 'RLLContent')
+  if (content === undefined) {
+    // A new project's ladder routine exports self-closing with no RLLContent
+    // region at all, so the first rung has to create that region inside the
+    // Routine element instead of assuming one exists.
+    if (operation.operation !== 'insert_rung') throw new EngineeringError('AMBIGUOUS_TARGET', 'Selected rung is absent or ambiguous')
+    if (operation.before_rung !== undefined) throw new EngineeringError('AMBIGUOUS_TARGET', 'Insertion target rung is absent or ambiguous')
+    if (operation.rung !== 0) throw new EngineeringError('INVALID_OPERATION', `Cannot insert a rung at ${operation.rung}: this routine has no rungs, so the position is 0.`, 'Pass rung 0 for the first rung of an empty routine.')
+    checkRungText(operation.text)
+    const newRung = `<Rung Number="0" Type="N">${commentXml(operation.comment)}<Text>${cdata(operation.text)}</Text></Rung>`
+    const element = xml.slice(routine.start, routine.end)
+    const open = element.indexOf('>')
+    if (open < 0) throw new EngineeringError('INVALID_OPERATION', 'The ladder routine element is malformed')
+    const head = element.slice(0, open).replace(/\/$/u, '')
+    return replace(xml, routine.start, routine.end, `${head}><RLLContent>${newRung}</RLLContent></Routine>`)
+  }
   const rungs = content.children.filter(child => child.kind === 'Rung')
   const targets = rungs.filter(rung => Number(rung.attributes.Number) === operation.rung)
   if (operation.operation === 'insert_rung') {

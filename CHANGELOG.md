@@ -1,3 +1,27 @@
+## [Unreleased]
+
+### Added
+
+- **A tag upsert now writes the whole wizard row, not just its name and type.** `ftview_draft_tag_upsert`,
+  `ftview_draft_tags` and the `tags_json` of `ftview_draft_screen` accept every column the FactoryTalk View ME
+  wizard exports — `readOnly`, `dataSource`, `security`, `alarmed`, `nativeType`, `valueType`, `min`, `max`,
+  `initial`, `scale`, `offset`, `deadBand`, `units`, `offLabel`, `onLabel`, `initialLabel`, `lengthString`,
+  `initialString`, `retentive` and `address` — each mapped to its column by name. A device-bound analog tag,
+  a retentive memory tag, or a digital tag with on/off labels can now be authored in one call instead of being
+  stubbed as description-plus-type and finished by hand in Studio.
+
+### Fixed
+
+- **A comma-delimited tag CSV is no longer rewritten with semicolons.** `upsertTag` detected the file's own
+  delimiter (via the exported `delimiterOf`) and joined edited and inserted rows with it, so a real wizard
+  export — comma-separated with the header before the version line — survives an edit instead of being
+  corrupted into one giant cell. It also resolves every requested column against the header before writing and
+  refuses a field whose column the export does not carry (`TAG_CSV_UNSUPPORTED`) rather than silently dropping
+  it.
+- **The first rung of an empty ladder routine creates its `RLLContent`.** A new Studio 5000 project exports a
+  ladder routine self-closing with no `RLLContent` region, so inserting rung 0 threw `AMBIGUOUS_TARGET`. It now
+  opens the region inside the `Routine` element; only `insert_rung` at position 0 is accepted there.
+
 ## 0.105.0 — 2026-11-26
 
 ### Added

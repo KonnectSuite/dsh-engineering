@@ -15,7 +15,8 @@ import { EngineeringError, targetPath, choice, integer, object, optionalInteger,
 import type { ViewSession } from '../session.ts'
 import type { EditDraft, EditDrafts } from './drafts.ts'
 import { EDIT_COVERAGE, prepareEdit } from './prepare.ts'
-import type { DisplayAddOperation, DisplayCreateOperation, EditOperation, ObjectAnimations, ObjectPart, ObjectState } from './operations.ts'
+import type { DisplayAddOperation, DisplayCreateOperation, EditOperation, ObjectAnimations, ObjectPart, ObjectState, TagUpsertOperation } from './operations.ts'
+import { tagFields } from './operations.ts'
 import { verifyDraft } from './verify-draft.ts'
 import { exportApplication } from '../vendor.ts'
 import { allMatched, verifyDisplays } from '../handoff.ts'
@@ -450,34 +451,52 @@ export function editTools(session: ViewSession, drafts: EditDrafts, fs: FsServic
     }),
     tool({
       name: 'ftview_draft_tag_upsert',
-      description: 'Stage one HMI tag update: change an existing row\'s description or type, or append a new tag row. Nothing is written until ftview_apply.',
+      description: 'Stage one HMI tag update across any wizard CSV columns: change an existing row or append a new tag with its type, description, read-only flag, data source, security code, alarm flag, native/value type, analog limits and scale, digital labels, string length, retentive flag and device address. Nothing is written until ftview_apply.',
       parameters: object({
         view_id: VIEW_ID,
         name: string('Tag name. Example: "StartPB".'),
-        description: string('New tag description. Example: "Start pushbutton".'),
-        type: string('New tag type. Example: "A" for analog or "D" for digital.'),
+        description: string('Tag description. Example: "Start pushbutton".'),
+        type: string('Tag type letter: "A" analog, "D" digital, "S" string, "B" block.'),
+        readOnly: string('Read-only flag: "T" or "F".'),
+        dataSource: string('Data source: "M" memory tag, "D" device/PLC tag.'),
+        security: string('Security code, blank for none.'),
+        alarmed: string('Alarmed flag: "T" or "F".'),
+        nativeType: string('Analog native type letter, e.g. "I" integer, "F" float.'),
+        valueType: string('Analog value type letter, e.g. "L" long, "F" float.'),
+        min: string('Minimum analog value.'),
+        max: string('Maximum analog value.'),
+        initial: string('Initial analog value.'),
+        scale: string('Display scale factor.'),
+        offset: string('Display offset.'),
+        deadBand: string('Alarm dead band.'),
+        units: string('Engineering units label.'),
+        offLabel: string('Digital OFF label.'),
+        onLabel: string('Digital ON label.'),
+        initialLabel: string('Digital initial label.'),
+        lengthString: string('String tag length.'),
+        initialString: string('String tag initial value.'),
+        retentive: string('Retentive flag for a memory tag: "0" or "1".'),
+        address: string('Device address, e.g. "PLC::[Program]:Tag".'),
       }, ['name']),
       async run(args, exec) {
-        const description = optionalString(args, 'description')
-        const type = optionalString(args, 'type')
-        if (description === undefined && type === undefined) {
-          throw new EngineeringError('INVALID_ARGUMENT', 'A tag upsert needs a description, a type, or both.', 'Pass description, type, or both; for example "Start pushbutton".')
+        const fields = tagFields(args)
+        if (Object.keys(fields).length === 0) {
+          throw new EngineeringError('INVALID_ARGUMENT', 'A tag upsert needs at least one column to set.', 'Pass description, type, address, or any other tag column; for example description "Start pushbutton".')
         }
         const { draft } = stage(exec, optionalString(args, 'view_id'), {
           kind: 'tag_upsert',
           name: requiredString(args, 'name'),
-          ...(description === undefined ? {} : { description }),
-          ...(type === undefined ? {} : { type }),
+          ...fields,
         })
         return staged(draft, draft.operations[draft.operations.length - 1] as EditOperation)
       },
     }),
     tool({
       name: 'ftview_draft_tags',
-      description: 'Stage many HMI tag updates in one call: each entry changes an existing row description or type, or appends a new row. Nothing is written until ftview_apply.',
+      description: 'Stage many HMI tag updates in one call: each entry sets any wizard CSV columns on an existing row or appends a new row. Nothing is written until ftview_apply.',
       parameters: object({
         view_id: VIEW_ID,
-        tags_json: string('Tags as JSON, e.g. [{"name":"SP_Start","description":"Start setpoint","type":"A"},{"name":"StartPB","description":"Start pushbutton"}].'),
+        tags_json: string('Tags as JSON, e.g. [{"name":"SP_Start","description":"Start setpoint","type":"A","dataSource":"M","retentive":"1"},{"name":"StartPB","description":"Start pushbutton","type":"D","address":"PLC::[MainProgram]:CMD_Start"}].'),
       }, ['tags_json']),
       async run(args, exec) {
         let parsed: unknown
@@ -493,7 +512,7 @@ export function editTools(session: ViewSession, drafts: EditDrafts, fs: FsServic
           throw new EngineeringError('INVALID_ARGUMENT', 'tags_json holds more than 500 tags.', 'Split the batch; 500 tags is the limit for one call.')
         }
         const view = session.require(optionalString(args, 'view_id'), exec)
-        const staged: { name: string; description?: string; type?: string }[] = []
+        const staged: { name: string; fields: Partial<Omit<TagUpsertOperation, 'kind' | 'name'>> }[] = []
         for (const [index, entry] of parsed.entries()) {
           if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) {
             throw new EngineeringError('INVALID_ARGUMENT', `Tag ${index} is not a JSON object.`, 'Pass {"name":"StartPB","description":"Start pushbutton"}.')
@@ -503,20 +522,18 @@ export function editTools(session: ViewSession, drafts: EditDrafts, fs: FsServic
           if (typeof name !== 'string' || name === '') {
             throw new EngineeringError('INVALID_ARGUMENT', `Tag ${index} needs a name.`, 'Pass the HMI tag name, for example "StartPB".')
           }
-          const description = typeof record.description === 'string' ? record.description : undefined
-          const type = typeof record.type === 'string' ? record.type : undefined
-          if (description === undefined && type === undefined) {
-            throw new EngineeringError('INVALID_ARGUMENT', `Tag ${JSON.stringify(name)} needs a description, a type, or both.`, 'Pass description or type; nothing was staged.')
+          const fields = tagFields(record)
+          if (Object.keys(fields).length === 0) {
+            throw new EngineeringError('INVALID_ARGUMENT', `Tag ${JSON.stringify(name)} needs at least one column to set.`, 'Pass description, type, address, or any other tag column; nothing was staged.')
           }
-          staged.push({ name, ...(description === undefined ? {} : { description }), ...(type === undefined ? {} : { type }) })
+          staged.push({ name, fields })
         }
         let draft: EditDraft | undefined
         for (const tag of staged) {
           draft = stage(exec, view.id, {
             kind: 'tag_upsert',
             name: tag.name,
-            ...(tag.description === undefined ? {} : { description: tag.description }),
-            ...(tag.type === undefined ? {} : { type: tag.type }),
+            ...tag.fields,
           }).draft
         }
         if (draft === undefined) throw new EngineeringError('INTERNAL', 'The tag batch produced no operation.', 'Report this as a defect.')
@@ -766,16 +783,14 @@ export function editTools(session: ViewSession, drafts: EditDrafts, fs: FsServic
             if (typeof tagName !== 'string' || tagName === '') {
               throw new EngineeringError('INVALID_ARGUMENT', `Tag ${index} needs a name.`, 'Pass the HMI tag name, for example "BeltSpeed".')
             }
-            const description = typeof record.description === 'string' ? record.description : undefined
-            const type = typeof record.type === 'string' ? record.type : undefined
-            if (description === undefined && type === undefined) {
-              throw new EngineeringError('INVALID_ARGUMENT', `Tag ${JSON.stringify(tagName)} needs a description, a type, or both.`, 'Pass description or type; nothing was staged.')
+            const fields = tagFields(record)
+            if (Object.keys(fields).length === 0) {
+              throw new EngineeringError('INVALID_ARGUMENT', `Tag ${JSON.stringify(tagName)} needs at least one column to set.`, 'Pass description, type, address, or any other tag column; nothing was staged.')
             }
             draft = stage(exec, view.id, {
               kind: 'tag_upsert',
               name: tagName,
-              ...(description === undefined ? {} : { description }),
-              ...(type === undefined ? {} : { type }),
+              ...fields,
             }).draft
             tagNames.push(tagName)
           })
