@@ -60,6 +60,13 @@ export function findingsOf(app: Checkable): Finding[] {
   for (const error of app.tagErrors) findings.push({ rule: 'TAG_CSV', severity: 'warning', message: error, evidence: { file: 'tag CSV' } })
   for (const diagnostic of app.diagnostics) findings.push({ rule: 'UNPARSED_FILE', severity: 'warning', message: diagnostic, evidence: { file: diagnostic.split(':')[0] } })
   const displayNames = new Set<string>()
+  // Studio keeps global objects in files under a "Global Objects" folder (the
+  // space is part of the default export layout); their display name is the name
+  // the linkBaseObject attribute cites as its prefix before the first dot.
+  const globalNames = new Set<string>()
+  for (const display of app.displays) {
+    if (/global\s*objects/iu.test(display.file)) globalNames.add(display.name)
+  }
   for (const display of app.displays) {
     if (displayNames.has(display.name)) findings.push({ rule: 'DUPLICATE_DISPLAY_NAME', severity: 'warning', message: `Two displays are named ${JSON.stringify(display.name)}.`, evidence: { display: display.name, file: display.file } })
     displayNames.add(display.name)
@@ -96,6 +103,20 @@ export function findingsOf(app: Checkable): Finding[] {
           })
         }
       }
+      // ME global-object chrome: an object linked by linkBaseObject draws the
+      // global's faces. The value is "<global display name>.<object in it>", so
+      // the global is the prefix before the first dot. If the export ships no
+      // global with that name, the shared header/footer silently disappears at
+      // runtime and no display review shows it.
+      const base = object.attributes.linkBaseObject?.trim()
+      if (base !== undefined && base !== '' && !globalNames.has(base.split('.')[0])) {
+        findings.push({
+          rule: 'GLOBAL_LINK_ORPHAN',
+          severity: 'warning',
+          message: `Display ${JSON.stringify(display.name)} links ${JSON.stringify(object.name)} to global object ${JSON.stringify(base)}, and this export ships no global with that name.`,
+          evidence: { display: display.name, object: object.name, base },
+        })
+      }
       if (object.name === undefined || object.name === '') continue
       const target = object.attributes.display ?? object.connections?.Display ?? object.connections?.display ?? ''
       if (target === '' || target.startsWith('{') || displayNames.has(target)) continue
@@ -111,6 +132,29 @@ export function findingsOf(app: Checkable): Finding[] {
   for (const tag of app.tags) {
     if (tagNames.has(tag.name)) findings.push({ rule: 'DUPLICATE_TAG_NAME', severity: 'error', message: `The tag CSV declares ${JSON.stringify(tag.name)} more than once.`, evidence: { tag: tag.name } })
     tagNames.add(tag.name)
+  }
+  // Security gating: a display whose securityCode is anything but '*' only opens
+  // for an account holding that code, and the only way to become one of those
+  // accounts is a loginButton somewhere in the application. Gated screens with no
+  // login path are unreachable in the terminal.
+  const loginTypes = /^(loginButton|logoutButton)$/u
+  const hasLogin = app.displays.some(display => display.objects.some(object => loginTypes.test(object.type)))
+  if (!hasLogin) {
+    const gated = app.displays.filter(display => {
+      // Studio keeps the display's security code on its <displaySettings> child,
+      // which collectObjects records as an object of that type.
+      const code = display.objects.find(object => object.type === 'displaySettings')?.attributes.securityCode?.trim()
+      return code !== undefined && code !== '' && code !== '*'
+    })
+    for (const display of gated) {
+      const code = display.objects.find(object => object.type === 'displaySettings')?.attributes.securityCode ?? ''
+      findings.push({
+        rule: 'SECURITY_GATE_UNREACHABLE',
+        severity: 'warning',
+        message: `Display ${JSON.stringify(display.name)} is gated by security code ${JSON.stringify(code)}, and this export has no loginButton or logoutButton anywhere: no account can reach that code.`,
+        evidence: { display: display.name, securityCode: code },
+      })
+    }
   }
   if (tagNames.size > 0) {
     for (const display of app.displays) {

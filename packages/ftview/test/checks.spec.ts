@@ -104,3 +104,96 @@ describe('TAG_NOT_BOUND', () => {
     expect(findings.filter(finding => finding.rule === 'TAG_NOT_BOUND')).toHaveLength(0)
   })
 })
+
+describe('GLOBAL_LINK_ORPHAN', () => {
+  // A real export puts globals under a "Global Objects" folder (with the space)
+  // and cites them as "<global name>.<object>" in linkBaseObject.
+  const BANNER = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<gfx xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="Gfx-ME17.xsd">',
+    '    <displaySettings width="800" height="60"/>',
+    '    <group name="Group1" visible="true" isReferenceObject="true"/>',
+    '</gfx>',
+    '',
+  ].join('\n')
+
+  function screen(linksTo: string) {
+    return [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<gfx xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="Gfx-ME17.xsd">',
+      '    <displaySettings width="800" height="600"/>',
+      `    <group name="Chrome" visible="true" isReferenceObject="true" linkSize="true" linkConnections="true" linkAnimations="linkWithExpression" linkBaseObject="${linksTo}"/>`,
+      '</gfx>',
+      '',
+    ].join('\n')
+  }
+
+  it('flags a link to a global the export does not ship, and accepts a real one', async () => {
+    const l5x = harness(new Map([
+      ['export/Global Objects/Banner.xml', BANNER],
+      ['export/Displays/Main.xml', screen('Banner.Group1')],
+      ['export/Displays/Orphan.xml', screen('Ghost.Group9')],
+    ]))
+    await l5x.call('ftview_open', { root: 'export' })
+    const checked = await l5x.call('ftview_check', {})
+    const rows = (checked.data?.findings ?? []).filter(finding => finding.rule === 'GLOBAL_LINK_ORPHAN')
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.evidence).toMatchObject({ display: 'Orphan', object: 'Chrome', base: 'Ghost.Group9' })
+    expect(String(rows[0]?.message)).toContain('"Ghost.Group9"')
+  })
+
+  it('matches a global name containing a space by its prefix', async () => {
+    const l5x = harness(new Map([
+      ['export/Global Objects/Screen Objects.xml', BANNER],
+      ['export/Displays/Main.xml', screen('Screen Objects.Polygon43')],
+    ]))
+    await l5x.call('ftview_open', { root: 'export' })
+    const checked = await l5x.call('ftview_check', {})
+    const rows = (checked.data?.findings ?? []).filter(finding => finding.rule === 'GLOBAL_LINK_ORPHAN')
+    expect(rows).toHaveLength(0)
+  })
+})
+
+describe('SECURITY_GATE_UNREACHABLE', () => {
+  function gated(code: string) {
+    return [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<gfx xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="Gfx-ME17.xsd">',
+      `    <displaySettings width="800" height="600" securityCode="${code}"/>`,
+      '    <text name="Label" width="100" height="20"><caption><text>SETUP</text></caption></text>',
+      '</gfx>',
+      '',
+    ].join('\n')
+  }
+
+  it('flags a gated display when no login control exists anywhere', async () => {
+    const l5x = harness(new Map([
+      ['export/Displays/Main.xml', gated('*')],
+      ['export/Displays/Setup.xml', gated('B')],
+    ]))
+    await l5x.call('ftview_open', { root: 'export' })
+    const checked = await l5x.call('ftview_check', {})
+    const rows = (checked.data?.findings ?? []).filter(finding => finding.rule === 'SECURITY_GATE_UNREACHABLE')
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.evidence).toMatchObject({ display: 'Setup', securityCode: 'B' })
+    expect(String(rows[0]?.message)).toContain('"B"')
+  })
+
+  it('stays quiet once a loginButton exists', async () => {
+    const l5x = harness(new Map([
+      ['export/Displays/Main.xml', [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<gfx xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="Gfx-ME17.xsd">',
+        '    <displaySettings width="800" height="600"/>',
+        '    <loginButton name="LoginButton1" width="55" height="66" keyAssignment="F8"/>',
+        '</gfx>',
+        '',
+      ].join('\n')],
+      ['export/Displays/Setup.xml', gated('B')],
+    ]))
+    await l5x.call('ftview_open', { root: 'export' })
+    const checked = await l5x.call('ftview_check', {})
+    const rows = (checked.data?.findings ?? []).filter(finding => finding.rule === 'SECURITY_GATE_UNREACHABLE')
+    expect(rows).toHaveLength(0)
+  })
+})

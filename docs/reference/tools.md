@@ -4,7 +4,7 @@
 
 The engineering bundle registers **168 tools** for L5X and Migration and PLC-5 and RSLogix 500 and Engineering resources and FactoryTalk View and MotionWorks IEC. Each tool answers with a summary,
 structured data and suggested next calls; expected failures return a code, a message and a fix.
-Those 168 definitions total **155362 characters** of model-visible JSON — name, description and
+Those 168 definitions total **155521 characters** of model-visible JSON — name, description and
 parameter schema — which is the cost the [component contract](components.md) budgets for a default-on row.
 See [Examples](../examples.md) for end-to-end usage and the [README](../../README.md) for components and switches.
 
@@ -1147,7 +1147,7 @@ Search one opened export by name or text across displays, display objects and HM
 
 #### `ftview_check`
 
-Run structural checks over one opened export: tag CSV integrity, duplicate names within displays and the tag file, files that did not parse, screens whose connection names a tag the CSV does not declare (TAG_NOT_BOUND), artwork a display names but the export does not ship (IMAGE_MISSING), and the alarm setup — a display-name that is missing from the export, a trigger with no message, a placeholder label, a trigger whose tag the HMI database lacks — read from Alarms/Alarms.xml or Alarms.xml when `alarms` is omitted. `coverage` names every check that did not run, such as tag binding on an export that carries no tag CSV. Vendor XSD validation and controller binding are not performed.
+Run structural checks over one opened export: tag CSV integrity, duplicate names within displays and the tag file, files that did not parse, screens whose connection names a tag the CSV does not declare (TAG_NOT_BOUND), artwork a display names but the export does not ship (IMAGE_MISSING), a global link naming a global the export does not ship (GLOBAL_LINK_ORPHAN), a security-gated display with no login path anywhere (SECURITY_GATE_UNREACHABLE), and the alarm setup — a display-name that is missing from the export, a trigger with no message, a placeholder label, a trigger whose tag the HMI database lacks — read from Alarms/Alarms.xml or Alarms.xml when `alarms` is omitted. `coverage` names every check that did not run, such as tag binding on an export that carries no tag CSV. Vendor XSD validation and controller binding are not performed.
 
 | Parameter | Type | Required | Meaning |
 |---|---|---|---|

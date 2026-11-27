@@ -394,7 +394,7 @@
         "ftview_apps",
         "ftview_export"
       ],
-      "contextChars": 17828
+      "contextChars": 17987
     },
     {
       "product": "FactoryTalk View",
@@ -501,14 +501,14 @@
     }
   ],
   "context": {
-    "characters": 155362,
+    "characters": 155521,
     "byProduct": {
       "L5X": 55453,
       "Migration": 10825,
       "PLC-5": 10922,
       "RSLogix 500": 6761,
       "Engineering resources": 1474,
-      "FactoryTalk View": 51439,
+      "FactoryTalk View": 51598,
       "MotionWorks IEC": 18488
     }
   }

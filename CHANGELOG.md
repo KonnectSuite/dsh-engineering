@@ -24,6 +24,12 @@
   `connections_json` override any part of the recipe; the same schema vocabulary check `ftview_draft_object_add`
   runs is applied after the merge, so a recipe cannot stage an element or attribute the installed schema
   refuses. The edit surface grows from 52 tools to 53.
+- **`ftview_check` catches two ME reuse faults.** `GLOBAL_LINK_ORPHAN` flags a display object whose
+  `linkBaseObject` names a global the export does not ship (matched on the name before the first dot, so a
+  `Banner.GotoDisplayButton5` link is checked against the `Banner` global), and `SECURITY_GATE_UNREACHABLE`
+  flags a display gated by a non-`*` `securityCode` when no `loginButton` or `logoutButton` exists anywhere
+  in the export to reach it. Both are warnings; an export that carries its globals and a login path stays
+  quiet.
 
 ### Fixed
 
