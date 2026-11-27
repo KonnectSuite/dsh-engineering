@@ -9,6 +9,13 @@
   `initialString`, `retentive` and `address` — each mapped to its column by name. A device-bound analog tag,
   a retentive memory tag, or a digital tag with on/off labels can now be authored in one call instead of being
   stubbed as description-plus-type and finished by hand in Studio.
+- **Four more authored FactoryTalk View ME pages.** `security-and-users` (the A–P security codes,
+  `CurrentUserHasCode` gating and `securityCode="*"`), `studio-editor-ui` (the MDI editor model, the
+  sixteen toolbox bands, and what the custom-drawn property grid hides), `object-idioms` (the measured
+  attribute sets for `loginButton`, `logoutButton`, `gotoButton`, `numericInputEnable` and the
+  global-object and parameterized-global reuse patterns), and `alarm-and-tag-snapshot` (the locked tag
+  database and the alarm stream-version mismatch, with the wizard fallback). The authored collection grows
+  from ten pages to fourteen.
 
 ### Fixed
 

@@ -51,7 +51,7 @@ const knowledgeDir = join(root, 'packages', 'ftview', 'knowledge')
 const generator = join(root, 'scripts', 'gen-ftview-knowledge.mjs')
 
 const COLLECTION_IDS = ['ftview-me', 'ftview-me-help', 'ftview-se-help']
-const PAGE_COUNTS = { 'ftview-me': 10, 'ftview-me-help': 1544, 'ftview-se-help': 2603 }
+const PAGE_COUNTS = { 'ftview-me': 14, 'ftview-me-help': 1544, 'ftview-se-help': 2603 }
 const SOURCES = {
   'ftview-me': 'authored',
   'ftview-me-help': 'installed-help',
@@ -60,14 +60,18 @@ const SOURCES = {
 
 /** The authored page ids, in the codepoint order the index records them. */
 const AUTHORED_IDS = [
+  'alarm-and-tag-snapshot',
   'display-workflow',
   'editor-rewrites',
   'errors-and-fixes',
   'export-import',
   'global-objects',
+  'object-idioms',
   'overview',
   'project-workflow',
   'runtime-and-transfer',
+  'security-and-users',
+  'studio-editor-ui',
   'tags',
   'what-xml-cannot-prove',
 ]

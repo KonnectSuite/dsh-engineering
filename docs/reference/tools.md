@@ -4,7 +4,7 @@
 
 The engineering bundle registers **167 tools** for L5X and Migration and PLC-5 and RSLogix 500 and Engineering resources and FactoryTalk View and MotionWorks IEC. Each tool answers with a summary,
 structured data and suggested next calls; expected failures return a code, a message and a fix.
-Those 167 definitions total **152630 characters** of model-visible JSON — name, description and
+Those 167 definitions total **152749 characters** of model-visible JSON — name, description and
 parameter schema — which is the cost the [component contract](components.md) budgets for a default-on row.
 See [Examples](../examples.md) for end-to-end usage and the [README](../../README.md) for components and switches.
 
@@ -1667,7 +1667,7 @@ Search and read the FactoryTalk View corpus — the authored workflow pages, plu
 
 #### `ftview_docs`
 
-Search and read the FactoryTalk View knowledge shipped with this bundle: operator guidance for FactoryTalk View ME (project and display workflow, global objects, tags, the display XML export/import handoff, runtime files and transfer, error codes and fixes, and what an XML export cannot prove), plus a structural index of the installed FactoryTalk View ME and SE Help (topic titles, TOC sections and relative help paths). Read-only: five actions — contents lists the collections or one collection's sections; search ranks topics for a query; read returns one page (installed-help pages are read from the local Help install and report SOURCE_NOT_INSTALLED when it is absent); status reports each collection's posture and the installed root it found; lookup matches an exact identifier such as a help topic id or a term from the authored pages. Authored pages are our own words; installed Help page text is never stored in this bundle.
+Search and read the FactoryTalk View knowledge shipped with this bundle: operator guidance for FactoryTalk View ME (project and display workflow, global objects and display-object idioms, tags, the runtime security model and user codes, the Studio editor model, tag and alarm snapshots, the display XML export/import handoff, runtime files and transfer, error codes and fixes, and what an XML export cannot prove), plus a structural index of the installed FactoryTalk View ME and SE Help (topic titles, TOC sections and relative help paths). Read-only: five actions — contents lists the collections or one collection's sections; search ranks topics for a query; read returns one page (installed-help pages are read from the local Help install and report SOURCE_NOT_INSTALLED when it is absent); status reports each collection's posture and the installed root it found; lookup matches an exact identifier such as a help topic id or a term from the authored pages. Authored pages are our own words; installed Help page text is never stored in this bundle.
 
 | Parameter | Type | Required | Meaning |
 |---|---|---|---|

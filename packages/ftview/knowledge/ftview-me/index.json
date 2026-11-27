@@ -4,8 +4,21 @@
   "title": "FactoryTalk View ME operator knowledge",
   "source": "authored",
   "revisions": [],
-  "pageCount": 10,
+  "pageCount": 14,
   "pages": [
+    {
+      "id": "alarm-and-tag-snapshot",
+      "title": "Snapshotting tags and alarms from a live application",
+      "section": "Authoring",
+      "body": "pages/alarm-and-tag-snapshot.md",
+      "identifiers": [
+        "DatabaseConverter",
+        "EBUSY",
+        "MDF",
+        "MachineAlarms.mal",
+        "stream version"
+      ]
+    },
     {
       "id": "display-workflow",
       "title": "Display workflow: graphic displays, display settings and runtime navigation",
@@ -83,6 +96,21 @@
       ]
     },
     {
+      "id": "object-idioms",
+      "title": "Display-object idioms from a real export",
+      "section": "Authoring",
+      "body": "pages/object-idioms.md",
+      "identifiers": [
+        "gotoButton",
+        "linkBaseObject",
+        "loginButton",
+        "logoutButton",
+        "numericInputEnable",
+        "trendPauseButton",
+        "{#N}"
+      ]
+    },
+    {
       "id": "overview",
       "title": "FactoryTalk View ME at a glance",
       "section": "Foundations",
@@ -124,6 +152,33 @@
         "ValidationResults",
         "download",
         "terminal"
+      ]
+    },
+    {
+      "id": "security-and-users",
+      "title": "Runtime security and the user model",
+      "section": "Authoring",
+      "body": "pages/security-and-users.md",
+      "identifiers": [
+        "A-P codes",
+        "CurrentUserHasCode",
+        "CurrentUserName",
+        "Runtime Security",
+        "securityCode"
+      ]
+    },
+    {
+      "id": "studio-editor-ui",
+      "title": "The Studio ME editor, measured",
+      "section": "Authoring",
+      "body": "pages/studio-editor-ui.md",
+      "identifiers": [
+        "Alarm Setup",
+        "MDI child",
+        "Messages",
+        "Property Panel",
+        "Toolbox",
+        "Triggers"
       ]
     },
     {

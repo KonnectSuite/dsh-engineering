@@ -172,9 +172,10 @@ export function createFtviewDocsTool(options: FtviewDocsOptions = {}): DocsToolD
     name: 'ftview_docs',
     description:
       'Search and read the FactoryTalk View knowledge shipped with this bundle: operator guidance for ' +
-      'FactoryTalk View ME (project and display workflow, global objects, tags, the display XML ' +
-      'export/import handoff, runtime files and transfer, error codes and fixes, and what an XML export ' +
-      'cannot prove), plus a structural index of the installed FactoryTalk View ME and SE Help (topic ' +
+      'FactoryTalk View ME (project and display workflow, global objects and display-object idioms, tags, ' +
+      'the runtime security model and user codes, the Studio editor model, tag and alarm snapshots, the ' +
+      'display XML export/import handoff, runtime files and transfer, error codes and fixes, and what an ' +
+      'XML export cannot prove), plus a structural index of the installed FactoryTalk View ME and SE Help (topic ' +
       'titles, TOC sections and relative help paths). Read-only: five actions — contents lists the ' +
       'collections or one collection\'s sections; search ranks topics for a query; read returns one ' +
       'page (installed-help pages are read from the local Help install and report SOURCE_NOT_INSTALLED ' +
