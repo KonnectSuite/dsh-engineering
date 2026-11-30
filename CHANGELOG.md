@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## 0.107.0 — 2026-11-30
+
 ### Added
 
 - **Installing the plugin installs no dependency, and the Optix row now shows what a machine is missing and
