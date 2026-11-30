@@ -1,10 +1,10 @@
 {
   "catalog": 1,
   "contextBudget": {
-    "defaultOnTools": 178,
+    "defaultOnTools": 179,
     "defaultOnSchemaCharacters": 146870,
     "defaultOnCatalogCharacters": 1650,
-    "note": "A fresh install mounts every row whose component default is on, but a row's tool schemas are admitted per step by entries/activation.js: a registered tool is declared only after a skill that names it has been loaded, so the idle surface is the skill catalog (name plus description per default-on row), not the schemas. defaultOnTools is exact: one more default-on tool fails the suite until the count is raised here with its measurement, or the component ships off. Measured 2026-11-22 after the knowledge-plane docs tools and the L5X l5x_ prefix rename landed: l5x 59 + ftview 53 + mwi 24 + optix 32 (31 vendored engine tools registered in packages/optix/lib/index.js, including the preview-gated optix_preview, optix_screenshot, optix_ocr and optix_render_check, plus optix_netlogic which the reader registers separately) + engineering-resources 2 + migration 8 = 178 (plc5 15 and slc 10 ship off; viewers has no tools). defaultOnSchemaCharacters is the ceiling for the activated surface: 131565 characters of the default-on generated definitions measured 2026-11-22 (L5X 55234 + FactoryTalk View 45544 + MotionWorks IEC 18488 + Engineering resources 1474 + Migration 10825) plus a 4% allowance for wording changes, re-measured 131784 on 2026-11-23 after the structure- and motion-family operand wording landed (L5X 55453, the other four unchanged) and 132336 after the FactoryTalk View schema-vocabulary wording landed (FTView 46096, the other four unchanged), re-measured 137679 on 2026-11-27 after ftview_draft_object_recipe landed (FTView 51439, the other four unchanged) and 137838 the same day after the ftview_check description named GLOBAL_LINK_ORPHAN and SECURITY_GATE_UNREACHABLE (FTView 51598, the other four unchanged), and 139059 on 2026-11-29 after `l5x_controller_identity` landed (L5X +1221 characters, the other four unchanged), and 141221 on 2026-11-29 after `l5x_draft_udt` and `l5x_draft_program` landed (L5X +2162 characters, the other four unchanged), inside the raised 146870 ceiling; the DXF/DWG drawing viewer is a face with no tools and is excluded, and the Optix tools are not generated from source and are bounded by the tool count instead. defaultOnCatalogCharacters is the idle ceiling, measured 1586 on 2026-11-25 (l5x 208 + factorytalk-view 187 + motionworks-iec 286 + engineering-standards 268 + legacy-to-logix-migration 369 + factorytalk-optix 268; name plus description plus 10 characters each) plus a 4% allowance."
+    "note": "A fresh install mounts every row whose component default is on, but a row's tool schemas are admitted per step by entries/activation.js: a registered tool is declared only after a skill that names it has been loaded, so the idle surface is the skill catalog (name plus description per default-on row), not the schemas. defaultOnTools is exact: one more default-on tool fails the suite until the count is raised here with its measurement, or the component ships off. Measured 2026-11-22 after the knowledge-plane docs tools and the L5X l5x_ prefix rename landed: l5x 59 + ftview 53 + mwi 24 + optix 33 (32 vendored engine tools registered in packages/optix/lib/index.js, including the preview-gated optix_preview, optix_screenshot, optix_ocr and optix_render_check, plus optix_netlogic which the reader registers separately; 33 since optix_service landed 2026-11-30) + engineering-resources 2 + migration 8 = 179, re-measured 2026-11-30 when optix_service added one default-on Optix tool (plc5 15 and slc 10 ship off; viewers has no tools). defaultOnSchemaCharacters is the ceiling for the activated surface: 131565 characters of the default-on generated definitions measured 2026-11-22 (L5X 55234 + FactoryTalk View 45544 + MotionWorks IEC 18488 + Engineering resources 1474 + Migration 10825) plus a 4% allowance for wording changes, re-measured 131784 on 2026-11-23 after the structure- and motion-family operand wording landed (L5X 55453, the other four unchanged) and 132336 after the FactoryTalk View schema-vocabulary wording landed (FTView 46096, the other four unchanged), re-measured 137679 on 2026-11-27 after ftview_draft_object_recipe landed (FTView 51439, the other four unchanged) and 137838 the same day after the ftview_check description named GLOBAL_LINK_ORPHAN and SECURITY_GATE_UNREACHABLE (FTView 51598, the other four unchanged), and 139059 on 2026-11-29 after `l5x_controller_identity` landed (L5X +1221 characters, the other four unchanged), and 141221 on 2026-11-29 after `l5x_draft_udt` and `l5x_draft_program` landed (L5X +2162 characters, the other four unchanged), inside the raised 146870 ceiling; the DXF/DWG drawing viewer is a face with no tools and is excluded, and the Optix tools are not generated from source and are bounded by the tool count instead. defaultOnCatalogCharacters is the idle ceiling, measured 1586 on 2026-11-25 (l5x 208 + factorytalk-view 187 + motionworks-iec 286 + engineering-standards 268 + legacy-to-logix-migration 369 + factorytalk-optix 268; name plus description plus 10 characters each) plus a 4% allowance."
   },
   "skillPolicy": {
     "defaultBudget": 8000,
@@ -180,7 +180,8 @@
       "requires": [
         { "of": "FactoryTalk Optix Studio", "version": "1.8.1", "for": "the Studio bridge: reads, authoring, build and preview", "optional": false },
         { "of": ".NET 8 SDK", "version": "8.0", "for": "optix_build compile checks", "optional": true },
-        { "of": "Tesseract", "version": null, "for": "optix_ocr reading text off the preview canvas", "optional": true }
+        { "of": "Tesseract", "version": null, "for": "optix_ocr reading text off the preview canvas", "optional": true },
+        { "of": "ftx-mcp companion service", "version": "1.0.9", "for": "trusted CDP capture, save automation and native input, started on the first bridge call", "optional": true }
       ],
       "verified": { "against": "Studio 1.8.1.27 with the system .NET 8 SDK on a live project, and Studio 1.7.4.32 for the emulator", "where": "docs/products/optix/project.md" },
       "stabilityNote": "The tool set still changes between releases (optix_screen, optix_ui, optix_nav and optix_model are recent), and no capture of the Studio bridge exists on this host. One full-day session on 2026-11-29 measured the gaps that matter — absolute screens, a silently crashed IDE, hand-written YAML instead of the design tools — and they are listed in the product README with the release contract the next vendor bump must satisfy.",
@@ -192,7 +193,7 @@
       "vendored": true,
       "tools": {
         "product": "FactoryTalk Optix",
-        "count": 32,
+        "count": 33,
         "inReference": false
       },
       "skill": {
@@ -201,6 +202,7 @@
         "budget": null,
         "allow": [
           "optix_status",
+          "optix_service",
           "optix_read",
           "optix_edit",
           "optix_action",

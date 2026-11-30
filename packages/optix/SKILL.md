@@ -955,6 +955,18 @@ a project defect. Your side of the line is everything around it: writing the pro
 writing the live model through the bridge, and starting or stopping the runtime with `optix_emulator`.
 The bridge is the contract - when it answers, Studio is already open.
 
+### The companion service (optional, started on use)
+
+The tools read and write through the bridge alone; nothing here requires the optional Python companion
+(`ftx-mcp`: the `ftx-mcp` scheduled task, `http://127.0.0.1:8765`). It is what adds trusted CDP capture,
+save automation, native input and its own `doctor`, and it is already started on use: the **first bridge
+call in a session** checks it and starts the task when it is down. Nothing starts it at boot (the task
+carries no triggers), and a status read never starts it. So do not start it by hand before authoring, and
+never enable its autostart. When a capture or a save is what failed, `optix_service` with `action:
+"status"` says whether it is up, `action: "start"` starts it now, and `action: "doctor"` names the failing
+check. `stop` and `restart` are refused unless the row sets `allowServiceStop`. This bundle never installs
+it: on a machine without it the tools report `installed: false` and every bridge tool still works.
+
 ### A. New project, no Studio open yet
 
 1. `optix_template {}` — with no `template` it answers with every starter and its `questions`; ask those

@@ -30,6 +30,7 @@ import { diskState, emulatorLogs, emulatorStatus, restartEmulator, saveReachedDi
 import { saveProject, saveStamp, studioWindow } from "./save.js";
 import { listSkills, readSkill } from "./skills.js";
 import { bridgeLog, runtimeLog } from "./logs.js";
+import { SERVICE_MIN_VERSION, createService, serviceUrlFromEnv } from "./service.js";
 import { findEntry, itemNames, libraryNames, libraryRoots, noStudioInstall, readCatalog, suggestNames } from "./library.js";
 import { MAX_CARDS, MAX_NAV, SCREEN_THEME, mountOps as planMount, screenOps } from "./screens.js";
 import { designFindings, INTERACTIVE_TYPES } from "./design.js";
@@ -235,9 +236,10 @@ async function portListening(origin) {
 * and guessing is what sends it into Studio's menus.
 * @param origin - Bridge origin that did not answer.
 * @param signal - Caller cancellation; optional.
-* @returns The observed machine facts, the ranked causes and the next step.
+* @param service - The companion service's last report, when one was made.
+ * @returns The observed machine facts, the ranked causes and the next step.
 */
-async function describeSilentBridge(origin, signal) {
+async function describeSilentBridge(origin, signal, service) {
 	signal?.throwIfAborted();
 	const url = new URL(origin);
 	const port = Number(url.port === "" ? 80 : url.port);
@@ -258,26 +260,39 @@ async function describeSilentBridge(origin, signal) {
 		causes.push("Another program may own that port, or the bridge threw while handling the request.");
 		next = "Ask the engineer to read Studio's Output window for the bridge line and to check the bridgeUrls value in this plugin's configuration; do not change the port in the project.";
 	}
+	// The companion service is not a second suspect: when it is up, its own /doctor already reports
+	// this bridge as down, so naming that keeps the next step on Studio instead of the Python side.
+	if (service !== undefined && service.up === true) causes.push(`The companion ftx-mcp service is up${service.version === undefined ? "" : ` (${service.version})`} and reports this bridge as down.`);
 	return {
 		port_listening: listening,
 		studio_running: studios.length > 0,
 		causes,
-		next
+		next,
+		...(service === undefined ? {} : {
+			service: {
+				up: service.up === true,
+				installed: service.installed === true,
+				...(service.version === undefined ? {} : { version: service.version })
+			}
+		})
 	};
 }
 /** Direct bridge transport; writes are never automatically retried or redirected. */
 var OptixBridgeGateway = class {
 	config;
 	disposed;
+	hooks;
 	pending = /* @__PURE__ */ new Set();
 	/**
 	* Bind validated limits and the plugin-disposal signal.
 	* @param config - Resolved transport configuration.
 	* @param disposed - Aborts all transport work when the plugin unloads.
+	* @param hooks - `ensure`: the service check every bridge selection runs once before it reads.
 	*/
-	constructor(config, disposed) {
+	constructor(config, disposed, hooks = {}) {
 		this.config = config;
 		this.disposed = disposed;
+		this.hooks = hooks;
 	}
 	/**
 	* Acquire one bounded JSON response without exposing query values in errors.
@@ -374,6 +389,13 @@ var OptixBridgeGateway = class {
 	*/
 	async select(project, signal) {
 		if (!project.trim()) throw new Error("project must be non-empty");
+		// Start-on-use: this is the one point every bridge call passes through, so the service is checked
+		// (and started when it is down) exactly when Optix bridge work begins, never at boot and never from
+		// a status read. The check is cached and total - a service that cannot start must not fail the
+		// authoring call it rode in on, and a machine without ftx-mcp must see no change at all.
+		try {
+			await this.hooks?.ensure?.(signal);
+		} catch {}
 		const matches = [];
 		for (const origin of this.config.bridgeUrls) {
 			signal.throwIfAborted();
@@ -1877,6 +1899,17 @@ const inject = ["tools"];
 const Config = z.object({
 	bridgeUrls: z.array(z.string()).default(["http://127.0.0.1:8768"]),
 	bridgeToken: z.string().default(""),
+	// The companion ftx-mcp service answers on 8765 and is a scheduled task, never a child of this plugin.
+	// Measured 2026-11-30: the task ships with no triggers, so after a reboot nothing is listening until
+	// someone runs services.ps1 - and the first Optix session of the day then spends its opening minutes
+	// diagnosing a bridge that is fine. The owner's rule is start-on-use, not autostart: nothing at logon,
+	// nothing on a status read; the first bridge call checks and starts it.
+	serviceUrl: z.string().default(serviceUrlFromEnv()),
+	serviceTask: z.string().default("ftx-mcp"),
+	serviceRoot: z.string().default(""),
+	serviceOnUse: z.boolean().default(true),
+	allowServiceStop: z.boolean().default(false),
+	serviceStartTimeoutMs: z.natural().min(1).max(2147483647).default(45e3),
 	allowWrites: z.boolean().default(false),
 	allowDestructive: z.boolean().default(false),
 	allowInvoke: z.boolean().default(false),
@@ -1977,6 +2010,12 @@ function resolve(config) {
 	const resolved = {
 		bridgeUrls: config.bridgeUrls ?? ["http://127.0.0.1:8768"],
 		bridgeToken: config.bridgeToken ?? "",
+		serviceUrl: config.serviceUrl ?? serviceUrlFromEnv(),
+		serviceTask: config.serviceTask ?? "ftx-mcp",
+		serviceRoot: config.serviceRoot ?? "",
+		serviceOnUse: config.serviceOnUse ?? true,
+		allowServiceStop: config.allowServiceStop ?? false,
+		serviceStartTimeoutMs: config.serviceStartTimeoutMs ?? 45e3,
 		allowWrites: config.allowWrites ?? false,
 		allowDestructive: config.allowDestructive ?? false,
 		allowInvoke: config.allowInvoke ?? false,
@@ -2006,12 +2045,16 @@ function resolve(config) {
 		"maxScreenOps",
 		"maxMapNodes",
 		"maxMapDepth",
-		"maxPreviewPixels"
+		"maxPreviewPixels",
+		"serviceStartTimeoutMs"
 	]) if (!Number.isSafeInteger(resolved[key]) || resolved[key] < 1) throw new Error(`${key} must be a positive safe integer`);
 	if (resolved.requestTimeoutMs > 2147483647) throw new Error("requestTimeoutMs exceeds the Node timer range");
 	resolved.bridgeUrls = resolved.bridgeUrls.map(bridgeOrigin);
 	if (!resolved.bridgeUrls.length || new Set(resolved.bridgeUrls).size !== resolved.bridgeUrls.length) throw new Error("bridgeUrls must be non-empty and unique");
 	if (/[\r\n]/.test(resolved.bridgeToken)) throw new Error("bridgeToken cannot contain header delimiters");
+	// The task name is interpolated into one PowerShell literal, so it is validated here rather than there.
+	if (!/^[A-Za-z0-9][A-Za-z0-9 _.-]{0,127}$/.test(resolved.serviceTask)) throw new Error("serviceTask must name a scheduled task (letters, digits, space, dot, dash, underscore)");
+	resolved.serviceUrl = bridgeOrigin(resolved.serviceUrl);
 	resolved.cdpUrl = bridgeOrigin(resolved.cdpUrl);
 	resolved.previewUrl = previewTarget(resolved.previewUrl);
 	if (/[\0\r\n]/.test(resolved.browserPath)) throw new Error("browserPath must be a plain path without control characters");
@@ -2418,7 +2461,12 @@ function apply(ctx, config = {}) {
 	// The gateway is built before the authoring faces so a face that only probes the bridge
 	// (arming, which reads whether Studio already has the project open) shares the one transport.
 	const disposed = new AbortController();
-	const bridge = new OptixBridgeGateway(settings, disposed.signal);
+	// The companion service is checked lazily: the gateway asks it once, on the first bridge selection,
+	// and never for a status read, a template copy or a file-only edit.
+	const service = createService(settings);
+	const bridge = new OptixBridgeGateway(settings, disposed.signal, {
+		ensure: (signal) => service.ensure(signal)
+	});
 	ctx.effect(() => async () => {
 		disposed.abort();
 		await bridge.drain();
@@ -2450,9 +2498,73 @@ function apply(ctx, config = {}) {
 		if (!settings.allowWrites) throw new Error("Optix live authoring is disabled; set allowWrites in the plugin configuration");
 		if (destructive && !settings.allowDestructive) throw new Error("This operation requires allowDestructive in the plugin configuration");
 	}
+	/**
+	 * The next step for a service report, as one sentence a caller can act on.
+	 * @param action - The action that produced the report.
+	 * @param report - A `createService` result.
+	 * @returns The next step.
+	 */
+	function serviceNext(action, report) {
+		if (action === "doctor") {
+			if (report.ready === true) return "Every required check passed; capture, save automation and native input are available.";
+			const failed = (report.failed ?? []).map((check) => `${check.name}${check.required === true ? "" : " (optional)"}`).filter((name) => name !== "");
+			return failed.length === 0 ? "The service answered /doctor without a ready flag; read the payload." : `Fix the failed checks first: ${failed.join(", ")}. Each carries its own fix, and the required ones block capture.`;
+		}
+		if (action === "stop") {
+			if (report.stopped !== true) return "The task did not stop; read the error. Bridge authoring is unaffected either way.";
+			return "Stopped. A bridge call starts it again, which is why this is only for a targeted test or an upgrade.";
+		}
+		if (action === "restart") {
+			if (report.started?.up !== true) return "The service did not come back; read the start report and the task's last result.";
+			return "Restarted and answering /health; the CDP capture and save helpers are available again.";
+		}
+		if (report.up === true) return "Answering /health. Nothing to do; every bridge call reuses it.";
+		if (report.installed === false) return "No ftx-mcp install found. The bridge, authoring and file reads work without it; CDP capture, optix_save automation and native input need it (set serviceRoot or FTX_MCP_ROOT, or install from github.com/asqi-carter/ftx-mcp).";
+		if (report.reason === "task_not_registered") return "No ftx-mcp scheduled task registered. Run the install's bootstrap\\install.ps1 once, or start the service yourself; start-on-use does not install anything.";
+		if (report.reason === "backoff") return "The last start attempt failed, so it is not retried until the backoff expires; read `task` for its last result.";
+		if (action === "start" && report.started !== true) return "The task started but /health did not answer in time; read `task` and the service's own log, then try action start again.";
+		return `Not answering ${report.url}; the next bridge call starts it, or action start does it now.`;
+	}
+	ctx.effect(() => ctx.tools.register(jsonTool({
+		name: "optix_service",
+		description: "Check, start, stop or diagnose the companion ftx-mcp service: the `ftx-mcp` scheduled task, HTTP 127.0.0.1:8765 and MCP 8766, which owns CDP capture, save automation, native input, the doctor and the scheduled-restart helpers. The bridge, the model reads, authoring, templates and file work do not need it. It is already started on use: the first bridge call in a session checks it and starts it when it is down, and nothing starts it at boot (the task has no triggers). Call this tool to see what the service is doing, to retry a start that timed out, to read the service's own doctor report (Studio path, project root, CDP capture, OCR, bridge ports), or - with allowServiceStop - to stop and restart it around an upgrade. It never edits the task's triggers, never enables logon autostart and never installs anything. Use optix_status for the bridge and project picture; this tool answers about the service only.",
+		parameters: {
+			action: {
+				type: "string",
+				enum: ["status", "start", "stop", "restart", "doctor"],
+				description: "status reports without starting anything; start starts the task and waits for /health; stop and restart require allowServiceStop; doctor passes the service's own readiness checks through."
+			}
+		},
+		output: jsonOutput,
+		presentCall: () => ({
+			card: "generic",
+			title: "Optix companion service",
+			kind: "read"
+		}),
+		async execute(args = {}, exec) {
+			const action = args.action ?? "status";
+			exec.signal.throwIfAborted();
+			let report;
+			if (action === "doctor") report = await service.doctor(exec.signal);
+			else if (action === "start") report = await service.start(exec.signal);
+			else if (action === "stop" || action === "restart") {
+				if (!settings.allowServiceStop) throw new Error("Stopping the ftx-mcp service requires allowServiceStop in the plugin configuration; a bridge call starts it again on its own");
+				const stopped = await service.stop();
+				report = action === "restart" ? {
+					stopped,
+					started: await service.start(exec.signal)
+				} : stopped;
+			} else report = await service.state(exec.signal);
+			return {
+				action,
+				service: report,
+				next: serviceNext(action, report)
+			};
+		}
+	})));
 	ctx.effect(() => ctx.tools.register(jsonTool({
 		name: "optix_status",
-		description: "Report the state of the FactoryTalk Optix tool chain: loaded Studio projects through configured local bridges, the preview, emulator and OCR chain with the first missing link named, and whether the live project has authoring changes the engineer still has to save. Call it when a project is in play - to check which project is loaded, before a preview or screenshot, after authoring, or when a bridge answers nothing - not to find out what to build: a new build starts from the brief, our two packaged starters and `engineering_reference`, and an inventory of the machine is not a brief (CRAFT-ORD-01). No MCP or Python service is required. With project or project_root the answer also carries setup: the ordered steps that make that project authorable, each owned by a tool or by the engineer, because no tool can run StartBridge or Studio's build.",
+		description: "Report the state of the FactoryTalk Optix tool chain: loaded Studio projects through configured local bridges, the preview, emulator and OCR chain with the first missing link named, and whether the live project has authoring changes the engineer still has to save. Call it when a project is in play - to check which project is loaded, before a preview or screenshot, after authoring, or when a bridge answers nothing - not to find out what to build: a new build starts from the brief, our two packaged starters and `engineering_reference`, and an inventory of the machine is not a brief (CRAFT-ORD-01). No MCP or Python service is required to read or author. The companion ftx-mcp service (the `ftx-mcp` scheduled task, HTTP 8765) is reported here as `service`, and the first bridge call - not this one - checks it and starts it when it is down. With project or project_root the answer also carries setup: the ordered steps that make that project authorable, each owned by a tool or by the engineer, because no tool can run StartBridge or Studio's build.",
 		parameters: {
 			saved: {
 				type: "boolean",
@@ -2474,6 +2586,13 @@ function apply(ctx, config = {}) {
 			kind: "read"
 		}),
 		async execute(args, exec) {
+			// Report only: the service is checked here because an engineer needs to see it, but a status
+			// read never starts it - starting is the bridge path's job (see OptixBridgeGateway.select).
+			const serviceState = await service.state(exec.signal).catch(() => ({
+				url: settings.serviceUrl,
+				up: false,
+				started: false
+			}));
 			const endpoints = [];
 			for (const origin of settings.bridgeUrls) {
 				exec.signal.throwIfAborted();
@@ -2486,7 +2605,7 @@ function apply(ctx, config = {}) {
 					});
 				} catch (error) {
 					if (exec.signal.aborted || disposed.signal.aborted) throw error;
-					const diagnosis = await describeSilentBridge(origin, exec.signal);
+					const diagnosis = await describeSilentBridge(origin, exec.signal, serviceState);
 					endpoints.push({
 						origin,
 						available: false,
@@ -2504,7 +2623,7 @@ function apply(ctx, config = {}) {
 			let setupReport;
 			const wantsBuild = (typeof args?.project === "string" && args.project.trim() !== "")
 				|| (typeof args?.project_root === "string" && args.project_root.trim() !== "");
-			const chain = await chainReport(settings, exec.signal);
+			const chain = await chainReport(settings, exec.signal, service);
 			if (wantsBuild) {
 				try {
 					const resolved = await resolveProjectFolder(args);
@@ -2525,6 +2644,7 @@ function apply(ctx, config = {}) {
 			}
 			return {
 				endpoints,
+				service: serviceState,
 				authoring: settings.allowWrites,
 				destructive: settings.allowDestructive,
 				invoke: settings.allowInvoke,

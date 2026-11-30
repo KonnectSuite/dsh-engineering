@@ -38,6 +38,7 @@ const EXPECTED_TOOLS = [
   'optix_schema',
   'optix_screen',
   'optix_script',
+  'optix_service',
   'optix_status',
   'optix_svg',
   'optix_template',

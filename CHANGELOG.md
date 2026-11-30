@@ -1,5 +1,22 @@
 ## [Unreleased]
 
+### Added
+
+- **`optix_service` checks and starts the optional ftx-mcp companion, and the first bridge call in a session
+  does it on its own.** The bridge answered nothing when the Python service was down, so an agent read
+  "unavailable" and guessed; the service is now part of the lifecycle instead of a prerequisite an engineer
+  had to remember. Start-on-use, not autostart: `OptixBridgeGateway.select` - the single point every bridge
+  call passes through - probes `http://127.0.0.1:8765/health` once, and when the task is registered and the
+  service is not answering it runs `Start-ScheduledTask` and waits for `/health`, caching the verdict for a
+  minute and backing off for five after a failed start. Nothing starts at boot (the task carries no
+  triggers), a status read or a template copy never starts it, and a start that fails cannot fail the
+  authoring call it rode in on. `optix_status` reports `service` and the chain gets a `service` link plus a
+  setup step, so a silent bridge now names the service as a suspect instead of leaving it invisible.
+  `optix_service` takes `status`, `start`, `stop`, `restart` or `doctor`; `stop` and `restart` need the new
+  `allowServiceStop`, `serviceOnUse` (default on) turns the on-use start off, `serviceUrl`, `serviceTask`,
+  `serviceRoot` and `serviceStartTimeoutMs` shape the rest. The task is started, never rewritten: no
+  trigger edits, no `enable-autostart`, no install. The row grows from 32 to 33 tools.
+
 ## 0.106.0 — 2026-11-30
 
 ### Added

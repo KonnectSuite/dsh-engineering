@@ -1,6 +1,6 @@
 # Handoff
 
-Current state of this tree on 2026-11-30, after the **0.106.0** release. History belongs to
+Current state of this tree on 2026-11-30, with one unreleased batch on top of the **0.106.0** release. History belongs to
 [CHANGELOG.md](CHANGELOG.md), not here.
 
 ## Right now
@@ -10,13 +10,32 @@ Current state of this tree on 2026-11-30, after the **0.106.0** release. History
 | Branch | `main`, HEAD `2761970` ("Record the proved Studio ME import round-trip for the AryaMachine HMI"); the 0.106.0 release commit sits on top of it, tagged `v0.106.0`. |
 | Version | **0.106.0**, published 2026-11-30 to npm (`@aryacode/dsh-engineering@0.106.0`, 5.2 MB / 24.2 MB unpacked / 1042 files, shasum `b58b08c7b0c29e16647317c85419b3a6742f4871`). |
 | Release state | **Released.** The three staged batches (Studio 5000 session review, Optix design loop, FactoryTalk View ME mastery) plus the starter retirement shipped as one version. The market catalogue entry is the only step that may still be pending — see below. |
-| Surface | **203 declared tools** (l5x 59, ftview 53, mwi 24, optix 32, migration 8, plc5 15, slc 10, engineering-resources 2), **178 default-on**. 9 rows. |
+| Surface | **204 declared tools** (l5x 59, ftview 53, mwi 24, optix 33, migration 8, plc5 15, slc 10, engineering-resources 2), **179 default-on**. 9 rows. |
 | Generated reference | `docs/reference/tools.md` + `tools.json`: **171 tools** in 23 groups (the 32 vendored Optix tools are not generated). |
-| Context budget | `defaultOnTools` **178**; `defaultOnSchemaCharacters` ceiling **146,870**. |
+| Context budget | `defaultOnTools` **179** (raised 2026-11-30 with `optix_service`); `defaultOnSchemaCharacters` ceiling **146,870**. |
 | Skill budget | `packages/l5x/SKILL.md` body **15,938 / 16,000** characters. |
 | Starters | `optix_template` offers **two** starters, `arya-optix-ipc` and `arya-optix-panel`, both blank. The branded `arya-optix-app` starter was retired in this release. |
-| Optix toolchain on this host | ftx-mcp **1.0.9** installed at `C:\Users\KNPhu\ftx-mcp` (venv + two scheduled tasks, manual start), service on `:8765`/`:8766`, CDP Chrome on `:9222`, bridge on `:8768`. The AryaAI-managed 1.0.7 install was removed. |
+| Optix toolchain on this host | ftx-mcp **1.0.9** installed at `C:\Users\KNPhu\ftx-mcp` (venv + two scheduled tasks with no triggers), service on `:8765`/`:8766`, CDP Chrome on `:9222`, bridge on `:8768`. The AryaAI-managed 1.0.7 install was removed. The plugin now starts the service on the first bridge call (unreleased batch below). |
 
+## Unreleased — the companion service is started on use
+
+`optix_service` (the 33rd Optix tool) plus a start-on-use hook in `OptixBridgeGateway.select`
+(`packages/optix/lib/index.js`): every bridge call first asks `packages/optix/lib/service.js` whether the
+`ftx-mcp` task is serving, and when it is registered and silent the plugin runs `Start-ScheduledTask` and
+waits for `/health` (45 s ceiling, 60 s verdict cache, 5 min backoff after a failed start). Nothing starts
+at boot; `optix_status`, `optix_template` and every file-only tool never start it; a failed start never
+fails the call it rode in on. `optix_status` now reports `service`, the preview chain carries a `service`
+link and the setup checklist a `service` step, so a silent bridge names the service as a suspect instead of
+leaving it invisible. New configuration: `serviceOnUse` (default on), `allowServiceStop` (default off),
+`serviceUrl`, `serviceTask`, `serviceRoot`, `serviceStartTimeoutMs`. The task is started, never rewritten:
+no trigger edits, no autostart, no install.
+
+Proved live on this host on 2026-11-30: with both tasks stopped, `optix_service status` and `optix_status`
+reported `up: false, installed: true` and left `/health` down; the next bridge call (`optix_read` map)
+started `ftx-mcp` and `ftx-mcp-chrome-cdp`, `/health` answered `1.0.9`, CDP answered `Chrome/158.0.8127.37`,
+and the call then failed only for its real reason (`No loaded bridge for project AryaShowcase`).
+`test/optix-service.spec.mjs` (12 specs) pins the contract with a fake scheduler, and the suite is 88 files
+green with the new spec attached.
 ## 0.106.0 — what shipped
 
 **Studio 5000 session review (`l5x`)** — `l5x_controller_identity` (CIP identity, no project, no ACD, no
@@ -48,8 +67,8 @@ checks. Edit surface 52 → 53 tools.
 
 | What | How | Result |
 | --- | --- | --- |
-| Whole suite | `pnpm test` on this host | **87 files, 0 failures**, 54.8 s |
-| Packaging contract | `node scripts/check-package.mjs` | conforming, 23.1 MiB in 1039 files |
+| Whole suite | `pnpm test` on this host | **88 files, 0 failures**, 49.1 s (0.106.0: 87 files, 54.8 s) |
+| Packaging contract | `node scripts/check-package.mjs` | conforming, 23.1 MiB in 1040 files (0.106.0: 1039) |
 | Payload assembly | `pnpm -r build` then `pnpm assemble` | 8 components + 1 viewer payload into `vendor/` |
 | Publish | `npm publish` | `0.106.0` accepted; the registry lagged a few minutes as usual |
 | L5X suite | `packages/l5x/node_modules/.bin/vitest run --pool=threads` | 48 files, 605 tests pass |
@@ -123,5 +142,6 @@ above. Its authoring scripts live outside the checkout, in
    — it is a better advert than any starter, and it is already proved end to end.
 5. `C:\Users\KNPhu\AryaCode\KonnectSuite\optix-scratch\.tmp-ftx-review\` is scratch (probe scripts, MCP helpers, screenshots, the gap analysis). Promote what is
    worth keeping into `scripts/` or `docs/port/`, then delete the folder.
-6. Ship only on the owner's request: bump once, `pnpm test`, `pnpm -r build`, `pnpm assemble`, `pnpm publish`,
-   tag `vX.Y.Z`, market step. Versions are immutable; the registry lags minutes.
+6. **The start-on-use batch is unreleased.** When the owner says ship: bump once (its entry sits under
+   `## [Unreleased]`), `pnpm test`, `pnpm -r build`, `pnpm assemble`, `pnpm publish`, tag `vX.Y.Z`, then the
+   market step. Versions are immutable; the registry lags minutes.

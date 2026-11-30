@@ -173,9 +173,10 @@ async function browserLaunchable(config) {
 * Probe the preview, emulator and OCR chain so a missing link names itself instead of hiding a tool.
 * @param config - Resolved deployment settings.
 * @param signal - Caller abort signal; optional, so a probe can run outside a tool call.
+* @param service - The companion service handle; optional, and only ever probed here, never started.
 * @returns One entry per link, with the first unmet link named in `next`.
 */
-export async function chainReport(config, signal) {
+export async function chainReport(config, signal, service) {
 	// The row always resolves a mode; this fallback only covers a bare probe.
 	const mode = config.browser ?? "attach";
 	const timeout = AbortSignal.timeout(Math.min(config.requestTimeoutMs ?? 3000, 3000));
@@ -271,6 +272,24 @@ export async function chainReport(config, signal) {
 		ocr
 	};
 	chain.next = chainBlocker(config, chain);
+	// The companion service rides along as a report, never a start: a status read has no side effects,
+	// and the first bridge call is what starts it (see OptixBridgeGateway.select).
+	chain.service = service === void 0 ? {
+		url: config.serviceUrl ?? "",
+		known: false
+	} : await service.report(signal).then((report) => ({
+		url: report.url ?? config.serviceUrl ?? "",
+		up: report.up === true,
+		installed: report.installed === true,
+		...(report.version === void 0 ? {} : { version: report.version }),
+		on_use: config.serviceOnUse !== false,
+		...(report.reason === void 0 ? {} : { reason: report.reason }),
+		...(report.root === void 0 ? {} : { root: report.root })
+	})).catch(() => ({
+		url: config.serviceUrl ?? "",
+		up: false,
+		installed: false
+	}));
 	return chain;
 }
 //#region setup
@@ -333,6 +352,10 @@ export async function setupChecklist(config, chain, project = {}) {
 	add("studio_open", "human", root === "" ? null : project.studio_open === true, `Open FactoryTalk Optix Studio and open ${name}.optix. No tool can start Studio, open a project in it, or activate a licence.`);
 	add("bridge_started", "human", project.bridge_answers === true, "In Studio's project tree right-click StudioMCPBridge and choose StartBridge, then call optix_status again. No tool can run StartBridge.", bridgeNode ? "" : "The node does not exist yet, so there is nothing to start: arm the bridge first.");
 	add("save", "tool", Number.isFinite(project.pending_changes) ? project.pending_changes === 0 : null, `optix_save with project ${root === "" ? "<the project folder>" : root} raises the Studio window and sends Ctrl+S until a file under Nodes/ or ProjectFiles/NetSolution/bin is newer than it was. Only Studio saves the design.`);
+	// Only when the service is installed: a machine without it never sees a step for it. `done` stays
+	// null while start-on-use is on, because the next bridge call clears it and nothing here observes
+	// that; with start-on-use off it is a real, actionable step.
+	if (chain.service?.installed === true) add("service", "tool", chain.service.up === true ? true : chain.service.on_use === false ? false : null, `optix_service with action start starts the ${config.serviceTask ?? "ftx-mcp"} task and waits for ${chain.service.url}/health. Every bridge call also starts it on first use, and the task has no triggers, so nothing runs at boot.`, chain.service.up === true ? `answering, version ${chain.service.version ?? "unreported"}` : chain.service.on_use === false ? `serviceOnUse is false, so a bridge call reports it down instead of starting it; installed at ${chain.service.root ?? "an unrecorded folder"}` : `not running; the next bridge call starts it (installed at ${chain.service.root ?? "an unrecorded folder"})`);
 	const build = project.build_state;
 	add("build", "tool", build === undefined || build === null || !Object.hasOwn(build, "state") ? null : build.state === "built", "optix_build with action build compiles ProjectFiles/NetSolution outside Studio - stop the runtime first with optix_emulator action stop, or the build fails because bin/<Project>.dll is locked. Studio 1.8.1.27 documents Ctrl+S and F5 and no build keystroke, so while Studio holds the project open the routes are its main toolbar's Open .NET Solution, which opens the solution in the default external editor, or a Studio restart, which reloads the assembly.", build === undefined || build === null || !Object.hasOwn(build, "state") ? "" : `bin/${name}.dll against the newest source: ${build.state}.`);
 	add("runtime", "tool", chain.emulator.listening, `optix_emulator with action start (project ${root === "" ? "<the project folder>" : root}) finds FTOptixRuntime.exe under the Studio install, loads ${name}.optix and reports started only once ${config.previewUrl} answers. The runtime serves the project as saved, so a bridge change needs the save first.`);

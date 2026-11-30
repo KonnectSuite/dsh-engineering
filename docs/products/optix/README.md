@@ -1,6 +1,6 @@
 # FactoryTalk Optix
 
-`@aryacode/dsh-engineering` ships 32 tools that read and author a loaded FactoryTalk Optix Studio
+`@aryacode/dsh-engineering` ships 33 tools that read and author a loaded FactoryTalk Optix Studio
 project through a bridge NetLogic class inside Studio, design operator screens from a blueprint, write
 and compile NetLogic C#, draw driveable SVG artwork, and run the emulator so a change can be looked at.
 The component is a beta product: the tool set is real and measured against Studio 1.8.1.27, and it
@@ -17,7 +17,7 @@ by this bundle's `optix` row, which is on by default. They are vendored, not bui
 | Component id | `optix` — *FactoryTalk Optix* |
 | Capability class | `live-ide` (it reads and writes a running IDE, not an exported file) |
 | Stability | beta, since `v0.3.0` |
-| Tools | 32 in the `optix_` namespace; an authoring call is gated on `optix_read` |
+| Tools | 33 in the `optix_` namespace; an authoring call is gated on `optix_read` |
 | Package / entry | `packages/optix` → `entries/optix.js` |
 | Skill | `factorytalk-optix` (`packages/optix/SKILL.md`) |
 | Probe | `optix_status` |
@@ -41,6 +41,7 @@ the only proof the live channel works on the machine in front of you.
 | .NET 8 SDK | 8.0 | `optix_build` compile checks outside Studio | yes |
 | Tesseract | any host install | `optix_ocr` reading text off the preview canvas | yes |
 | A browser | Chrome or Edge | reading the served preview; the plugin starts one by default | yes |
+| ftx-mcp companion service | 1.0.9 | trusted CDP capture, save automation and native input; started on the first bridge call | yes |
 | Windows | — | the bridge, the save keystroke and the emulator | no |
 
 The component's recorded verification is: *Studio 1.8.1.27 with the system .NET 8 SDK on a live
@@ -66,9 +67,19 @@ because it downloads software.
 ## The bridge
 
 The bridge is a C# NetLogic class, `StudioMCPBridge`, loaded inside Studio. It opens a loopback HTTP
-surface that the plugin talks to; the bundle does **not** run upstream's MCP server, its Python service,
+surface that the plugin talks to. The bundle does **not** install or embed upstream's MCP server, its Python service,
 its `setup.ps1`, its venv or its scheduled tasks. What the bundle needs is Node, which it already has —
-that is the whole reason the bridge is vendored as a pinned C# file rather than installed as a service.
+that is why the bridge is vendored as a pinned C# file rather than installed as a service.
+
+An ftx-mcp checkout on the machine is used when it is there. The `ftx-mcp` scheduled task (HTTP 8765,
+MCP 8766) adds trusted CDP capture, save automation, native input and its own `doctor`, and the plugin
+**starts it on use**: the first bridge call in a session probes `/health` and runs `Start-ScheduledTask`
+when the task is registered and nothing answers, then caches the verdict for a minute and backs off after
+a failed start. Nothing starts at boot (the task carries no triggers), a status read never starts it, and a
+start that fails cannot fail the authoring call it rode in on. `optix_service` reports, starts, stops
+(needs `allowServiceStop`) and reads the service's `doctor`; `serviceOnUse`, `serviceUrl`, `serviceTask`,
+`serviceRoot` and `serviceStartTimeoutMs` shape the rest. The task is started, never rewritten: no trigger
+edits, no logon autostart, no install.
 
 | Step | Who does it | How |
 | --- | --- | --- |

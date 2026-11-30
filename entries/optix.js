@@ -74,6 +74,22 @@ export const Config = z.object({
   netlogic: z.boolean().default(true).volatile().description(
     'Register the pinned NetLogic cheat-sheet reader (optix_netlogic). Off removes that one tool; the product guidance and the rest of the row stay.',
   ),
+  serviceOnUse: z.boolean().default(true).volatile().description(
+    'Check the optional ftx-mcp companion service (the ftx-mcp scheduled task) on the first bridge call and start it when it is down. Off makes a bridge call report it down instead. Nothing starts at boot either way.',
+  ),
+  allowServiceStop: z.boolean().default(false).volatile().description(
+    'Let optix_service stop or restart the ftx-mcp service. Off keeps the tool read-and-start only.',
+  ),
+  serviceUrl: z.string().default('').volatile().description(
+    'Base URL of the ftx-mcp service. Empty uses http://127.0.0.1:8765, or the OPTIX_HTTP_PORT override the service reads.',
+  ),
+  serviceTask: z.string().default('ftx-mcp').volatile().description(
+    'Scheduled task name to start. Started, never rewritten: no trigger edits and no autostart.',
+  ),
+  serviceRoot: z.string().default('').volatile().description(
+    'The ftx-mcp checkout to look for. Empty tries FTX_MCP_ROOT, then the task\'s working directory, then ~/ftx-mcp.',
+  ),
+  serviceStartTimeoutMs: z.natural().min(1).max(2147483647).default(45000),
   requestTimeoutMs: z.natural().min(1).max(2147483647).default(20000),
   maxResponseBytes: z.natural().min(1).default(2000000),
   maxBatchOps: z.natural().min(1).default(40),
@@ -110,6 +126,12 @@ export function apply(ctx, config = {}) {
         tessdataDirectory: text(config.ocrTessdataDirectory) || join(dirname(ocrExecutable), 'tessdata'),
       },
       requestTimeoutMs: config.requestTimeoutMs ?? 20000,
+      serviceOnUse: flag(config.serviceOnUse, true),
+      allowServiceStop: flag(config.allowServiceStop),
+      serviceUrl: text(config.serviceUrl) || undefined,
+      serviceTask: text(config.serviceTask, 'ftx-mcp'),
+      serviceRoot: text(config.serviceRoot),
+      serviceStartTimeoutMs: config.serviceStartTimeoutMs ?? 45000,
       maxResponseBytes: config.maxResponseBytes ?? 2000000,
       maxBatchOps: config.maxBatchOps ?? 40,
       maxMapNodes: config.maxMapNodes ?? 800,

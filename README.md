@@ -11,7 +11,7 @@ ships as **AryaCode**; the two names are the same host and this page applies to 
 [![licence](https://img.shields.io/npm/l/@aryacode/dsh-engineering)](LICENSE)
 [![Arya plugin market](https://img.shields.io/badge/market-Arya_Plugin_Market-2f6f4e)](https://github.com/KonnectSuite/dsh-arya-market)
 
-**One bundle: 9 component rows · 203 tools · 6 products · every component is beta**
+**One bundle: 9 component rows · 204 tools · 6 products · every component is beta**
 
 The bundle is one npm package with one install surface. Inside it, each product is a **row** on the
 Plugins page: a row is a plugin, so switching one off unloads that product and its tool schemas leave
@@ -30,7 +30,7 @@ then open the page for the product you have in front of you.
 |---|---|---|---|---|---|
 | **Studio 5000 L5X** | 59 | on | beta | Read, check, compare and document an L5X/ACD; stage ladder edits as a new file; optional Logix Designer SDK work; live EtherNet/IP reads and two approval-gated writes; `l5x_docs` over the authored corpus and the installed Studio help index, with revision guards | Node; a Logix Designer SDK only for SDK builds; a controller only for live |
 | **FactoryTalk View ME** | 53 | on | beta | Read an ME export, run structural checks, edit displays, tags and objects, validate against the vendor schema, stage a Studio import handoff, and search `ftview_docs` | Node; FactoryTalk View Studio ME for discovery and the handoff |
-| **FactoryTalk Optix** | 32 | on | beta | Read and author a loaded Optix Studio project through a bridge, draw operator screens, write and compile NetLogic C#, drive the emulator preview | Optix Studio; .NET 8 SDK for compile checks; Tesseract for OCR |
+| **FactoryTalk Optix** | 33 | on | beta | Read and author a loaded Optix Studio project through a bridge, draw operator screens, write and compile NetLogic C#, drive the emulator preview | Optix Studio; .NET 8 SDK for compile checks; Tesseract for OCR |
 | **MotionWorks IEC** | 24 | on | beta | Operate a running MotionWorks IEC 3 Pro IDE on the real project files: read, edit, compile, diagnose, verify — and report honestly when the IDE is absent | MotionWorks IEC 3 Pro (3.0.3–3.7.5); nothing when it is absent |
 | **SLC 500 and PLC-5 to Logix migration** | 8 | on | beta | Assess a legacy program, lint the `.L5K` the migration wizard writes, resolve its conversion markers, write the report a person signs off from, and search `migration_docs` | Nothing; reads `.RSS`/`.ACH`/`.RSP` or the `.SLC` export |
 | **RSLogix 5 (PLC-5) program reads** | 15 | off | beta | Open a `.RSP` hidden and read program files, ladder, symbols, I/O footprint, chassis configuration and processor identity; six read-only text-export readers (`plc5_pc5`, `plc5_verify`, `plc5_instruction_inventory`, `plc5_rung_digest`, `plc5_indirect_census`, `plc5_diff`) and `plc5_docs` | RSLogix 5 for the automation-server path; the text reader needs nothing |
@@ -123,7 +123,7 @@ cheap decision takes one switch and the fine decision lives one level down.
 |---|---|---|---|
 | `l5x` | Studio 5000 L5X | on | `editing`, `studio`, `live`, `allowWrites` (all on) |
 | `ftview` | FactoryTalk View ME | on | `edit`, `studio` (on) |
-| `optix` | FactoryTalk Optix | on | `bridgeUrls`, `allowWrites`, `allowDestructive`, `allowInvoke`, `preview`, `allowPreviewInput`, `netlogic` |
+| `optix` | FactoryTalk Optix | on | `bridgeUrls`, `allowWrites`, `allowDestructive`, `allowInvoke`, `preview`, `allowPreviewInput`, `netlogic`, `serviceOnUse`, `allowServiceStop` |
 | `mwi` | MotionWorks IEC | on | `workspace` (empty), `edit` (on) |
 | `migration` | Legacy → Logix migration | on | `assess`, `lint`, `compare`, `resolve`, `report`, `plan` (on) |
 | `plc5` | RSLogix 5 reads | off | the read tools, one option each |
@@ -194,7 +194,7 @@ when a question is about house style or a standard rather than a tool.
   verifies the import object by object afterwards, but does not import or build a `.mer`.
 - The vendor export does not include the HMI tag CSV, so tag bindings cannot be checked from a fresh
   export unless that database is exported separately.
-- The generated tool reference covers the 167 tools built from this repository; the 32 vendored Optix tools
+- The generated tool reference covers the 167 tools built from this repository; the 33 vendored Optix tools
   are not generated from source here, so their descriptions live in their own definitions and in
   [the Optix pages](https://github.com/KonnectSuite/dsh-engineering/blob/main/docs/products/optix/README.md).
 - The DXF/DWG drawing preview renders through the embedded converter; proxy objects, ACIS bodies and
