@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## 0.108.1 — 2026-11-30
+
 ### Fixed
 
 - **A .NET SDK installed for the current user is seen without restarting, and a failed install no longer looks
