@@ -9,7 +9,7 @@ Current state of this tree on 2026-11-30, at the **0.108.1** release. History be
 | --- | --- |
 | Branch | `main`, HEAD `0e2d1ea` ("Release 0.108.1: the SDK the installer wrote, and the install button that stayed"), tagged `v0.108.1`. |
 | Version | **0.108.1**, published 2026-11-30 to npm (`@aryacode/dsh-engineering@0.108.1`, 5.3 MB / 24.3 MB unpacked / 1048 files, shasum `e8c2574acf09463a86211f2054c210bbd3090290`). |
-| Release state | **npm published; catalogue pending** until `release-plugin.mjs --skip-build --skip-tests` records the registry copy's sha256. 0.108.0's entry is still what `releases[0]` answers until then. |
+| Release state | **Released, both steps.** npm served 0.108.1 about **four minutes** after `npm publish` (0.108.0 took 29, 0.107.0 nine — the lag is not a signal), the `v0.108.1` tag workflow created the GitHub release, and `release-plugin.mjs --skip-build --skip-tests` recorded the catalogue entry with the registry copy's sha256 `40e5178e65b8`. The live catalogue's `releases[0]` answers 0.108.1. |
 | Unreleased work | None. The two defects the owner found in 0.108.0 are fixed, tested and released here. |
 | Surface | **205 declared tools** (l5x 59, ftview 53, mwi 24, optix 34, migration 8, plc5 15, slc 10, engineering-resources 2), **180 default-on**. 9 rows. |
 | Generated reference | `docs/reference/tools.md` + `tools.json`: **171 tools** in 23 groups (the 34 vendored Optix tools are not generated). |
