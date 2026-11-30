@@ -67,6 +67,7 @@ export const PAYLOAD = [
   'poll-worker.mjs',
   'cip-worker.mjs',
   'templates',
+  'toolchain',
   'skills',
   'locale',
   'icon.svg',

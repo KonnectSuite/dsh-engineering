@@ -10,12 +10,45 @@ Current state of this tree on 2026-11-30, at the **0.107.0** release. History be
 | Branch | `main`, HEAD `14945f5` ("Release 0.107.0: the dependency page and the service that starts on use"), tagged `v0.107.0`. |
 | Version | **0.107.0**, published 2026-11-30 to npm (`@aryacode/dsh-engineering@0.107.0`, 5.3 MB / 24.3 MB unpacked / 1044 files, shasum `3d4fcced8a1e536801bb026cbe095da7ed0693f9`). The catalogue records the registry copy's sha256 `59842cd55e04`. |
 | Release state | **Released, both steps.** npm serves 0.107.0 (about nine minutes of registry lag, no second publish), the `v*` tag workflow created the GitHub release with the 0.107.0 changelog section, and `release-plugin.mjs --skip-build --skip-tests` recorded the catalogue entry. `HANDOFF.md` itself landed in the follow-up commit below. |
+| Unreleased work | The three bundled installers, the service uninstall and the "stopped is not missing" copy — see below. Staged under `## [Unreleased]`; nothing bumped, tagged or published. |
 | Surface | **205 declared tools** (l5x 59, ftview 53, mwi 24, optix 34, migration 8, plc5 15, slc 10, engineering-resources 2), **180 default-on**. 9 rows. |
 | Generated reference | `docs/reference/tools.md` + `tools.json`: **171 tools** in 23 groups (the 34 vendored Optix tools are not generated). |
 | Context budget | `defaultOnTools` **180** (raised 2026-11-30 with `optix_service` and `optix_toolchain`); `defaultOnSchemaCharacters` ceiling **146,870**. |
 | Skill budget | `packages/l5x/SKILL.md` body **15,938 / 16,000** characters. |
 | Starters | `optix_template` offers **two** starters, `arya-optix-ipc` and `arya-optix-panel`, both blank. The branded `arya-optix-app` starter was retired in 0.106.0. |
 | Optix toolchain on this host | ftx-mcp **1.0.9** installed at `C:\Users\KNPhu\ftx-mcp` (venv + two scheduled tasks with no triggers), service on `:8765`/`:8766`, CDP Chrome on `:9222`, bridge on `:8768`. The AryaAI-managed 1.0.7 install was removed. The plugin starts the service on the first bridge call. |
+
+## Unreleased — every missing dependency has a button
+
+**The three installers (`packages/optix/toolchain/`)** — 0.107.0 could only install a dependency when the machine
+had `winget`, and it could never install the companion service at all. A box without App Installer (this one) got
+text instructions and a row that said "no installer here can fix that" even when the service was merely stopped.
+This batch ships four PowerShell scripts in the payload and routes every install through them when `winget` is
+absent:
+
+| Need | Script | What it does |
+| --- | --- | --- |
+| .NET 8 SDK | `install-dotnet.ps1` | Microsoft's `dotnet-install.ps1`, SDK 8 into `%LOCALAPPDATA%\Microsoft\dotnet`, user PATH appended once. |
+| Tesseract OCR | `install-tesseract.ps1` | Pinned UB Mannheim `5.4.0.20240606`, SHA-256 and signer checked, silent install under `%LOCALAPPDATA%\Programs\Tesseract-OCR`. |
+| Companion service | `install-ftx-mcp.ps1` | `ftx-mcp[visual]==1.0.9` from PyPI into `%LOCALAPPDATA%\ftx-mcp\.venv`, one scheduled task with no trigger, started and health-checked. |
+| Companion service (removal) | `uninstall-ftx-mcp.ps1` | Refuses unless the tree carries `.arya-install.json`, then stops and unregisters the tasks and removes the tree (`-KeepState` keeps the state). |
+
+`packages/optix/lib/toolchain.js` grew `scriptPath`/`runScript`, an `installPlan` that returns
+`method: "winget" | "script" | "none"` with the caveat that belongs to that method, `uninstallable` on the service
+row, an `uninstall` action on `optix_toolchain`, and a `next` line that separates **absent** from **stopped** — a
+service that is installed and idle now says "press Start", never "no installer can fix that". The row's page
+renders the primary button plus an Uninstall ghost button where one is offered; the tool and the page share the
+same gate (`toolchainInstall`), the same single-use token and the same same-origin check.
+
+**Proved on this host on 2026-11-30** (`winget` absent, so every path ran the scripts): `install dotnet` and
+`install tesseract` both answered `ok:true` with the honest "already on this machine, nothing to do"; `uninstall
+service` refused correctly because `%LOCALAPPDATA%\ftx-mcp\.arya-install.json` is missing (that tree came from
+`setup.ps1`, so the plugin will not delete it); the panel rendered the new intro and the stopped-service sentence
+in a running host.
+
+**Not proved:** a first-time install that actually downloads (both needed dependencies were already present), and
+the service install end to end on a machine without Python. The service uninstall was not exercised — it rightly
+refused on this tree.
 
 ## 0.107.0 — what shipped
 

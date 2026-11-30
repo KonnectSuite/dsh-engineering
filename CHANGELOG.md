@@ -1,5 +1,22 @@
 ## [Unreleased]
 
+### Added
+
+- **Every missing Optix dependency can be installed from the plugin now, including the companion service.**
+  0.107.0 reported the toolchain and installed the .NET 8 SDK and Tesseract only when `winget` existed, so a
+  locked-down image with no App Installer had no button at all, and the service row was report-only by
+  design. The payload now ships three per-user installers - `toolchain/install-dotnet.ps1` (Microsoft's
+  `dotnet-install.ps1` into `%LOCALAPPDATA%\Microsoft\dotnet`, then the user PATH once),
+  `toolchain/install-tesseract.ps1` (the pinned UB Mannheim 5.4.0.20240606 setup, SHA-256 and signer
+  checked, into `%LOCALAPPDATA%\Programs\Tesseract-OCR`) and `toolchain/install-ftx-mcp.ps1` (`ftx-mcp`
+  from PyPI into a private venv under `%LOCALAPPDATA%\ftx-mcp`, then one scheduled task with no trigger) -
+  plus `uninstall-ftx-mcp.ps1`, which refuses a tree it did not install. `winget` is still preferred where
+  it exists; otherwise the report names `method: "script"` and the row runs that installer. None of them
+  elevates or installs machine-wide, and each prints its download and destination before doing it.
+  `optix_toolchain` gains `action: "uninstall"` and `install` now accepts `service`; the panel gains the
+  matching buttons and a rewritten summary line that says which missing rows have a button. No tool count
+  changes.
+
 ## 0.107.0 — 2026-11-30
 
 ### Added

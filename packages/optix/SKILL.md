@@ -957,16 +957,19 @@ The bridge is the contract - when it answers, Studio is already open.
 
 ### Dependencies (nothing is installed by the plugin)
 
-Installing the plugin installs no dependency: the tarball carries the bridge source, the templates and
-the tools, declares no lifecycle script, and needs Node, which the host already runs. What a machine
-needs beyond that is reported by `optix_toolchain` with no arguments: FactoryTalk Optix Studio (required,
-never installed here), the .NET 8 SDK (needed by `optix_build`), Tesseract (needed by `optix_ocr`) and
-the companion service. Its `install` action runs the one fixed `winget install` for the .NET 8 SDK or
-Tesseract, only when `winget` exists on the machine and the row leaves `toolchainInstall` on; anything
-else answers with the manual step instead of a button that would fail. The same report is the Optix row's
-**Status** panel in Settings, with an **Install**, **Start**, **Stop** and **Recheck** next to each
-missing piece. When a tool refuses for a missing dependency, call `optix_toolchain` before asking the
-engineer to install anything: the report says what exists, what it enables and which command is next.
+Installing the plugin installs no dependency: the tarball carries the bridge source, the templates, the
+tools and three installers, declares no lifecycle script, and needs Node, which the host already runs.
+What a machine needs beyond that is reported by `optix_toolchain` with no arguments: FactoryTalk Optix
+Studio (required, never installed here), the .NET 8 SDK (needed by `optix_build`), Tesseract (needed by
+`optix_ocr`) and the companion service. Its `install` action installs one of those three, two ways: a
+single fixed `winget install` where `winget` exists, otherwise the installer the payload ships
+(`toolchain/install-dotnet.ps1`, `install-tesseract.ps1`, `install-ftx-mcp.ps1`) - per-user, unelevated,
+printing its download and destination first. `uninstall` removes the companion service and refuses a tree
+this bundle did not install. Both need `toolchainInstall` on, and Studio only ever reports. The same report
+is the Optix row's **Toolchain** panel in Settings, with **Install**, **Uninstall**, **Start**, **Stop** and
+**Recheck** next to each piece. When a tool refuses for a missing dependency, call `optix_toolchain` before
+asking the engineer to install anything: the report says what exists, what it enables and which way it
+would be installed.
 
 ### The companion service (optional, started on use)
 
@@ -977,8 +980,10 @@ call in a session** checks it and starts the task when it is down. Nothing start
 carries no triggers), and a status read never starts it. So do not start it by hand before authoring, and
 never enable its autostart. When a capture or a save is what failed, `optix_service` with `action:
 "status"` says whether it is up, `action: "start"` starts it now, and `action: "doctor"` names the failing
-check. `stop` and `restart` are refused unless the row sets `allowServiceStop`. This bundle never installs
-it: on a machine without it the tools report `installed: false` and every bridge tool still works.
+check. `stop` and `restart` are refused unless the row sets `allowServiceStop`. It is never installed at
+package install time: a machine without it reports `installed: false` and every bridge tool still works,
+and the only way this bundle installs it is `optix_toolchain` with `action: "install", need: "service"` (or
+the panel's Install button), which puts the published package in a private venv and registers one task.
 
 ### A. New project, no Studio open yet
 

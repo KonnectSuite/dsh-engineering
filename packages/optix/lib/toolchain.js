@@ -25,6 +25,7 @@ import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { scrubbedParentEnv } from "@deepseek-ai/dsh-subprocess";
 import { jsonTool } from "./json.js";
 import { dotnetSdk, studioInstalls } from "./build.js";
@@ -32,8 +33,8 @@ import { ocrProbe, TESSERACT_PACKAGE_ID } from "./chain.js";
 
 /** The one host route the row's settings page reads and posts to. */
 export const TOOLCHAIN_ROUTE = "/engineering/optix/toolchain";
-/** The two needs a fixed install command exists for. */
-const INSTALLABLE = new Set(["dotnet", "tesseract"]);
+/** The needs this bundle knows how to install, with a package manager or a script. */
+const INSTALLABLE = new Set(["dotnet", "tesseract", "service"]);
 /** Package ids, spelled out here so a caller can read the command in the report. */
 const DOTNET_PACKAGE_ID = "Microsoft.DotNet.SDK.8";
 const TESSERACT_UPSTREAM = "https://github.com/UB-Mannheim/tesseract/wiki";
@@ -48,6 +49,55 @@ const MAX_BODY_BYTES = 8192;
 const OUTPUT_TAIL = 400;
 /** The order the page shows them in: the mandatory one first. */
 const NEED_ORDER = ["studio", "dotnet", "tesseract", "service"];
+
+/**
+ * The installers this bundle ships, one per need that can be installed at all.
+ *
+ * `winget` is only a convenience: a machine without App Installer has no install
+ * path unless the payload carries one, and until 0.108.0 it did not. These
+ * scripts are the path - per-user, unelevated, and each one prints what it
+ * downloads and where it writes before it does anything.
+ */
+const TOOLCHAIN_SCRIPTS = {
+	dotnet: "install-dotnet.ps1",
+	tesseract: "install-tesseract.ps1",
+	service: "install-ftx-mcp.ps1",
+};
+/** The scripts that remove what the installers made. */
+const UNINSTALL_SCRIPTS = {
+	service: "uninstall-ftx-mcp.ps1",
+};
+/** Resolved from this module, so the packaged `vendor/optix/toolchain/` is found too. */
+const SCRIPT_ROOT = fileURLToPath(new URL("../toolchain/", import.meta.url));
+/** Every bundled installer is PowerShell. */
+const POWERSHELL = "powershell.exe";
+
+/**
+ * The absolute path of a bundled installer, or "" when the payload lacks it.
+ * @param need - `dotnet`, `tesseract` or `service`.
+ * @param mode - `install` or `uninstall`.
+ * @returns The script path, or an empty string.
+ */
+export function scriptPath(need, mode = "install") {
+	const file = mode === "uninstall" ? UNINSTALL_SCRIPTS[need] : TOOLCHAIN_SCRIPTS[need];
+	if (file === undefined) return "";
+	const path = join(SCRIPT_ROOT, file);
+	return existsSync(path) ? path : "";
+}
+
+/**
+ * Run one bundled installer and resolve its combined output, never rejecting.
+ * @param path - Script path from `scriptPath`.
+ * @param args - Script arguments.
+ * @param signal - Cancellation.
+ * @returns `{ ok, output, code }`.
+ */
+export function runScript(path, args, signal) {
+	// -ExecutionPolicy Bypass is scoped to this process and is the documented way
+	// to run a shipped script on a box whose policy forbids unsigned files. The
+	// script itself is in the tarball the engineer installed.
+	return runCommand(POWERSHELL, ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path, ...args], INSTALL_TIMEOUT_MS, signal);
+}
 
 /** Strip the escape sequences winget writes for its progress spinner. */
 function stripAnsi(text) {
@@ -134,46 +184,96 @@ export function environmentReport(env = process.env) {
 }
 
 /**
- * The fixed command that installs one need, or the reason there is none.
- * @param need - `dotnet` or `tesseract`.
+ * The fixed way to install one need, or the reason there is none.
+ *
+ * Three methods, in the order the report prefers them: `winget` when a package
+ * manager is present, `script` when the payload ships an installer for the need,
+ * and `none` when neither exists (Studio: Rockwell's own installer, with an
+ * account that owns the licence).
+ * @param need - `dotnet`, `tesseract` or `service`.
  * @param environment - `environmentReport` result.
- * @returns `{ need, command, display, caveat }`; `command` is empty when there is nothing to run.
+ * @returns `{ need, method, command, script, display, caveat }`.
  */
 export async function installPlan(need, environment) {
 	const winget = environment.winget;
+	const script = scriptPath(need);
 	if (need === "dotnet") {
 		const args = ["install", "--id", DOTNET_PACKAGE_ID, "--accept-package-agreements", "--accept-source-agreements"];
-		if (winget === "") return {
+		if (winget !== "") return {
 			need,
+			method: "winget",
+			command: [winget, ...args],
+			script: "",
+			display: `winget ${args.join(" ")}`,
+			caveat: "The SDK is machine-wide, so Windows may ask for an administrator's consent; the install runs unelevated and reports what the installer says.",
+		};
+		if (script !== "") return {
+			need,
+			method: "script",
 			command: [],
-			display: `winget install --id ${DOTNET_PACKAGE_ID}`,
-			caveat: `winget is not installed on this machine: install the .NET 8 SDK from Microsoft's download page, then press Recheck.`,
+			script,
+			display: "run this bundle's install-dotnet.ps1",
+			caveat: "Downloads Microsoft's dotnet-install.ps1, then the SDK, under %LOCALAPPDATA%\\Microsoft\\dotnet and adds that folder to your user PATH. No administrator prompt.",
 		};
 		return {
 			need,
-			command: [winget, ...args],
-			display: `winget ${args.join(" ")}`,
-			caveat: "The SDK is machine-wide, so Windows may ask for an administrator's consent; the install runs unelevated and reports what the installer says.",
+			method: "none",
+			command: [],
+			script: "",
+			display: `winget install --id ${DOTNET_PACKAGE_ID}`,
+			caveat: `No package manager and no bundled installer: install the .NET 8 SDK from Microsoft's download page, then press Recheck.`,
 		};
 	}
 	if (need === "tesseract") {
 		const args = ["install", "--id", TESSERACT_PACKAGE_ID, "--accept-package-agreements", "--accept-source-agreements"];
-		if (winget === "") return {
+		if (winget !== "") return {
 			need,
+			method: "winget",
+			command: [winget, ...args],
+			script: "",
+			display: `winget ${args.join(" ")}`,
+			caveat: `Tesseract installs machine-wide, so Windows may ask for an administrator's consent. Upstream instructions: ${TESSERACT_UPSTREAM}.`,
+		};
+		if (script !== "") return {
+			need,
+			method: "script",
 			command: [],
-			display: `winget install --id ${TESSERACT_PACKAGE_ID}`,
-			caveat: `winget is not installed on this machine: install Tesseract from ${TESSERACT_UPSTREAM}, then set ocrExecutable to its tesseract.exe.`,
+			script,
+			display: "run this bundle's install-tesseract.ps1",
+			caveat: "Downloads the pinned UB Mannheim 5.4.0 setup (about 48 MB), checks its SHA-256 and signer, and installs it under %LOCALAPPDATA%\\Programs\\Tesseract-OCR. No administrator prompt.",
 		};
 		return {
 			need,
-			command: [winget, ...args],
-			display: `winget ${args.join(" ")}`,
-			caveat: `Tesseract installs machine-wide, so Windows may ask for an administrator's consent. Upstream instructions: ${TESSERACT_UPSTREAM}.`,
+			method: "none",
+			command: [],
+			script: "",
+			display: `winget install --id ${TESSERACT_PACKAGE_ID}`,
+			caveat: `No package manager and no bundled installer: install Tesseract from ${TESSERACT_UPSTREAM}, then set ocrExecutable to its tesseract.exe.`,
+		};
+	}
+	if (need === "service") {
+		if (script !== "") return {
+			need,
+			method: "script",
+			command: [],
+			script,
+			display: "run this bundle's install-ftx-mcp.ps1",
+			caveat: "Installs ftx-mcp from PyPI into a private virtual environment under %LOCALAPPDATA%\\ftx-mcp, registers one scheduled task with no trigger, and starts it. Needs Python 3.10 or newer; installs nothing machine-wide.",
+		};
+		return {
+			need,
+			method: "none",
+			command: [],
+			script: "",
+			display: "",
+			caveat: `No bundled installer in this payload: set the service up from ${SERVICE_UPSTREAM}, then press Recheck.`,
 		};
 	}
 	return {
 		need,
+		method: "none",
 		command: [],
+		script: "",
 		display: "",
 		caveat: `${need} is not installed by this bundle.`,
 	};
@@ -189,6 +289,12 @@ function row(need, fields) {
 		version: fields.version ?? "",
 		enables: fields.enables,
 		installable: fields.installable === true,
+		// How the install would happen: `winget`, `script` (this bundle's own
+		// installer) or `none`. The page names the method on the button, because
+		// "install" that silently downloads 48 MB is not the same promise as one
+		// fixed package-manager command.
+		method: fields.method ?? "none",
+		uninstallable: fields.uninstallable === true,
 		action: fields.action ?? "none",
 		command: fields.command ?? "",
 		caveat: fields.caveat ?? "",
@@ -223,10 +329,12 @@ export async function toolchainReport(settings, { signal, refresh = false, servi
 	]);
 	signal?.throwIfAborted();
 	const needs = [];
-	// A row may only offer an install when a command actually exists on this machine:
-	// the honest answer without winget is the manual step, not a button that fails.
+	// Every row states how it would be installed. `winget` is preferred where it
+	// exists; otherwise the bundled installer is the path, and a row with neither
+	// says so instead of offering a button that cannot work.
 	const dotnetPlan = await installPlan("dotnet", environment);
 	const tesseractPlan = await installPlan("tesseract", environment);
+	const servicePlan = await installPlan("service", environment);
 	const studio = Array.isArray(installs) ? installs : [];
 	const newestStudio = studio.at(-1);
 	needs.push(row("studio", {
@@ -248,10 +356,12 @@ export async function toolchainReport(settings, { signal, refresh = false, servi
 		state: sdk.available === true ? "ready" : "missing",
 		version: Array.isArray(sdk.sdks) && sdk.sdks.length > 0 ? String(sdk.sdks.at(-1)) : "",
 		enables: "optix_build: the offline compile that catches a NetLogic error before Studio's own build does. Studio compiles its own solution without it.",
-		installable: sdk.available !== true && dotnetPlan.command.length > 0,
-		action: sdk.available === true || dotnetPlan.command.length === 0 ? "none" : "install",
+		installable: sdk.available !== true && dotnetPlan.method !== "none",
+		method: dotnetPlan.method,
+		action: sdk.available === true || dotnetPlan.method === "none" ? "none" : "install",
+		command: sdk.available === true ? "" : dotnetPlan.display,
 		detail: sdk.available === true ? "" : sdk.error === "" ? "No SDK answered `dotnet --list-sdks`." : sdk.error,
-		caveat: sdk.available !== true && dotnetPlan.command.length === 0 ? dotnetPlan.caveat : "",
+		caveat: sdk.available !== true && dotnetPlan.method === "none" ? dotnetPlan.caveat : "",
 	}));
 	const tesseractPresent = ocr.installed === true || String(ocr.discovered ?? "") !== "";
 	needs.push(row("tesseract", {
@@ -259,45 +369,63 @@ export async function toolchainReport(settings, { signal, refresh = false, servi
 		required: false,
 		state: tesseractPresent ? "ready" : "missing",
 		enables: "optix_ocr: reading text from a canvas or a screenshot when the model cannot be queried. Everything else works without it.",
-		installable: !tesseractPresent && tesseractPlan.command.length > 0,
-		action: tesseractPresent || tesseractPlan.command.length === 0 ? "none" : "install",
+		installable: !tesseractPresent && tesseractPlan.method !== "none",
+		method: tesseractPlan.method,
+		action: tesseractPresent || tesseractPlan.method === "none" ? "none" : "install",
+		command: tesseractPresent ? "" : tesseractPlan.display,
 		detail: tesseractPresent
 			? `${ocr.installed === true ? ocr.executable : ocr.discovered}${ocr.traineddata === true ? "" : ` · ${String(ocr.language ?? "eng")}.traineddata missing in ${String(ocr.tessdata ?? "")}`}`
 			: "Not installed here.",
-		caveat: tesseractPresent || tesseractPlan.command.length > 0 ? "" : tesseractPlan.caveat,
+		caveat: tesseractPresent || tesseractPlan.method !== "none" ? "" : tesseractPlan.caveat,
 	}));
 	const serviceInstalled = serviceState?.installed === true;
 	const serviceUp = serviceState?.up === true;
+	const serviceRoot = String(serviceState?.root ?? "");
+	// The installer writes this marker; its absence means the tree came from
+	// somewhere else (a git checkout, another tool) and must not be deleted here.
+	const serviceManaged = serviceRoot !== "" && existsSync(join(serviceRoot, ".arya-install.json"));
 	needs.push(row("service", {
 		title: "Companion service (ftx-mcp)",
 		required: false,
 		state: serviceUp ? "ready" : serviceInstalled ? "stopped" : "not_installed",
 		version: String(serviceState?.version ?? ""),
 		enables: "Trusted CDP capture, save automation and native input. The bridge, the model reads, authoring, templates and file work need none of it.",
-		// Installing it means Python, a venv and two scheduled tasks: the upstream
-		// installer owns that, and this bundle never runs it.
-		installable: false,
-		action: serviceInstalled && !serviceUp ? "start" : "none",
+		installable: !serviceInstalled && servicePlan.method !== "none",
+		method: servicePlan.method,
+		uninstallable: serviceManaged,
+		action: serviceUp ? "none" : serviceInstalled ? "start" : servicePlan.method === "none" ? "none" : "install",
+		command: serviceUp || serviceInstalled ? "" : servicePlan.display,
 		detail: serviceUp
 			? `Answering ${String(serviceState?.url ?? settings.serviceUrl)} · started on use by the first bridge call`
 			: serviceInstalled
-				? `Installed at ${String(serviceState?.root ?? "")}, stopped. Start it here or let the next bridge call start it.`
-				: `Not installed. Optional: the upstream installer at ${SERVICE_UPSTREAM} sets up Python, the venv and the two scheduled tasks.`,
-		caveat: serviceInstalled && !serviceUp ? "" : serviceState?.reason === "task_not_registered" ? "No `ftx-mcp` scheduled task is registered." : "",
+				? `Installed at ${serviceRoot}, stopped. Start it here or let the next bridge call start it.`
+				: servicePlan.method === "none"
+					? `Not installed. Optional: the upstream installer at ${SERVICE_UPSTREAM} sets up Python, the venv and the scheduled task.`
+					: "Not installed. The button installs it from PyPI into a private virtual environment under your profile, then starts it.",
+		caveat: serviceInstalled || servicePlan.method !== "none" ? "" : servicePlan.caveat,
 	}));
 	const missingRequired = needs.filter((need) => need.required && need.state !== "ready");
 	const missingOptional = needs.filter((need) => !need.required && need.state !== "ready");
+	// "Missing" means absent, not merely stopped: a stopped service has a Start
+	// button and needs no installer, and telling an engineer "no installer can
+	// fix that" about a service that is installed and idle is wrong.
+	const absent = missingOptional.filter((need) => need.state === "missing" || need.state === "not_installed");
+	const stopped = missingOptional.filter((need) => need.state === "stopped");
+	const installableAbsent = absent.filter((need) => need.installable);
+	const sentences = [];
+	if (missingRequired.length > 0) sentences.push(`Install FactoryTalk Optix Studio 1.8.1 first: ${missingRequired.map((need) => need.title).join(", ")} is missing, and no Optix tool works without it.`);
+	if (absent.length > 0) {
+		sentences.push(`Required dependencies are present. ${absent.map((need) => need.title).join(", ")} ${absent.length === 1 ? "is" : "are"} missing, and ${installableAbsent.length === absent.length ? "can be installed from this page." : installableAbsent.length === 0 ? "no installer here can fix that: read the row's detail, install it, then press Recheck." : `${installableAbsent.map((need) => need.title).join(", ")} can be installed from this page; the rest needs the manual step its row describes.`}`);
+	}
+	if (stopped.length > 0) sentences.push(`${stopped.map((need) => need.title).join(", ")} ${stopped.length === 1 ? "is" : "are"} stopped: press Start, or let the next bridge call start it.`);
+	if (sentences.length === 0) sentences.push("Every dependency is present. Nothing to install.");
 	return {
 		environment,
 		needs,
 		ready: missingRequired.length === 0,
 		missing_required: missingRequired.map((need) => need.id),
 		missing_optional: missingOptional.map((need) => need.id),
-		next: missingRequired.length > 0
-			? `Install FactoryTalk Optix Studio 1.8.1 first: ${missingRequired.map((need) => need.title).join(", ")} is missing, and no Optix tool works without it.`
-			: missingOptional.length === 0
-				? "Every dependency is present. Nothing to install."
-				: `Required dependencies are present. Optional and missing: ${missingOptional.map((need) => need.title).join(", ")}; install the one a tool just refused.`,
+		next: sentences.join(" "),
 	};
 }
 
@@ -315,10 +443,10 @@ export async function toolchainAction(settings, { action = "recheck", need = "",
 	signal?.throwIfAborted();
 	const environment = probe.environment === undefined ? environmentReport() : await probe.environment();
 	if (action === "install") {
-		if (!INSTALLABLE.has(need)) throw new Error(`Only dotnet and tesseract have an install command; "${need}" is installed by its own product or its upstream installer`);
+		if (!INSTALLABLE.has(need)) throw new Error(`Only dotnet, tesseract and the companion service have an install path; "${need}" is installed by its own product, with the account that owns the licence`);
 		if (settings.toolchainInstall === false) throw new Error("Installing host dependencies is disabled; set toolchainInstall in the Optix row's configuration");
 		const plan = await installPlan(need, environment);
-		if (plan.command.length === 0) return {
+		if (plan.method === "none") return {
 			action,
 			need,
 			ok: false,
@@ -328,7 +456,11 @@ export async function toolchainAction(settings, { action = "recheck", need = "",
 			caveat: plan.caveat,
 			report: await toolchainReport(settings, { signal, refresh: true, service, probe }),
 		};
-		const result = await runCommand(plan.command[0], plan.command.slice(1), INSTALL_TIMEOUT_MS, signal);
+		// Two delivery methods, one shape: a package manager command where the
+		// machine has one, otherwise the installer this payload ships.
+		const result = plan.method === "winget"
+			? await runCommand(plan.command[0], plan.command.slice(1), INSTALL_TIMEOUT_MS, signal)
+			: await runScript(plan.script, [], signal);
 		const report = await toolchainReport(settings, { signal, refresh: true, service, probe });
 		const state = report.needs.find((entry) => entry.id === need)?.state ?? "missing";
 		return {
@@ -339,6 +471,26 @@ export async function toolchainAction(settings, { action = "recheck", need = "",
 			command: plan.display,
 			output_tail: tail(result.output),
 			caveat: state === "ready" ? "" : `${plan.caveat} The installer exited ${result.code === 0 ? "successfully but the need is still missing" : `with ${result.code}`}.`,
+			report,
+		};
+	}
+	if (action === "uninstall") {
+		// Only the service is installed by this bundle, so only it can be removed here.
+		if (need !== "service") throw new Error(`Only the companion service has an uninstall; "${need}" is removed by its own product`);
+		if (settings.toolchainInstall === false) throw new Error("Changing host dependencies is disabled; set toolchainInstall in the Optix row's configuration");
+		const path = scriptPath("service", "uninstall");
+		if (path === "") throw new Error("This payload does not carry uninstall-ftx-mcp.ps1, so the service must be removed by hand");
+		const result = await runScript(path, [], signal);
+		const report = await toolchainReport(settings, { signal, refresh: true, service, probe });
+		const state = report.needs.find((entry) => entry.id === "service")?.state ?? "not_installed";
+		return {
+			action,
+			need,
+			ok: result.code === 0 && state === "not_installed",
+			state,
+			command: "run this bundle's uninstall-ftx-mcp.ps1",
+			output_tail: tail(result.output),
+			caveat: state === "not_installed" ? "" : "The uninstaller did not finish; the service is still on this machine. Read the output above.",
 			report,
 		};
 	}
@@ -450,6 +602,9 @@ function readBody(request) {
 	});
 }
 
+/** The actions the page may post; the tool exposes the same set as parameters. */
+const ROUTE_ACTIONS = ["install", "uninstall", "start", "stop", "recheck"];
+
 /**
  * Mount the row page's status route.
  *
@@ -501,6 +656,10 @@ export function mountToolchainRoutes(ctx, settings, { service } = {}) {
 					}
 					const action = typeof body.action === "string" ? body.action : "recheck";
 					const need = typeof body.need === "string" ? body.need : "";
+					if (!ROUTE_ACTIONS.includes(action)) {
+						answer(response, 400, { ok: false, error: `unknown action "${action}"` });
+						return;
+					}
 					if (action !== "recheck" && !NEED_ORDER.includes(need)) {
 						answer(response, 400, { ok: false, error: `unknown need "${need}"` });
 						return;
@@ -528,17 +687,17 @@ export function applyToolchain(ctx, settings, { service } = {}) {
 	mountToolchainRoutes(ctx, settings, { service });
 	ctx.effect(() => ctx.tools.register(jsonTool({
 		name: "optix_toolchain",
-		description: "Report the host dependencies FactoryTalk Optix work needs - Studio 1.8.1, the .NET 8 SDK, Tesseract and the optional ftx-mcp companion service - and install the two that are one fixed command. The bundle installs nothing when it is installed: this is the tool that answers what is missing on this machine, and the Optix row's settings page shows the same report with the same buttons. Studio is a licensed product and is never installed from here; the companion service has its own upstream installer and is only started or stopped. Call report before telling an engineer that a compile, an OCR read or a capture cannot be done, and call install only with their agreement, because it downloads software.",
+		description: "Report the host dependencies FactoryTalk Optix work needs - Studio 1.8.1, the .NET 8 SDK, Tesseract and the optional ftx-mcp companion service - and install or remove the ones this bundle can. The bundle installs nothing when it is installed: this is the tool that answers what is missing on this machine, and the Optix row's settings page shows the same report with the same buttons. Each install has two paths: winget where the machine has App Installer, otherwise an installer shipped in this bundle (per-user, unelevated, printing its download and destination first). Studio is a licensed product and is never installed from here. Call report before telling an engineer that a compile, an OCR read or a capture cannot be done, and call install only with their agreement, because it downloads software.",
 		parameters: {
 			action: {
 				type: "string",
-				enum: ["report", "install", "recheck"],
-				description: "report lists every dependency and its state; install runs the one fixed command for need (dotnet or tesseract) and reports again; recheck re-reads the machine without changing it."
+				enum: ["report", "install", "uninstall", "recheck"],
+				description: "report lists every dependency and its state; install runs the installer for need and reports again; uninstall removes the companion service this bundle installed; recheck re-reads the machine without changing it."
 			},
 			need: {
 				type: "string",
 				enum: ["dotnet", "tesseract", "studio", "service"],
-				description: "Which dependency the action concerns. install accepts dotnet and tesseract; studio and service only ever report (start the service with optix_service)."
+				description: "Which dependency the action concerns. install accepts dotnet, tesseract and service; uninstall accepts service only; studio only ever reports, because Rockwell's installer needs the account that owns the licence."
 			}
 		},
 		output: {
@@ -557,13 +716,12 @@ export function applyToolchain(ctx, settings, { service } = {}) {
 			const action = args.action ?? "report";
 			const need = args.need ?? "";
 			exec.signal.throwIfAborted();
-			if (action === "install") {
-				if (need === "studio" || need === "service") throw new Error(`${need} is not installed from this bundle: Studio comes from Rockwell, and the companion service has its own upstream installer`);
+			if (action === "install" || action === "uninstall") {
 				const result = await toolchainAction(settings, { action, need, signal: exec.signal, service });
 				return {
 					...result,
 					next: result.ok
-						? `${need} is ready. The tool that refused it works now.`
+						? (action === "install" ? `${need} is ready. The tool that refused it works now.` : "The companion service is gone; copies of it on PATH would still answer.")
 						: result.state === "manual"
 							? result.caveat
 							: `${need} did not land: read output_tail for the installer's own words, then fix that and press Recheck.`,

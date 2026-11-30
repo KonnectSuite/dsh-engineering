@@ -37,11 +37,12 @@ window.__ModuleLoader__.load({
     const TOOLCHAIN_COPY = {
       en: {
         heading: 'Toolchain',
-        intro: 'What this machine needs for Optix work. The bundle installs nothing when you install it, so this lists the four dependencies and offers the two that are one command each. Studio and the companion service are never installed from here.',
+        intro: 'What this machine needs for Optix work. The bundle installs nothing when you install it, so this lists the four dependencies and installs the ones it can: with winget where the machine has it, otherwise with a downloader this bundle ships. Studio is a licensed product and is never installed from here.',
         loading: 'Reading this machine…',
         unavailable: 'The status route is not available in this host; call optix_toolchain instead.',
         recheck: 'Recheck',
         install: 'Install',
+        uninstall: 'Uninstall',
         start: 'Start',
         stop: 'Stop',
         busy: 'Working…',
@@ -53,11 +54,12 @@ window.__ModuleLoader__.load({
       },
       zh: {
         heading: '工具链',
-        intro: '运行 Optix 工作所需的依赖。插件安装本身不安装任何东西，因此这里列出四项依赖，只对其中能用一条固定命令安装的两项提供按钮。Studio 与服务不会从这里安装。',
+        intro: '运行 Optix 工作所需的依赖。插件安装本身不安装任何东西，因此这里列出四项依赖，能装的就地从这里装：本机有 winget 时用它，否则用插件自带的下载器。Studio 属于商业授权产品，不会从这里安装。',
         loading: '正在读取本机环境…',
         unavailable: '该宿主没有状态路由；请改用 optix_toolchain。',
         recheck: '重新检查',
         install: '安装',
+        uninstall: '移除',
         start: '启动',
         stop: '停止',
         busy: '处理中…',
@@ -110,12 +112,26 @@ window.__ModuleLoader__.load({
         need.detail === '' ? null : React.createElement('span', { style: hint }, need.detail),
         need.caveat === '' ? null : React.createElement('span', { style: hint }, need.caveat)),
       action === ''
-        ? null
-        : React.createElement(Button, {
-          variant: need.action === 'install' ? 'primary' : 'ghost',
-          disabled: busy !== '',
-          onClick: () => { onRun(need.action, need.id) },
-        }, busy === need.id ? t('busy') : action))
+        ? need.uninstallable === true
+          ? React.createElement(Button, {
+            variant: 'ghost',
+            disabled: busy !== '',
+            onClick: () => { onRun('uninstall', need.id) },
+          }, busy === need.id ? t('busy') : t('uninstall'))
+          : null
+        : React.createElement('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } },
+          React.createElement(Button, {
+            variant: need.action === 'install' ? 'primary' : 'ghost',
+            disabled: busy !== '',
+            onClick: () => { onRun(need.action, need.id) },
+          }, busy === need.id ? t('busy') : action),
+          need.uninstallable === true
+            ? React.createElement(Button, {
+              variant: 'ghost',
+              disabled: busy !== '',
+              onClick: () => { onRun('uninstall', need.id) },
+            }, t('uninstall'))
+            : null))
     }
 
     /**
@@ -442,7 +458,7 @@ window.__ModuleLoader__.load({
         {
           key: 'toolchainInstall',
           label: 'Install optional dependencies from this page',
-          description: 'Allows the Toolchain panel below (and optix_toolchain) to run one fixed command each for the .NET 8 SDK and Tesseract. Nothing is installed at package install time either way.',
+          description: 'Allows the Toolchain panel below (and optix_toolchain) to install the .NET 8 SDK, Tesseract and the companion service, and to remove the service again. It uses winget where the machine has it, otherwise the installers this bundle ships. Nothing is installed at package install time either way.',
         },
         {
           key: 'preview',

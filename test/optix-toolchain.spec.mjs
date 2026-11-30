@@ -58,26 +58,54 @@ test('the report lists the mandatory dependency first and never claims an instal
   assert.equal(report.needs[3].installable, false)
 })
 
-test('a machine with nothing optional reports what is missing, and offers only the two fixed commands', async () => {
+test('a machine with no package manager installs from the bundle, and the report says which way', async () => {
   const report = await toolchainReport(settingsFor(), { probe: allMissing })
   assert.deepEqual(report.missing_optional, ['dotnet', 'tesseract', 'service'])
   assert.equal(report.ready, true, 'studio is present, so the row itself is usable')
-  const dotnet = report.needs.find(need => need.id === 'dotnet')
-  const tesseract = report.needs.find(need => need.id === 'tesseract')
-  // With no package manager, a missing need is a manual step: no action, no command.
-  assert.equal(dotnet.action, 'none')
-  assert.equal(tesseract.action, 'none')
-  assert.match(tesseract.caveat, /github\.com\/UB-Mannheim/u)
-  assert.match(report.next, /Optional and missing/u)
+  for (const id of ['dotnet', 'tesseract', 'service']) {
+    const need = report.needs.find(entry => entry.id === id)
+    // winget is a convenience, not the only path: the payload carries an
+    // installer for each of these, and the row names the method it would use.
+    assert.equal(need.action, 'install', `${id} must be installable without winget`)
+    assert.equal(need.method, 'script', `${id} must install from the bundled script`)
+  }
+  assert.match(report.next, /can be installed from this page/u)
 })
 
-test('only tesseract and dotnet have an install command, and it is the fixed one', async () => {
+test('with winget present the same needs prefer it and say so', async () => {
+  const report = await toolchainReport(settingsFor(), { probe: { ...allMissing, environment: allReady.environment } })
+  for (const id of ['dotnet', 'tesseract']) {
+    const need = report.needs.find(entry => entry.id === id)
+    assert.equal(need.method, 'winget')
+    assert.match(need.command, /^winget install --id /u)
+  }
+  // The service is never a package-manager package; it always comes from the script.
+  assert.equal(report.needs.find(entry => entry.id === 'service').method, 'script')
+})
+
+test('a stopped service is told to start, not told that no installer can fix it', async () => {
+  const report = await toolchainReport(settingsFor(), {
+    probe: { ...allReady, service: async () => ({ installed: true, up: false, version: '1.0.9', url: 'http://127.0.0.1:8765', root: 'C:\\ftx-mcp' }) },
+  })
+  const service = report.needs.find(entry => entry.id === 'service')
+  assert.equal(service.state, 'stopped')
+  assert.equal(service.action, 'start')
+  assert.match(report.next, /is stopped: press Start/u)
+  assert.ok(!/no installer here can fix/u.test(report.next))
+})
+
+test('every install path is one fixed command or one shipped script, and neither registers tasks', async () => {
   const environment = { platform: 'win32', winget: 'C:\\winget.exe', package_manager: 'winget' }
   const dotnet = await installPlan('dotnet', environment)
   assert.equal(dotnet.display, 'winget install --id Microsoft.DotNet.SDK.8 --accept-package-agreements --accept-source-agreements')
-  const tesseract = await installPlan('tesseract', environment)
-  assert.ok(tesseract.command.length > 0)
-  for (const plan of [dotnet, tesseract]) {
+  const wingetless = { platform: 'win32', winget: '', package_manager: 'none' }
+  for (const id of ['dotnet', 'tesseract', 'service']) {
+    const plan = await installPlan(id, wingetless)
+    assert.equal(plan.method, 'script')
+    assert.deepEqual(plan.command, [], `${id} must not invent a shell command`)
+    assert.match(plan.script, /install-(dotnet|tesseract|ftx-mcp)\.ps1$/u)
+  }
+  for (const plan of [dotnet, await installPlan('tesseract', environment)]) {
     const text = plan.command.join(' ')
     for (const forbidden of ['Register-ScheduledTask', 'Set-ScheduledTask', 'Enable-ScheduledTask', 'schtasks', '--silent', 'Start-Process']) {
       assert.ok(!text.includes(forbidden), `${plan.need} must not run ${forbidden}`)
@@ -85,9 +113,27 @@ test('only tesseract and dotnet have an install command, and it is the fixed one
   }
 })
 
+test('the bundled installers are ASCII, exist, and only the service one touches tasks', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { scriptPath } = await import('../packages/optix/lib/toolchain.js')
+  for (const id of ['dotnet', 'tesseract', 'service']) {
+    const path = scriptPath(id)
+    assert.notEqual(path, '', `${id} must ship an installer`)
+    const text = readFileSync(path, 'utf8')
+    assert.match(text, /^[\x20-\x7E\r\n]*$/u, `${id} must stay ASCII so any PowerShell reads it`)
+    assert.match(text, /\$DryRun/u, `${id} must be able to say what it would do`)
+    if (id !== 'service') {
+      assert.ok(!/ScheduledTask|schtasks/iu.test(text), `${id} must not register a scheduled task`)
+    }
+  }
+  assert.equal(scriptPath('studio'), '', 'studio has no installer in this bundle')
+  assert.match(scriptPath('service', 'uninstall'), /uninstall-ftx-mcp\.ps1$/u)
+})
+
 test('a dependency with no install path says so instead of inventing a command', async () => {
   const plan = await installPlan('studio', { platform: 'win32', winget: 'C:\\winget.exe', package_manager: 'winget' })
   assert.deepEqual(plan.command, [])
+  assert.equal(plan.method, 'none')
 })
 
 test('studio missing makes the report not ready, and names Studio as the first thing to fix', async () => {
@@ -107,7 +153,18 @@ test('an install with the consent switch off is refused before any command runs'
 test('a need with no install path is refused by the action too', async () => {
   await assert.rejects(
     toolchainAction(settingsFor(), { action: 'install', need: 'studio', probe: allMissing }),
-    /Only dotnet and tesseract/u,
+    /Only dotnet, tesseract and the companion service/u,
+  )
+})
+
+test('only the service can be uninstalled, and only with the consent switch on', async () => {
+  await assert.rejects(
+    toolchainAction(settingsFor(), { action: 'uninstall', need: 'dotnet', probe: allMissing }),
+    /Only the companion service has an uninstall/u,
+  )
+  await assert.rejects(
+    toolchainAction(settingsFor({ toolchainInstall: false }), { action: 'uninstall', need: 'service', probe: allMissing }),
+    /toolchainInstall/u,
   )
 })
 

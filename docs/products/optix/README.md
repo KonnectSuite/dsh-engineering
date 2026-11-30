@@ -61,32 +61,44 @@ it cannot satisfy a compile check. Install the SDK, or let Studio build and read
 ```
 
 Tesseract is only worth installing when a value on the canvas has no DOM text to read. `optix_ocr_setup`
-reports what is on the host, and installs it through `winget` on request; ask before running that,
-because it downloads software.
+reports what is on the host and installs it on request — `winget` where the machine has it, otherwise the
+shipped `toolchain/install-tesseract.ps1`; ask before running either, because it downloads software.
 
 ## Dependencies
 
 Installing the plugin installs no dependency of its own: the tarball carries the bridge source, the
-templates and the tools, declares no lifecycle script, and needs Node — which the host already runs.
-Everything else is a machine dependency, and the Optix row's settings page is where you see and change
-it: **Status** lists FactoryTalk Optix Studio 1.8.1, the .NET 8 SDK, Tesseract OCR and the companion
-service with a state and a version; **Install** runs the one fixed `winget install` for the .NET 8 SDK or
-Tesseract when `winget` exists on the machine; **Start** and **Stop** drive the `ftx-mcp` scheduled task
-(stop needs `allowServiceStop`); **Recheck** probes again. Studio is never installed by this bundle (it is
-a licensed Rockwell product) and neither is the companion service (Python, a venv and two scheduled
-tasks belong to its upstream installer) — both say so where the button would be.
+templates, the tools and the installers below, declares no lifecycle script, and needs Node — which the
+host already runs. Everything else is a machine dependency, and the Optix row's settings page is where you
+see and change it: **Status** lists FactoryTalk Optix Studio 1.8.1, the .NET 8 SDK, Tesseract OCR and the
+companion service with a state, a version and **how that row would be installed**; **Install** installs the
+missing one; **Uninstall** removes the companion service again; **Start** and **Stop** drive the `ftx-mcp`
+scheduled task (stop needs `allowServiceStop`); **Recheck** probes again.
 
-The same report reaches an agent through `optix_toolchain`, whose `install` action is the same fixed
-command and refuses when `toolchainInstall` is off. The page reads it over a loopback route that hands
+Each install has two paths. Where `winget` exists, the row runs one fixed `winget install`. Where it does
+not (a locked-down image has no App Installer), the payload ships its own installer and runs that instead:
+
+| Need | Bundled installer | What it does |
+|---|---|---|
+| .NET 8 SDK | `toolchain/install-dotnet.ps1` | Microsoft's `dotnet-install.ps1` into `%LOCALAPPDATA%\Microsoft\dotnet`, then the user PATH, once |
+| Tesseract OCR | `toolchain/install-tesseract.ps1` | the pinned UB Mannheim 5.4.0.20240606 setup, SHA-256 and signer checked, into `%LOCALAPPDATA%\Programs\Tesseract-OCR` |
+| Companion service | `toolchain/install-ftx-mcp.ps1` | `ftx-mcp` from PyPI into a private venv under `%LOCALAPPDATA%\ftx-mcp`, then one scheduled task with no trigger; `uninstall-ftx-mcp.ps1` removes it, and refuses a tree it did not install |
+
+None of them elevates, none of them installs machine-wide, and each prints what it downloads and where it
+writes before it does it. Studio is never installed by this bundle (it is a licensed Rockwell product with
+its own installer) and says so where the button would be.
+
+The same report reaches an agent through `optix_toolchain`, whose `install` and `uninstall` actions run the
+same paths and refuse when `toolchainInstall` is off. The page reads it over a loopback route that hands
 out a single-use token per page load and refuses a cross-origin or untokened post, so a browser cannot
 start an install by itself.
 
 ## The bridge
 
 The bridge is a C# NetLogic class, `StudioMCPBridge`, loaded inside Studio. It opens a loopback HTTP
-surface that the plugin talks to. The bundle does **not** install or embed upstream's MCP server, its Python service,
-its `setup.ps1`, its venv or its scheduled tasks. What the bundle needs is Node, which it already has —
-that is why the bridge is vendored as a pinned C# file rather than installed as a service.
+surface that the plugin talks to. The bundle does **not** embed upstream's MCP server or run its
+`setup.ps1`; it can install the published `ftx-mcp` package on request (see [Dependencies](#dependencies)),
+and it runs no part of that service itself. What the bundle needs to author anything is Node, which it
+already has — that is why the bridge is vendored as a pinned C# file rather than installed as a service.
 
 An ftx-mcp checkout on the machine is used when it is there. The `ftx-mcp` scheduled task (HTTP 8765,
 MCP 8766) adds trusted CDP capture, save automation, native input and its own `doctor`, and the plugin
@@ -96,7 +108,8 @@ a failed start. Nothing starts at boot (the task carries no triggers), a status 
 start that fails cannot fail the authoring call it rode in on. `optix_service` reports, starts, stops
 (needs `allowServiceStop`) and reads the service's `doctor`; `serviceOnUse`, `serviceUrl`, `serviceTask`,
 `serviceRoot` and `serviceStartTimeoutMs` shape the rest. The task is started, never rewritten: no trigger
-edits, no logon autostart, no install.
+edits and no logon autostart. It is only *installed* — and only removed — by the row's Install/Uninstall
+buttons or `optix_toolchain`, never at package install time.
 
 | Step | Who does it | How |
 | --- | --- | --- |
