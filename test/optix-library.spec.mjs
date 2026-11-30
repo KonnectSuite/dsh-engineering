@@ -14,6 +14,9 @@ import { findEntry, itemNames, libraryRoots, noStudioInstall, parseDictionary, p
 
 const bridge = readFileSync(new URL('../packages/optix/bridge/StudioMCPBridge.cs', import.meta.url), 'utf8')
 const plugin = readFileSync(new URL('../packages/optix/lib/index.js', import.meta.url), 'utf8')
+// The dependency surface registers its own tool beside its module, so the count below reads
+// both registration sites; optix_netlogic is the third, registered by netlogic.js.
+const toolchain = readFileSync(new URL('../packages/optix/lib/toolchain.js', import.meta.url), 'utf8')
 
 /** The shipped shape, trimmed: two importable items, one group reference, one folder entry. */
 const itemsFixture = `Name: Items
@@ -180,7 +183,7 @@ test('the plugin registers optix_library and keeps an import out of the reversib
 test('the manifest counts every tool the Optix row mounts, including the reader written here', () => {
   const catalog = JSON.parse(readFileSync(new URL('../components.json', import.meta.url), 'utf8'))
   const optix = catalog.components.find(component => component.id === 'optix')
-  const registered = [...plugin.matchAll(/name: "(optix_[a-z_]+)"/gu)].map(match => match[1])
+  const registered = [...`${plugin}\n${toolchain}`.matchAll(/name: "(optix_[a-z_]+)"/gu)].map(match => match[1])
   assert.equal(new Set(registered).size, registered.length, 'two Optix tools register the same name')
   assert.equal(optix.tools.count, registered.length + 1, `${optix.tools.count} claimed against ${registered.length} vendored tools plus optix_netlogic`)
   assert.ok(catalog.contextBudget.note.includes('optix_netlogic'), 'the budget measurement does not say which tool is registered outside the vendored engine')

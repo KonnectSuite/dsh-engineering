@@ -1,6 +1,6 @@
 # FactoryTalk Optix
 
-`@aryacode/dsh-engineering` ships 33 tools that read and author a loaded FactoryTalk Optix Studio
+`@aryacode/dsh-engineering` ships 34 tools that read and author a loaded FactoryTalk Optix Studio
 project through a bridge NetLogic class inside Studio, design operator screens from a blueprint, write
 and compile NetLogic C#, draw driveable SVG artwork, and run the emulator so a change can be looked at.
 The component is a beta product: the tool set is real and measured against Studio 1.8.1.27, and it
@@ -17,7 +17,7 @@ by this bundle's `optix` row, which is on by default. They are vendored, not bui
 | Component id | `optix` — *FactoryTalk Optix* |
 | Capability class | `live-ide` (it reads and writes a running IDE, not an exported file) |
 | Stability | beta, since `v0.3.0` |
-| Tools | 33 in the `optix_` namespace; an authoring call is gated on `optix_read` |
+| Tools | 34 in the `optix_` namespace; an authoring call is gated on `optix_read` |
 | Package / entry | `packages/optix` → `entries/optix.js` |
 | Skill | `factorytalk-optix` (`packages/optix/SKILL.md`) |
 | Probe | `optix_status` |
@@ -63,6 +63,23 @@ it cannot satisfy a compile check. Install the SDK, or let Studio build and read
 Tesseract is only worth installing when a value on the canvas has no DOM text to read. `optix_ocr_setup`
 reports what is on the host, and installs it through `winget` on request; ask before running that,
 because it downloads software.
+
+## Dependencies
+
+Installing the plugin installs no dependency of its own: the tarball carries the bridge source, the
+templates and the tools, declares no lifecycle script, and needs Node — which the host already runs.
+Everything else is a machine dependency, and the Optix row's settings page is where you see and change
+it: **Status** lists FactoryTalk Optix Studio 1.8.1, the .NET 8 SDK, Tesseract OCR and the companion
+service with a state and a version; **Install** runs the one fixed `winget install` for the .NET 8 SDK or
+Tesseract when `winget` exists on the machine; **Start** and **Stop** drive the `ftx-mcp` scheduled task
+(stop needs `allowServiceStop`); **Recheck** probes again. Studio is never installed by this bundle (it is
+a licensed Rockwell product) and neither is the companion service (Python, a venv and two scheduled
+tasks belong to its upstream installer) — both say so where the button would be.
+
+The same report reaches an agent through `optix_toolchain`, whose `install` action is the same fixed
+command and refuses when `toolchainInstall` is off. The page reads it over a loopback route that hands
+out a single-use token per page load and refuses a cross-origin or untokened post, so a browser cannot
+start an install by itself.
 
 ## The bridge
 

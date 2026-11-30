@@ -2,6 +2,19 @@
 
 ### Added
 
+- **Installing the plugin installs no dependency, and the Optix row now shows what a machine is missing and
+  installs only the two things it can.** The question "does the plugin bring Python and Tesseract?" had no
+  answer in the product: the tarball carries the bridge source and the tools, declares no lifecycle script,
+  and needs Node; every other dependency was a prerequisite an engineer had to discover from a refusal.
+  `optix_toolchain` (no arguments) reports FactoryTalk Optix Studio (required), the .NET 8 SDK, Tesseract and
+  the companion service with a state, version, what each one enables and the one fixed command that installs
+  it; its `install` action runs that command for the .NET 8 SDK or Tesseract, refuses when `toolchainInstall`
+  is off, and answers with the manual step when `winget` or the dependency has no install path here. Studio
+  and the companion service are never installed by this bundle and say so. The same report is the Optix row's
+  **Status** panel in Settings, with Install, Start, Stop and Recheck, read over a loopback route that hands
+  out a single-use token per page load and refuses cross-origin or untokened posts. `package.spec.mjs` now
+  fails if `package.json` ever grows a lifecycle install script, so the payload cannot start installing
+  things behind the engineer. The row grows from 33 to 34 tools.
 - **`optix_service` checks and starts the optional ftx-mcp companion, and the first bridge call in a session
   does it on its own.** The bridge answered nothing when the Python service was down, so an agent read
   "unavailable" and guessed; the service is now part of the lifecycle instead of a prerequisite an engineer

@@ -955,6 +955,19 @@ a project defect. Your side of the line is everything around it: writing the pro
 writing the live model through the bridge, and starting or stopping the runtime with `optix_emulator`.
 The bridge is the contract - when it answers, Studio is already open.
 
+### Dependencies (nothing is installed by the plugin)
+
+Installing the plugin installs no dependency: the tarball carries the bridge source, the templates and
+the tools, declares no lifecycle script, and needs Node, which the host already runs. What a machine
+needs beyond that is reported by `optix_toolchain` with no arguments: FactoryTalk Optix Studio (required,
+never installed here), the .NET 8 SDK (needed by `optix_build`), Tesseract (needed by `optix_ocr`) and
+the companion service. Its `install` action runs the one fixed `winget install` for the .NET 8 SDK or
+Tesseract, only when `winget` exists on the machine and the row leaves `toolchainInstall` on; anything
+else answers with the manual step instead of a button that would fail. The same report is the Optix row's
+**Status** panel in Settings, with an **Install**, **Start**, **Stop** and **Recheck** next to each
+missing piece. When a tool refuses for a missing dependency, call `optix_toolchain` before asking the
+engineer to install anything: the report says what exists, what it enables and which command is next.
+
 ### The companion service (optional, started on use)
 
 The tools read and write through the bridge alone; nothing here requires the optional Python companion

@@ -30,6 +30,178 @@ window.__ModuleLoader__.load({
       lineHeight: '1.5',
     }
 
+    /** The server route the Optix row's toolchain panel reads and posts to. */
+    const TOOLCHAIN_ROUTE = '/engineering/optix/toolchain'
+    const TOOLCHAIN_NS = 'engineering.toolchain'
+    /** Every string this panel shows, English and Chinese together. */
+    const TOOLCHAIN_COPY = {
+      en: {
+        heading: 'Toolchain',
+        intro: 'What this machine needs for Optix work. The bundle installs nothing when you install it, so this lists the four dependencies and offers the two that are one command each. Studio and the companion service are never installed from here.',
+        loading: 'Reading this machine…',
+        unavailable: 'The status route is not available in this host; call optix_toolchain instead.',
+        recheck: 'Recheck',
+        install: 'Install',
+        start: 'Start',
+        stop: 'Stop',
+        busy: 'Working…',
+        ready: 'Ready',
+        missing: 'Missing',
+        stopped: 'Stopped',
+        not_installed: 'Not installed',
+        required: 'required',
+      },
+      zh: {
+        heading: '工具链',
+        intro: '运行 Optix 工作所需的依赖。插件安装本身不安装任何东西，因此这里列出四项依赖，只对其中能用一条固定命令安装的两项提供按钮。Studio 与服务不会从这里安装。',
+        loading: '正在读取本机环境…',
+        unavailable: '该宿主没有状态路由；请改用 optix_toolchain。',
+        recheck: '重新检查',
+        install: '安装',
+        start: '启动',
+        stop: '停止',
+        busy: '处理中…',
+        ready: '就绪',
+        missing: '缺少',
+        stopped: '未运行',
+        not_installed: '未安装',
+        required: '必需',
+      },
+    }
+    /** Bound by apply(); the factory scope keeps it reachable from the components. */
+    let t = key => TOOLCHAIN_COPY.en[key] ?? key
+
+    /** The chip a state renders with: colour plus its own word, never colour alone. */
+    function stateChip(state) {
+      const tone = state === 'ready' ? '#0f766e' : state === 'missing' ? '#b91c1c' : '#4b5563'
+      return {
+        display: 'inline-block',
+        padding: '1px 8px',
+        borderRadius: '999px',
+        border: `1px solid ${tone}`,
+        color: tone,
+        fontSize: '12px',
+        fontWeight: 600,
+        whiteSpace: 'nowrap',
+      }
+    }
+
+    /** One dependency: what it is, its state, and the one action it allows. */
+    function ToolchainRow(props) {
+      const { need, busy, onRun } = props
+      const action = need.action === 'install' ? t('install') : need.action === 'start' ? t('start') : need.action === 'stop' ? t('stop') : ''
+      return React.createElement('div', {
+        style: {
+          display: 'grid',
+          gridTemplateColumns: '1fr auto',
+          gap: '10px',
+          alignItems: 'start',
+          padding: '10px 0',
+          borderTop: '1px solid var(--dsw-alias-border, #d4d4d8)',
+        },
+      },
+      React.createElement('div', { style: { display: 'grid', gap: '3px' } },
+        React.createElement('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } },
+          React.createElement('span', { style: { fontSize: '13px', fontWeight: 600 } }, need.title),
+          React.createElement('span', { style: stateChip(need.state) }, t(need.state === 'not_installed' ? 'not_installed' : need.state)),
+          need.required ? React.createElement('span', { style: hint }, t('required')) : null,
+          need.version === '' ? null : React.createElement('span', { style: hint }, need.version)),
+        React.createElement('span', { style: hint }, need.enables),
+        need.detail === '' ? null : React.createElement('span', { style: hint }, need.detail),
+        need.caveat === '' ? null : React.createElement('span', { style: hint }, need.caveat)),
+      action === ''
+        ? null
+        : React.createElement(Button, {
+          variant: need.action === 'install' ? 'primary' : 'ghost',
+          disabled: busy !== '',
+          onClick: () => { onRun(need.action, need.id) },
+        }, busy === need.id ? t('busy') : action))
+    }
+
+    /**
+     * The Optix row's dependency panel.
+     *
+     * It reads one route the plugin serves (`/engineering/optix/toolchain`): a GET
+     * returns the report and a single-use token, a POST needs that token. A host
+     * without a web server answers 404 and the panel says so instead of failing.
+     * @returns the panel.
+     */
+    function Toolchain() {
+      const [report, setReport] = React.useState(null)
+      const [token, setToken] = React.useState('')
+      const [busy, setBusy] = React.useState('')
+      const [notice, setNotice] = React.useState('')
+      const [missing, setMissing] = React.useState(false)
+
+      const load = async () => {
+        try {
+          const response = await fetch(TOOLCHAIN_ROUTE, { cache: 'no-store', headers: { accept: 'application/json' } })
+          if (!response.ok) {
+            setMissing(true)
+            return
+          }
+          const body = await response.json()
+          setMissing(false)
+          setToken(typeof body.token === 'string' ? body.token : '')
+          setReport(body.report ?? null)
+        } catch {
+          setMissing(true)
+        }
+      }
+
+      React.useEffect(() => { load() }, [])
+
+      const run = async (action, need) => {
+        if (busy !== '') return
+        setBusy(need)
+        setNotice('')
+        try {
+          const response = await fetch(TOOLCHAIN_ROUTE, {
+            method: 'POST',
+            cache: 'no-store',
+            headers: { 'content-type': 'application/json', 'x-engineering-token': token, accept: 'application/json' },
+            body: JSON.stringify({ action, need }),
+          })
+          const body = await response.json().catch(() => ({}))
+          const output = typeof body.output_tail === 'string' ? body.output_tail : ''
+          if (!response.ok || body.ok !== true) {
+            const reason = typeof body.error === 'string' && body.error !== ''
+              ? body.error
+              : typeof body.caveat === 'string' && body.caveat !== ''
+                ? body.caveat
+                : `${need}: the action did not land.`
+            setNotice(output === '' ? reason : `${reason}\n${output}`)
+          } else if (output !== '') {
+            setNotice(output)
+          }
+          if (body.report !== undefined) setReport(body.report)
+        } catch (error) {
+          setNotice(error instanceof Error ? error.message : String(error))
+        }
+        await load()
+        setBusy('')
+      }
+
+      if (missing) return React.createElement('div', { style: { display: 'grid', gap: '8px' } },
+        React.createElement('span', { style: { fontSize: '13px', fontWeight: 600 } }, t('heading')),
+        React.createElement('span', { style: hint }, t('unavailable')))
+      if (report === null) return React.createElement('div', { style: { display: 'grid', gap: '8px' } },
+        React.createElement('span', { style: { fontSize: '13px', fontWeight: 600 } }, t('heading')),
+        React.createElement('span', { style: hint }, t('loading')))
+
+      const needs = Array.isArray(report.needs) ? report.needs : []
+      return React.createElement('div', { style: { display: 'grid', gap: '8px' } },
+        React.createElement('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' } },
+          React.createElement('span', { style: { fontSize: '13px', fontWeight: 600 } }, t('heading')),
+          React.createElement(Button, { variant: 'ghost', disabled: busy !== '', onClick: () => { load() } }, t('recheck'))),
+        React.createElement('span', { style: hint }, t('intro')),
+        report.next === '' ? null : React.createElement('span', { style: hint }, report.next),
+        notice === '' ? null : React.createElement('span', {
+          style: { ...hint, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', whiteSpace: 'pre-wrap', wordBreak: 'break-word' },
+        }, notice),
+        needs.map(need => React.createElement(ToolchainRow, { key: need.id, need, busy, onRun: run })))
+    }
+
     /**
      * Render one row's boolean switches, staged until Save.
      *
@@ -160,7 +332,11 @@ window.__ModuleLoader__.load({
             }, 'Discard')
             : null,
           notice === '' ? null : React.createElement('span', { style: hint }, notice),
-          writable ? null : React.createElement('span', { style: hint }, 'This profile does not accept configuration writes.')))
+          writable ? null : React.createElement('span', { style: hint }, 'This profile does not accept configuration writes.')),
+        spec.id === 'optix'
+          ? React.createElement('div', { style: { display: 'grid', gap: '10px', borderTop: '1px solid var(--dsw-alias-border, #d4d4d8)', paddingTop: '16px' } },
+            React.createElement(Toolchain, null))
+          : null)
     }
 
     const L5X = {
@@ -264,6 +440,11 @@ window.__ModuleLoader__.load({
           description: 'Needs a session-safe bridge build; the packaged templates ship bridge 1.0.7, which cannot invoke.',
         },
         {
+          key: 'toolchainInstall',
+          label: 'Install optional dependencies from this page',
+          description: 'Allows the Toolchain panel below (and optix_toolchain) to run one fixed command each for the .NET 8 SDK and Tesseract. Nothing is installed at package install time either way.',
+        },
+        {
           key: 'preview',
           label: 'Emulator preview and screenshots',
           description: 'Registers optix_preview, optix_screenshot and (when configured) optix_ocr. Needs the emulator browser open with CDP enabled.',
@@ -316,6 +497,14 @@ window.__ModuleLoader__.load({
      * @param ctx - the browser plugin context.
      */
     function apply(ctx) {
+      // The Toolchain panel's copy lives in the locale dictionary like every other
+      // face's, so the panel speaks the same language as the shell around it.
+      try {
+        ctx.effect(() => ctx.locale.register(TOOLCHAIN_NS, TOOLCHAIN_COPY), 'optix-toolchain: dictionaries')
+        t = ctx.locale.bind(TOOLCHAIN_NS)
+      } catch {
+        // A host without the locale service keeps the English fallback `t`.
+      }
       const configForms = () => {
         try {
           return ctx.get('configForms')
@@ -336,6 +525,6 @@ window.__ModuleLoader__.load({
       register('optix', OPTIX)
     }
 
-    return { inject: ['slots'], apply }
+    return { inject: ['slots', 'locale'], apply }
   },
 })

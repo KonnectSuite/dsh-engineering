@@ -10,14 +10,14 @@ Current state of this tree on 2026-11-30, with one unreleased batch on top of th
 | Branch | `main`, HEAD `2761970` ("Record the proved Studio ME import round-trip for the AryaMachine HMI"); the 0.106.0 release commit sits on top of it, tagged `v0.106.0`. |
 | Version | **0.106.0**, published 2026-11-30 to npm (`@aryacode/dsh-engineering@0.106.0`, 5.2 MB / 24.2 MB unpacked / 1042 files, shasum `b58b08c7b0c29e16647317c85419b3a6742f4871`). |
 | Release state | **Released.** The three staged batches (Studio 5000 session review, Optix design loop, FactoryTalk View ME mastery) plus the starter retirement shipped as one version. The market catalogue entry is the only step that may still be pending — see below. |
-| Surface | **204 declared tools** (l5x 59, ftview 53, mwi 24, optix 33, migration 8, plc5 15, slc 10, engineering-resources 2), **179 default-on**. 9 rows. |
-| Generated reference | `docs/reference/tools.md` + `tools.json`: **171 tools** in 23 groups (the 32 vendored Optix tools are not generated). |
-| Context budget | `defaultOnTools` **179** (raised 2026-11-30 with `optix_service`); `defaultOnSchemaCharacters` ceiling **146,870**. |
+| Surface | **205 declared tools** (l5x 59, ftview 53, mwi 24, optix 34, migration 8, plc5 15, slc 10, engineering-resources 2), **180 default-on**. 9 rows. |
+| Generated reference | `docs/reference/tools.md` + `tools.json`: **171 tools** in 23 groups (the 34 vendored Optix tools are not generated). |
+| Context budget | `defaultOnTools` **180** (raised 2026-11-30 with `optix_service` and `optix_toolchain`); `defaultOnSchemaCharacters` ceiling **146,870**. |
 | Skill budget | `packages/l5x/SKILL.md` body **15,938 / 16,000** characters. |
 | Starters | `optix_template` offers **two** starters, `arya-optix-ipc` and `arya-optix-panel`, both blank. The branded `arya-optix-app` starter was retired in this release. |
 | Optix toolchain on this host | ftx-mcp **1.0.9** installed at `C:\Users\KNPhu\ftx-mcp` (venv + two scheduled tasks with no triggers), service on `:8765`/`:8766`, CDP Chrome on `:9222`, bridge on `:8768`. The AryaAI-managed 1.0.7 install was removed. The plugin now starts the service on the first bridge call (unreleased batch below). |
 
-## Unreleased — the companion service is started on use
+## Unreleased — the companion service starts on use, and the dependency page knows what is missing
 
 `optix_service` (the 33rd Optix tool) plus a start-on-use hook in `OptixBridgeGateway.select`
 (`packages/optix/lib/index.js`): every bridge call first asks `packages/optix/lib/service.js` whether the
@@ -36,6 +36,29 @@ started `ftx-mcp` and `ftx-mcp-chrome-cdp`, `/health` answered `1.0.9`, CDP answ
 and the call then failed only for its real reason (`No loaded bridge for project AryaShowcase`).
 `test/optix-service.spec.mjs` (12 specs) pins the contract with a fake scheduler, and the suite is 88 files
 green with the new spec attached.
+
+## Unreleased — the dependency surface
+
+The question "does installing the plugin install Python and Tesseract?" had no answer in the product, so
+`packages/optix/lib/toolchain.js` now answers it three ways: `optix_toolchain` (the 34th Optix tool) reports
+Studio (required), the .NET 8 SDK, Tesseract and the companion service with state, version, what each enables
+and the one fixed command that installs it; the Optix row's settings page shows the same report as a
+**Status** panel with Install / Start / Stop / Recheck; and `package.spec.mjs` fails if `package.json` ever
+grows a lifecycle install script, so the payload cannot start installing things behind the engineer. Install
+runs only `winget install --id Microsoft.DotNet.SDK.8` or `--id UB-Mannheim.TesseractOCR`, only when `winget`
+exists (it does not on this bench, so the panel shows the manual step), and only when the new
+`toolchainInstall` switch is on. Studio and the companion service are never installed here and say so. The
+page talks to the host over `GET/POST /engineering/optix/toolchain` with a single-use token per page load, a
+same-origin check and a 405 guard, so a browser cannot start an install by itself.
+
+`test/optix-toolchain.spec.mjs` (11 specs) pins the report, the allowed commands, the refusals and the route's
+token gate. `defaultOnTools` is 180 and the declared surface 205.
+
+Proved on this host on 2026-11-30 against the real probes: the report answered `ready: true` with Studio
+`1.8.1.27`, .NET `11.0.100`, Tesseract present and the service row `ready` at `1.0.9` (CDP `Chrome/158.0.8127.37`),
+and `winget` correctly reported absent — so both install buttons would show the manual step here rather than a
+button that fails. **Not proved: the panel itself has not been seen in a running host** (the installed payload
+is still 0.106.0 and the change policy keeps this tree off the live product), and no install was run.
 ## 0.106.0 — what shipped
 
 **Studio 5000 session review (`l5x`)** — `l5x_controller_identity` (CIP identity, no project, no ACD, no

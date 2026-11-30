@@ -23,6 +23,18 @@ test('the tarball stays under the size the market accepts', () => {
   assert.ok(shipped.some(file => file.path.startsWith('vendor/')), 'the vendored component tree is not part of the payload')
 })
 
+test('installing the plugin runs no dependency install of its own', () => {
+  // The dependency surface is a status page, not a bundle of interpreters: npm
+  // honours preinstall/install/postinstall/prepare on a registry install, and any
+  // of them here would mean the plugin silently changes the machine at install
+  // time. The tarball must stay a plain payload; the only installs are the ones
+  // an engineer presses on the Optix row's settings page.
+  const lifecycle = ['preinstall', 'install', 'postinstall', 'prepare', 'prepublish']
+  for (const name of lifecycle) {
+    assert.equal(manifest.scripts?.[name], undefined, `package.json declares a ${name} script; installing the plugin must not run one`)
+  }
+})
+
 test('the licence notices travel with the code they cover', () => {
   assert.ok(manifest.files?.includes('NOTICE.md'), 'files does not ship NOTICE.md')
   const notice = read('NOTICE.md')

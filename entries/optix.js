@@ -90,6 +90,9 @@ export const Config = z.object({
     'The ftx-mcp checkout to look for. Empty tries FTX_MCP_ROOT, then the task\'s working directory, then ~/ftx-mcp.',
   ),
   serviceStartTimeoutMs: z.natural().min(1).max(2147483647).default(45000),
+  toolchainInstall: z.boolean().default(true).volatile().description(
+    'Let the row\'s settings page and optix_toolchain install the .NET 8 SDK or Tesseract through one fixed command each. Off leaves the panel a status reader. The bundle itself installs nothing.',
+  ),
   requestTimeoutMs: z.natural().min(1).max(2147483647).default(20000),
   maxResponseBytes: z.natural().min(1).default(2000000),
   maxBatchOps: z.natural().min(1).default(40),
@@ -132,6 +135,7 @@ export function apply(ctx, config = {}) {
       serviceTask: text(config.serviceTask, 'ftx-mcp'),
       serviceRoot: text(config.serviceRoot),
       serviceStartTimeoutMs: config.serviceStartTimeoutMs ?? 45000,
+      toolchainInstall: flag(config.toolchainInstall, true),
       maxResponseBytes: config.maxResponseBytes ?? 2000000,
       maxBatchOps: config.maxBatchOps ?? 40,
       maxMapNodes: config.maxMapNodes ?? 800,

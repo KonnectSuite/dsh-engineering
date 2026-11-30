@@ -37,8 +37,13 @@ function ownership() {
 
 /** The Optix tools, which are not generated into the reference. */
 function optixNames() {
-  const built = readFileSync(join(ROOT, 'packages', 'optix', 'lib', 'index.js'), 'utf8')
-  const names = new Set([...built.matchAll(/name: ['"]?(optix_[a-z0-9_]+)['"]?/gu)].map(match => match[1]))
+  const names = new Set()
+  // Two registration sites: the vendored engine in index.js and the dependency
+  // surface beside its own module in toolchain.js.
+  for (const file of ['index.js', 'toolchain.js']) {
+    const built = readFileSync(join(ROOT, 'packages', 'optix', 'lib', file), 'utf8')
+    for (const match of built.matchAll(/name: ['"]?(optix_[a-z0-9_]+)['"]?/gu)) names.add(match[1])
+  }
   names.add('optix_netlogic')
   return names
 }

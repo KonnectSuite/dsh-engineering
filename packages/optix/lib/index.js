@@ -31,6 +31,7 @@ import { saveProject, saveStamp, studioWindow } from "./save.js";
 import { listSkills, readSkill } from "./skills.js";
 import { bridgeLog, runtimeLog } from "./logs.js";
 import { SERVICE_MIN_VERSION, createService, serviceUrlFromEnv } from "./service.js";
+import { applyToolchain } from "./toolchain.js";
 import { findEntry, itemNames, libraryNames, libraryRoots, noStudioInstall, readCatalog, suggestNames } from "./library.js";
 import { MAX_CARDS, MAX_NAV, SCREEN_THEME, mountOps as planMount, screenOps } from "./screens.js";
 import { designFindings, INTERACTIVE_TYPES } from "./design.js";
@@ -1910,6 +1911,12 @@ const Config = z.object({
 	serviceOnUse: z.boolean().default(true),
 	allowServiceStop: z.boolean().default(false),
 	serviceStartTimeoutMs: z.natural().min(1).max(2147483647).default(45e3),
+	// The row's settings page shows what this machine is missing and offers the two
+	// installs that are one fixed command each (Tesseract, the .NET 8 SDK). Nothing is
+	// installed by the package itself - there is no postinstall - so this switch is the
+	// consent gate for a button that downloads software, and it is separate from
+	// allowWrites, which governs the project.
+	toolchainInstall: z.boolean().default(true),
 	allowWrites: z.boolean().default(false),
 	allowDestructive: z.boolean().default(false),
 	allowInvoke: z.boolean().default(false),
@@ -2016,6 +2023,7 @@ function resolve(config) {
 		serviceOnUse: config.serviceOnUse ?? true,
 		allowServiceStop: config.allowServiceStop ?? false,
 		serviceStartTimeoutMs: config.serviceStartTimeoutMs ?? 45e3,
+		toolchainInstall: config.toolchainInstall ?? true,
 		allowWrites: config.allowWrites ?? false,
 		allowDestructive: config.allowDestructive ?? false,
 		allowInvoke: config.allowInvoke ?? false,
@@ -2479,6 +2487,10 @@ function apply(ctx, config = {}) {
 	applyLogs(ctx);
 	applyInvoke(ctx, settings, bridge);
 	applyOcrSetup(ctx, settings);
+	// The dependency surface: `optix_toolchain` for the agent, and the row page's route
+	// when this host has a web server. Both read the same report, so the page cannot
+	// disagree with a refusal.
+	applyToolchain(ctx, settings, { service });
 	if (settings.preview) ctx.inject(["attachments"], (scope) => {
 		applyPreview(scope, settings);
 	});

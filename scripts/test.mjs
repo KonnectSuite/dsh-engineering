@@ -66,6 +66,7 @@ const BUNDLE = [
   'test/optix-skills.spec.mjs',
   'test/optix-tool-registration.spec.mjs',
   'test/optix-service.spec.mjs',
+  'test/optix-toolchain.spec.mjs',
   'test/skill-engagement.spec.mjs',
   'test/entry-tool-contract.spec.mjs',
   'test/resources.spec.mjs',
