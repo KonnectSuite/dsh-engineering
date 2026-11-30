@@ -29,7 +29,7 @@ adds, what it needs installed, the order to work in, and where it stops.
 |---|---|
 | Studio 5000 L5X | [L5X](products/l5x.md) |
 | FactoryTalk View ME | [FactoryTalk View](products/ftview/README.md) · [Cross-referencing HMI to PLC](products/ftview/cross-reference.md) |
-| FactoryTalk Optix | [Optix](products/optix/README.md) · [NetLogic](products/optix/netlogic.md) · [Screens and layout](products/optix/screens.md) · [Project model](products/optix/project.md) · [Artwork](products/optix/artwork.md) · [Production readiness](products/optix/production.md) |
+| FactoryTalk Optix | [Optix](products/optix/README.md) · [NetLogic](products/optix/netlogic.md) · [Screens and layout](products/optix/screens.md) · [Project model](products/optix/project.md) · [Artwork](products/optix/artwork.md) · [Production readiness](products/optix/production.md) · [Design-loop contract](products/optix/design-loop-contract.md) |
 | MotionWorks IEC | [MotionWorks IEC](products/mwi.md) |
 | SLC 500 / PLC-5 → Logix migration | [Migration](products/migration.md) |
 | RSLogix 5 (PLC-5) reads | [PLC-5](products/plc5.md) |

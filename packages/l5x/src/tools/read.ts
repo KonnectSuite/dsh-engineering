@@ -46,8 +46,15 @@ export function readTools(session: ProjectSession): readonly ToolDefinition[] {
       async run(args, exec) {
         const project = await session.open(requiredString(args, 'path'), exec)
         const document = project.document
+        // A preview file opens like an export, so the identity it carries is the only thing that says
+        // "drawing, not project". Saying it here is what stops a controller type being copied from it.
+        const preview = project.origin === 'preview_document'
+        const dropped = session.takeEvictions(exec)
+        const counts = `${document.programs.length} programs, ${document.tags.length} tags, ${document.routines.length} routines${(project.protectedRoutines ?? 0) === 0 ? '' : ` (${project.protectedRoutines} source-protected, bodies not readable)`}`
         return success(
-          `${document.controller.name}: ${document.programs.length} programs, ${document.tags.length} tags, ${document.routines.length} routines${(project.protectedRoutines ?? 0) === 0 ? '' : ` (${project.protectedRoutines} source-protected, bodies not readable)`}.`,
+          preview
+            ? `Ladder preview drawing (not a project): ${document.controller.name} is a placeholder controller, ${counts}. Its processor type and revision are drawn, not read.`
+            : `${document.controller.name}: ${counts}.${dropped.length === 0 ? '' : ` Dropped ${dropped.map(entry => entry.path).join(', ')} to stay within four open projects.`}`,
           {
             project_id: project.id,
             path: project.requestedPath,
@@ -55,12 +62,16 @@ export function readTools(session: ProjectSession): readonly ToolDefinition[] {
             revision: revisionOf(document),
             export_revision: project.softwareRevision,
             verification: project.verification,
+            origin: project.origin,
+            ...(dropped.length === 0 ? {} : { dropped_project_ids: dropped, open_project_limit: 4 }),
             controller: document.controller,
             counts: countsOf(document, project.protectedRoutines ?? 0),
             programs: document.programs.map(program => ({ name: program.name, mainRoutine: program.mainRoutine })),
             tasks: document.tasks.map(task => ({ name: task.name, type: task.type, rate: task.rate, programs: task.programs })),
           },
-          [{ tool: 'l5x_project_overview', why: 'Confirm tasks, programs and coverage before reading components.' }],
+          preview
+            ? [{ tool: 'l5x_open_project', why: 'Open the real Studio export — or upload the controller — before you read identity, author logic or verify a build; this file exists only to draw ladder.' }]
+            : [{ tool: 'l5x_project_overview', why: 'Confirm tasks, programs and coverage before reading components.' }],
           COVERAGE,
         )
       },

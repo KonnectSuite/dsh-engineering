@@ -6660,6 +6660,12 @@ public class StudioMCPBridge : BaseNetLogic
 
             var eh = InformationModel.MakeObject<FTOptix.CoreBase.EventHandler>("EH_" + evt + "_" + node.BrowseName);
             node.Add(eh);
+            // FIELD FINDING 2026-11-29: a Studio-authored handler always carries an `EventArguments`
+            // object of the event's own args type (MouseClickEvent / MouseDownEvent ...), and the runtime
+            // needs it to build the call's argument scope. A handler written here without it accepted the
+            // click but never reached the target method; adding the object by hand made the same handler
+            // work. Created before MethodsToCall so the exported YAML matches Studio's own child order.
+            try { eh.Add(InformationModel.MakeObject("EventArguments", evtTypeId)); } catch { }
             var letVar = eh.GetOrCreateVariable("ListenEventType");
             letVar.Value = evtTypeId;
             var mc = InformationModel.MakeObject("MethodContainer1");

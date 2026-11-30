@@ -71,7 +71,9 @@ export function previewDocumentOf(title: string, body: PreviewBody): string {
   const name = escapeAttribute(title)
   const lane = ' Use="Target"'
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="37.00" TargetName="${name}" TargetType="Controller" ContainsContext="true" Owner="AryaCode" ExportDate="Preview">
+<!-- AryaCode ladder preview: a drawing container, not a project. The controller name, processor type
+     and revision below are placeholders; read identity from the controller, never from this file. -->
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="37.00" TargetName="${name}" TargetType="Controller" ContainsContext="true" Owner="AryaCode preview" ExportDate="Preview">
   <Controller Use="Target" Name="${name}" ProcessorType="1756-L83E" MajorRev="37" MinorRev="11" TimeSlice="20" ProjectCreationDate="Preview">
     <Programs>
       <Program${lane} Name="Preview" MainRoutineName="MainRoutine" Description="Logic composed in chat">

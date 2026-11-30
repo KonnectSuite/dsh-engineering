@@ -158,7 +158,7 @@ was simply gone, and every file under `Nodes/` came back as it was.
 - `UI/MainWindow` is `1280 x 800` in this template; a screen's own `(0,0)` starts at the content area, so a
   screen node at `LeftMargin 24` sits 24 px inside the panel, not 24 px from the window edge.
 - **A screen is handed the box its mounter declares, not the window's.** The starter's `ShellRail` is
-  `TopMargin 64`, `Width 1280`, `Height 706`, `TabWidth 220` (`packages/optix/templates/arya-optix-app/project/Nodes/UI/UI.yaml`),
+  `TopMargin 64`, `Width 1280`, `Height 706`, `TabWidth 220` (measured on the branded starter, since retired),
   so the content area is **1060×706** and `ShellFooter` starts at `TopMargin 770` with `Height 30`. When the
   live demo's rail had drifted to `Height 800`, the mounted screen rendered 1060×**800** and the window clipped
   the last 64 px — it did not squeeze the screen to fit. Size the mounter, then design to what it declares;

@@ -1211,6 +1211,16 @@ function applyPreview(ctx, config) {
 					window_box: {
 						type: "object",
 						additionalProperties: false,
+						// The capture reports the served window's own rectangle, and this schema used to declare the
+						// object with no properties at all: every successful capture then failed its own output
+						// validation ("value.window_box.x is not a declared property"), which is why the tool looked
+						// broken rather than informative (measured 2026-11-29).
+						properties: {
+							x: { type: "integer", required: true },
+							y: { type: "integer", required: true },
+							width: { type: "integer", required: true },
+							height: { type: "integer", required: true }
+						},
 						description: "The served window's own box in viewport CSS pixels, read from the runtime's canvas element. The image is clipped to it when it is smaller than the viewport."
 					},
 					letterbox: {
@@ -1488,7 +1498,7 @@ function applyPreview(ctx, config) {
 //#endregion
 //#region lib/types/templates.js
 /** Immutable user-supplied Optix starters and NetLogic acquisition. @module dsh-tool-ft-optix/templates */
-const ids = ["arya-optix-ipc", "arya-optix-panel", "arya-optix-app"];
+const ids = ["arya-optix-ipc", "arya-optix-panel"];
 /**
 * Parse the shipped manifest before exposing project file access.
 * @param text - Manifest JSON acquired from the package assets.
@@ -1512,12 +1522,12 @@ function parseTemplateManifest(text) {
 function applyTemplates(ctx, maxBytes) {
 	ctx.effect(() => ctx.tools.register(jsonTool({
 		name: "optix_template",
-		description: "Our three packaged starters — Arya Optix IPC and OptixPanel, both blank, and the branded application starter whose operator shell, screens and dialog are already built — chosen between, not surveyed. With no arguments it answers with every manifest and its `questions` and writes nothing, which is how a template or standard request opens; with `template` it reads that starter's NetLogic and project files, or with `destination` scaffolds it into a project folder of its own. With `destination`, the starter is copied into `<destination>/<name>` (or into the destination itself when that folder already carries the project name, because Studio warns when the project name and its folder disagree), renamed, sized to the canvas you pass, and given ProjectFiles/NetSolution with the bridge this bundle ships; nothing is overwritten and no Studio connection is required. `width` and `height` are required with `destination`: ask the operator for the real screen box before scaffolding, because every screen drafted afterwards inherits that canvas. The manifest carries `questions` to ask before a copy, because the runtime target, the screen box, the project name and the destination are not recoverable by an edit afterwards. Studio still compiles the class and an engineer still runs StartBridge - those two are the only steps this cannot do.",
+		description: "Our two packaged starters — Arya Optix IPC and OptixPanel, both blank — chosen between, not surveyed. With no arguments it answers with every manifest and its `questions` and writes nothing, which is how a template or standard request opens; with `template` it reads that starter's NetLogic and project files, or with `destination` scaffolds it into a project folder of its own. With `destination`, the starter is copied into `<destination>/<name>` (or into the destination itself when that folder already carries the project name, because Studio warns when the project name and its folder disagree), renamed, sized to the canvas you pass, and given ProjectFiles/NetSolution with the bridge this bundle ships; nothing is overwritten and no Studio connection is required. `width` and `height` are required with `destination`: ask the operator for the real screen box before scaffolding, because every screen drafted afterwards inherits that canvas. The manifest carries `questions` to ask before a copy, because the runtime target, the screen box, the project name and the destination are not recoverable by an edit afterwards. Studio still compiles the class and an engineer still runs StartBridge - those two are the only steps this cannot do.",
 		parameters: {
 			template: {
 				type: "string",
 				enum: ids,
-				description: "Which starter: `arya-optix-ipc` and `arya-optix-panel` are blank, `arya-optix-app` is the branded application starter with the shell already built. Omit to receive every manifest and its questions, writing nothing."
+				description: "Which starter: `arya-optix-ipc` (industrial PC) and `arya-optix-panel` (OptixPanel), both blank. Omit to receive every manifest and its questions, writing nothing."
 			},
 			path: {
 				type: "string",
@@ -1585,7 +1595,7 @@ function applyTemplates(ctx, maxBytes) {
 				exec.signal.throwIfAborted();
 				return {
 					starters,
-					instructions: "These are our three starters - two blank projects and one branded application whose shell, rail, screens, dialog and stylesheet binding are already built - the shell a team starts from. Ask their questions before copying anything: which runtime, the screen box in pixels, the project name and the destination. Then choose one and pass `template`, `destination`, `name`, `width` and `height`. A house standard (levels, palette, naming, alarm strategy) is decided from `engineering_reference` and applied on top of the copy; nothing here creates an empty project. The branded starter is the fast path when a team wants to begin from a designed application rather than a bare project."
+					instructions: "These are our two blank starters. Ask their questions before copying anything: which runtime, the screen box in pixels, the project name and the destination. Then choose one and pass `template`, `destination`, `name`, `width` and `height`. A house standard (levels, palette, naming, alarm strategy) is decided from `engineering_reference` and applied on top of the copy; nothing here creates an empty project."
 				};
 			}
 			const root = new URL(`../templates/${args.template}/`, import.meta.url);
@@ -5124,7 +5134,7 @@ function apply(ctx, config = {}) {
 			},
 			template: {
 				type: "string",
-				description: "For add with no code: blank, periodic (runtime class with a PeriodicTask, cached nodes, try/catch and dispose), observer (runtime class subscribing to VariableChange and unsubscribing in Stop), nav (runtime class bound inside a PanelLoader, exposing Open(screenPath) through ChangePanel - the navigation template), login (runtime class exposing PerformLogin(username, password, out bool) through the Users alias, PasswordVariable.RemoteRead() and Session.ChangeUser), or fixture (design class exposing RunFixture(), which resolves its Target pointer, writes the target's value and puts the original back, and returns the result as a JSON string - the way to prove a pointer and a datatype without starting the runtime). Default blank."
+				description: "For add with no code: blank, periodic (runtime class with a PeriodicTask, cached nodes, try/catch and dispose), observer (runtime class subscribing to VariableChange and unsubscribing in Stop), nav (runtime class bound inside a PanelLoader, exposing Open(NodeId screenId) which resolves the screen and calls ChangePanel - the navigation template the rail wires), login (runtime class exposing PerformLogin(username, password, out bool) through the Users alias, PasswordVariable.RemoteRead() and Session.ChangeUser), or fixture (design class exposing RunFixture(), which resolves its Target pointer, writes the target's value and puts the original back, and returns the result as a JSON string - the way to prove a pointer and a datatype without starting the runtime). Default blank."
 			},
 			code: {
 				type: "string",
@@ -5704,6 +5714,10 @@ function apply(ctx, config = {}) {
 				type: "string",
 				description: "PanelLoader project path that hosts the screens. Default: the window's single PanelLoader."
 			},
+			netlogic: {
+				type: "string",
+				description: "Name of the NetLogic node under the loader that receives the clicks and calls ChangePanel. Default NavLogic: create it with optix_script action add template nav parent <loader> name NavLogic, which gives one Open(NodeId screenId) export method that every button calls with its screen. The loader itself has no ChangePanel method, so wiring the loader directly produces a button that clicks into nothing."
+			},
 			theme: {
 				type: "json",
 				description: "Palette overrides for the bar: footer (button fill) and footerText (caption), as #RRGGBB."
@@ -5779,8 +5793,12 @@ function apply(ctx, config = {}) {
 				}
 				let ops = [];
 				let wiring = [];
+				const netlogic = typeof args.netlogic === "string" && args.netlogic.trim() !== "" ? args.netlogic.trim() : "NavLogic";
+				// The receiver is the loader's NetLogic, not the loader: ChangePanel is a C# API, not an object
+				// method, so a handler aimed at the loader answers "No behaviour or observer found".
+				const logicPath = loader === "" ? "" : `${loader}/${netlogic}`;
 				if (loader !== "") {
-					const planned = planOps(plan, { window: windowPath, loader, wired, theme: args.theme });
+					const planned = planOps(plan, { window: windowPath, loader, wired, theme: args.theme, netlogic, methodPrefix: typeof args.method_prefix === "string" && args.method_prefix.trim() !== "" ? args.method_prefix.trim() : void 0 });
 					ops = planned.ops;
 					wiring = planned.wiring;
 				}
@@ -5868,16 +5886,33 @@ function apply(ctx, config = {}) {
 					// The runtime resolves the pointer's absolute design-time NodeId before the relative
 					// link this batch wrote, so clearing it is part of wiring, not an optional cleanup.
 					const pointerClearing = await clearPointerValues(origin, ops, exec.signal);
+					// A handler aimed at a NetLogic that is not there acknowledges every operation and then clicks into
+					// nothing at run time, so the node and its method children are part of the report, not a footnote.
+					const logic = logicPath === "" ? void 0 : await bridge.request(origin, "nodes", exec.signal, { path: logicPath }).catch(() => void 0);
+					const logicPresent = logic?.path !== void 0;
+					const logicMethods = logicPresent && Array.isArray(logic?.children)
+						? logic.children.map((child) => String(child?.browse_name ?? child?.name ?? "")).filter((name) => name !== "")
+						: [];
+					const expectedMethods = [...new Set(wiring.map((op) => String(op.method_path ?? "").split("/").filter((segment) => segment !== "").at(-1) ?? ""))].filter((name) => name !== "");
+					// Method child nodes are NOT required: a compiled class is reachable by name (measured
+					// 2026-11-29 — NavLogic ran with no `Class: Method` children). They are reported because a
+					// Studio-authored node carries them and their absence is what makes `optix_invoke` answer
+					// "No behaviour or observer found".
+					const missingMethods = logicPresent ? expectedMethods.filter((name) => !logicMethods.includes(name)) : expectedMethods;
+					const navNext = logicPath === "" || logicPresent
+						? "Save the project in Studio (optix_save, or Ctrl+S by hand), then run optix_emulator action restart and optix_nav action verify. A navigation-only batch needs no build, but a NetLogic edited in this session does: run optix_script action build before the save when the Open methods changed."
+						: `Wired the bar to ${logicPath}, and there is no NetLogic node there: every click will land on nothing. Create it with optix_script action add template nav, parent ${loader}, name ${netlogic}, then optix_script action build, save, restart and verify. The generated class exposes one parameterless Open${"<Screen>"} export method per screen.`;
 					return {
 						status: "completed",
 						applied: results.length,
 						...base,
 						wired: [...wired, ...wiring.map((op) => op.path.split("/").filter((segment) => segment !== "").at(-1) ?? "")],
+						...(logicPath === "" ? {} : { netlogic: logicPath, netlogic_present: logicPresent, netlogic_methods: logicMethods, ...(missingMethods.length === 0 ? {} : { netlogic_methods_missing: missingMethods }) }),
 						validation,
 						results,
 						...(pointerClearing.cleared === 0 ? {} : { pointer_values_cleared: pointerClearing.cleared }),
 						...(pointerClearing.failed.length === 0 ? {} : { pointer_values_uncleared: pointerClearing.failed }),
-						next: "Save the project in Studio (optix_save, or Ctrl+S by hand), then run optix_emulator action restart and optix_nav action verify. The bridge authored the model; only Studio writes the file the runtime loads, and a navigation-only batch needs no build (measured 2026-11-18: a bridge-authored screen rendered after a save and an emulator restart with no Studio build)."
+						next: missingMethods.length === 0 || !logicPresent ? navNext : `${navNext} Studio's own export also lists a method node per export method; this NetLogic has none for ${missingMethods.join(", ")}, so the click still works but optix_invoke cannot reach it.`
 					};
 				}
 				if (!settings.preview) throw new Error("The navigation proof opens the served preview: set preview true in the Optix row's plugin configuration");

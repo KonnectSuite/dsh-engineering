@@ -25,8 +25,10 @@
     "l5x_draft_fbd",
     "l5x_draft_sfc",
     "l5x_draft_routine",
+    "l5x_draft_program",
     "l5x_draft_tag",
     "l5x_draft_tag_description",
+    "l5x_draft_udt",
     "l5x_draft_udt_member",
     "l5x_draft_udt_description",
     "l5x_draft_discard",
@@ -51,6 +53,7 @@
     "l5x_poll_live_tags",
     "l5x_read_live_tags",
     "l5x_read_controller_clock",
+    "l5x_controller_identity",
     "l5x_discover_controllers",
     "l5x_write_live_tag",
     "l5x_write_controller_clock",
@@ -241,8 +244,10 @@
         "l5x_draft_fbd",
         "l5x_draft_sfc",
         "l5x_draft_routine",
+        "l5x_draft_program",
         "l5x_draft_tag",
         "l5x_draft_tag_description",
+        "l5x_draft_udt",
         "l5x_draft_udt_member",
         "l5x_draft_udt_description",
         "l5x_draft_discard",
@@ -252,7 +257,7 @@
         "l5x_draft_apply",
         "l5x_export_rungs"
       ],
-      "contextChars": 19613
+      "contextChars": 21775
     },
     {
       "product": "L5X",
@@ -265,7 +270,7 @@
         "l5x_build_acd_from_draft",
         "l5x_studio_review_evidence"
       ],
-      "contextChars": 4278
+      "contextChars": 4460
     },
     {
       "product": "L5X",
@@ -279,7 +284,7 @@
         "l5x_change_controller_mode",
         "l5x_download_project"
       ],
-      "contextChars": 4027
+      "contextChars": 4378
     },
     {
       "product": "L5X",
@@ -288,12 +293,13 @@
         "l5x_poll_live_tags",
         "l5x_read_live_tags",
         "l5x_read_controller_clock",
+        "l5x_controller_identity",
         "l5x_discover_controllers",
         "l5x_write_live_tag",
         "l5x_write_controller_clock",
         "l5x_start_plc_trend"
       ],
-      "contextChars": 7070
+      "contextChars": 7758
     },
     {
       "product": "L5X",
@@ -501,9 +507,9 @@
     }
   ],
   "context": {
-    "characters": 155521,
+    "characters": 158904,
     "byProduct": {
-      "L5X": 55453,
+      "L5X": 58836,
       "Migration": 10825,
       "PLC-5": 10922,
       "RSLogix 500": 6761,

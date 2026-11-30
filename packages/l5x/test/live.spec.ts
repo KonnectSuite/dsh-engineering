@@ -28,6 +28,7 @@ describe('live registration', () => {
       'l5x_poll_live_tags',
       'l5x_read_live_tags',
       'l5x_read_controller_clock',
+      'l5x_controller_identity',
       'l5x_discover_controllers',
       'l5x_write_live_tag',
       'l5x_write_controller_clock',

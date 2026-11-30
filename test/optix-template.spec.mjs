@@ -9,7 +9,7 @@ import { test } from 'node:test'
  * carries the questions so `optix_template` returns them and the agent asks instead of guessing.
  */
 
-const templates = ['arya-optix-ipc', 'arya-optix-panel', 'arya-optix-app']
+const templates = ['arya-optix-ipc', 'arya-optix-panel']
 
 /** @param id - Template folder. */
 const manifestOf = id => JSON.parse(readFileSync(
@@ -61,15 +61,11 @@ test('the size question states the box the project actually ships', () => {
 test('the starters declare their runtime and name the ones they are not', () => {
   const ipc = manifestOf('arya-optix-ipc')
   const panel = manifestOf('arya-optix-panel')
-  const app = manifestOf('arya-optix-app')
   assert.notEqual(ipc.target, panel.target)
-  assert.equal(app.target, ipc.target, 'the branded starter runs on the same runtime as the IPC one')
   const ipcTarget = ipc.questions.find(question => question.id === 'target')
   const panelTarget = panel.questions.find(question => question.id === 'target')
-  const appTarget = app.questions.find(question => question.id === 'target')
   assert.ok(ipcTarget.why.includes('arya-optix-panel'), 'the IPC target question does not name the other template')
   assert.ok(panelTarget.why.includes('arya-optix-ipc'), 'the panel target question does not name the other template')
-  assert.ok(appTarget.why.includes('arya-optix-panel'), 'the branded target question does not say which starter a panel target uses')
 })
 
 /**
@@ -120,18 +116,15 @@ test('no starter named answers with both manifests and their questions, writing 
 
 
 /**
- * A starter is also an operator shell. The two blank starters ship the four screens a line
- * application opens on and leave the loader and the bar to phase 4 (`optix_screen`, `optix_nav`).
- * The branded starter is the opposite bet: it ships the built shell, its native rail, three designed
- * screens and a bound vendor stylesheet, so a team starts from a painted application.
+ * A starter is also an operator shell. Both blank starters ship the four screens a line application
+ * opens on and leave the loader and the bar to phase 4 (`optix_screen`, `optix_nav`).
  */
 const screensByStarter = {
   'arya-optix-ipc': ['Home', 'Alarms', 'Diagnostics', 'Settings'],
   'arya-optix-panel': ['Home', 'Alarms', 'Diagnostics', 'Settings'],
-  'arya-optix-app': ['Overview', 'Alarms', 'Diagnostics'],
 }
 
-test('every starter ships the screens it claims, and the branded one ships a built shell', () => {
+test('every starter ships the screens it claims', () => {
   for (const id of templates) {
     const wanted = screensByStarter[id]
     const root = new URL(`../packages/optix/templates/${id}/project/Nodes/UI/`, import.meta.url)
@@ -140,18 +133,6 @@ test('every starter ships the screens it claims, and the branded one ships a bui
     assert.deepEqual(names, wanted, `${id}: the shell screens are ${names.join(', ')}`)
     assert.equal((yaml.match(/Supertype: Screen/gu) ?? []).length, wanted.length, `${id}: a screen is not a Screen supertype`)
   }
-  const appRoot = new URL('../packages/optix/templates/arya-optix-app/project/Nodes/UI/', import.meta.url)
-  const ui = readFileSync(new URL('UI.yaml', appRoot), 'utf8')
-  for (const node of ['ShellHeader', 'ShellHeaderBrand', 'ShellHeaderTitle', 'ShellHeaderChip', 'ShellRail', 'ShellFooter', 'ShellFooterStatus', 'RailItem1', 'RailItem2', 'RailItem3']) {
-    assert.ok(ui.includes(`- Name: ${node}`), `the branded starter has no ${node}`)
-  }
-  const sheets = readFileSync(new URL('StyleSheets/StyleSheets.yaml', appRoot), 'utf8')
-  assert.match(sheets, /- Name: FriendlyLight1/u, 'the branded starter ships no vendor stylesheet')
-  const bound = [...ui.matchAll(/Name: StyleSheet\r?\n\s+Type: NodePointer\r?\n\s+DataType: NodeId\r?\n\s+Value: "([^"]+)"/gu)].map(match => match[1])
-  assert.equal(bound.length, 2, 'both presentation engines must name a stylesheet')
-  for (const ref of bound) assert.match(ref, /\/UI\/StyleSheets\/FriendlyLight1$/u, `an engine is bound to ${ref}`)
-  const dialogs = readFileSync(new URL('Dialogs/Dialogs.yaml', appRoot), 'utf8')
-  assert.match(dialogs, /- Name: ConfirmResetLine/u, 'the branded starter ships no confirm dialog')
 })
 
 /**

@@ -31,7 +31,7 @@ import type { BulkMatch } from './bulk.ts'
 import { screenLayout, type ScreenCard, type ScreenNav, type ScreenSpec } from './screen.ts'
 import { popupLayout, type PopupButton, type PopupSpec } from './popup.ts'
 import { RECIPES, RECIPE_NAMES, resolveRecipe, type ObjectRecipe } from './object-recipes.ts'
-import { composeSheet, findBrowser, renderDisplaySvg, settingsFromXml, writeRender, type RasterImage, type RenderSettings } from '../render-svg.ts'
+import { composeSheet, findBrowser, renderDisplaySvg, settingsFromXml, writeRender, type RasterImage, type RenderSettings, type SheetEntry } from '../render-svg.ts'
 import { parseDisplay } from '../model.ts'
 
 /** Export files that are bytes, not text: artwork and other vendored binaries. */
@@ -1745,7 +1745,18 @@ export function editTools(session: ViewSession, drafts: EditDrafts, fs: FsServic
         if (sheetWanted && screens.length > 1) {
           const width = Math.max(...screens.map(screen => screen.width))
           const footer = `${screens.length} display(s) from the ${fromDraft ? 'staged draft' : 'export'}; ${problems.length === 0 ? 'no layout problems' : `${problems.length} layout problem(s) marked in red`}`
-          const composed = composeSheet(screens.map(screen => ({ name: screen.display, svg: screen.svg })), width, footer)
+          const entries: SheetEntry[] = []
+          for (const screen of screens) {
+            const rasterPath = screen.png ?? screen.svg
+            const bytes = await fs.readBytes(rasterPath, exec?.signal, 8 * 1024 * 1024)
+            entries.push({
+              name: screen.display,
+              image: { mime: screen.png === undefined ? 'image/svg+xml' : 'image/png', base64: Buffer.from(bytes).toString('base64') },
+              width: screen.width,
+              height: screen.height,
+            })
+          }
+          const composed = composeSheet(entries, width, footer)
           const outputRoot = optionalString(args, 'output') ?? `${view.app.root}/renders`
           const written = await writeRender(outputRoot, 'sheet', { ...composed, drawn: 0, problems: [], skipped: [], unknown: [], mode: 'export' })
           sheet = written.png ?? written.svg

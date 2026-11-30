@@ -307,7 +307,7 @@ export async function setupChecklist(config, chain, project = {}) {
 			...(detail === undefined || detail === "" ? {} : { detail })
 		});
 	};
-	add("project", "tool", root !== "", "optix_template with template arya-optix-app (or arya-optix-ipc / arya-optix-panel), destination and the operator's real width and height scaffolds a project folder of its own; Studio's New Project is the hand route.", root === "" ? "No project folder was resolved, so every step below it is reported as unknown." : root);
+	add("project", "tool", root !== "", "optix_template with template arya-optix-ipc (or arya-optix-panel), destination and the operator's real width and height scaffolds a project folder of its own; Studio's New Project is the hand route.", root === "" ? "No project folder was resolved, so every step below it is reported as unknown." : root);
 	// The bridge is two files: the class under NetSolution and the node Studio instantiates it as.
 	// A hand-built project usually holds neither, and StartBridge is unreachable without the node.
 	let bridgeSource = false;

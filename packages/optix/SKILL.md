@@ -930,7 +930,7 @@ short of "ready". The rest of the work can still be correct — it is just not y
   `install: true` installs it through winget. It never installs a Python service or an OCR daemon. If
   Tesseract is already present it says so and names the path to put in `ocrExecutable`, which is a
   config change, not an install. Ask before running the install: it downloads software.
-- `optix_template` is our three packaged starters (Optix IPC, OptixPanel and the branded Arya Optix Application Starter), chosen between rather than
+- `optix_template` is our two packaged starters (Optix IPC and OptixPanel), both blank, chosen between rather than
   surveyed. With no `template` it returns both manifests and their `questions` and writes nothing — that
   is the call a new template request opens with. With `destination` it scaffolds the starter you name:
   copies it into a new or empty directory, renames it, writes the screen box you pass as `width`/`height`,
@@ -944,13 +944,16 @@ A request for a template or a standard is workflow **E**, not A: read the publis
 brief before anything is scaffolded. A, B and C are about getting a bridge and a project into a state
 where the tools can work; E is about deciding what the project should contain.
 
-**The IDE is not yours to drive** — the full rule is under *You have no other hands* above. Two actions in
-Studio belong to the engineer and to nobody else: opening the project, and right-clicking
-`StudioMCPBridge` → `StartBridge` after a build. Never launch `FTOptixStudio.exe`, never click or type in
-Studio, never ask for a screenshot of it, and never stall waiting on it. Your side of that line is
-everything around it: writing the project files, reading and writing the live model through the bridge, and
-starting or stopping the runtime with `optix_emulator`. The bridge is the contract - when it answers, Studio
-is already open and the engineer is available.
+**Studio's own two actions belong to whoever is at the machine** — opening the project and
+right-clicking `StudioMCPBridge` → `StartBridge` after a build. Default: hand those to the engineer and
+wait for their confirmation; do not poll Studio and do not retry `optix_status` in a loop. When the
+session has computer use and the engineer says to use it, do the step yourself instead of writing
+"requires an engineer": raise the Studio window, open the `.optix`, expand `NetLogic`, click
+`StudioMCPBridge` → `StartBridge`, and click `Proceed` on the NetLogic security warning (the bridge
+references System.Net.Sockets, System.IO and friends). Triggering that warning is expected and is not
+a project defect. Your side of the line is everything around it: writing the project files, reading and
+writing the live model through the bridge, and starting or stopping the runtime with `optix_emulator`.
+The bridge is the contract - when it answers, Studio is already open.
 
 ### A. New project, no Studio open yet
 
@@ -966,12 +969,9 @@ is already open and the engineer is available.
    are not optional - the tool refuses without them rather than guessing. The copy lands in
    `<destination>/<name>`, so the folder is named after the project and Studio does not warn that the
    project name and its folder disagree; a destination that already carries the name is used as the
-   project folder itself. Report the path the tool returned and the canvas it got. The two blank starters ship an
-   operator shell's four screens (`Home`, `Alarms`, `Diagnostics`, `Settings`) — the loader and the bar
-   are still created in phase 4 by `optix_screen` and `optix_nav`, because those are the calls that also
-   prove the buttons work. `arya-optix-app` is the branded one: its header band, native navigation rail,
-   three designed screens, confirm dialog and vendor stylesheet binding are already built, so the work
-   starts at tags, PLC connection and the screens a team actually needs.
+   project folder itself. Report the path the tool returned and the canvas it got. The blank starters ship
+   four screens (`Home`, `Alarms`, `Diagnostics`, `Settings`); the loader and the bar are still created in
+   phase 4 by `optix_screen` and `optix_nav`, because those are the calls that also prove the buttons work.
 3. Hand the two Studio actions to the engineer in one short message and stop: which `.optix` file to
    open, that the build must succeed, and that the `StudioMCPBridge` NetLogic wants `StartBridge`.
    Name the one dialog they will meet: the first `StartBridge` raises Studio's NetLogic security
@@ -1031,7 +1031,7 @@ deliverable, not a reason to look at the machine.
    per `id`, never a file to look for: `hmi-isa101-baseline`, `hmi-screen-architecture`,
    `hmi-standards-precedence`, `hmi-rockwell-process-style-guide`, `optix-application-recipe`,
    `optix-navigation-patterns`, `optix-widget-patterns`, `optix-design-resources`.
-2. `optix_template {}` — our three starters and their questions, nothing written. The starters are the
+2. `optix_template {}` — our two blank starters and their questions, nothing written. The starter is the
    shell; the standard is what goes inside and on top of them.
 3. Ask the template brief: runtime target(s) and canvas(es), display levels and the navigation shell,
    palette and style sheet, tag and model naming and hierarchy (`optix_model`), alarm strategy, NetLogic
@@ -1048,6 +1048,65 @@ deliverable, not a reason to look at the machine.
 7. Close on `optix_production_check`, then hand the engineer the two Studio actions (compile,
    StartBridge). Say which parts of the standard a check enforces and which are judgement.
 
+## Measured 2026-11-29: the traps that cost a day
+
+Everything here was proved on bridge 1.0.9 and Studio 1.8.1.27 while building a six-screen application
+end to end. Read it before authoring: each line is a failure that looks like something else.
+
+- **A stylesheet must carry a `Default` in every style collection.** A `Rectangle` (or any control) asks
+  its sheet for the style named `Default`; when the collection has no such instance the web client throws
+  `TypeError: Cannot read properties of undefined (reading 'borderThickness')` and the whole page goes
+  **blank white** - React never commits. `optix_ui theme` now creates one per collection; a hand-made
+  sheet must do the same. The server-side clue is `Failed to resolve the style Default in current stylesheet`.
+- **`ButtonStyle` needs `HorizontalPaddingPercent` and `VerticalPaddingPercent`.** Omitted, they inherit
+  the vendor default of 50 %, so a 256 px content box renders `padding:128px` and the label paints about a
+  button-height below its button. Set both to 8.
+- **A `Button` draws its own `Text` inside its box.** Do not nest a `Label` in a `Button` to move the
+  caption - the label's margins stretch the button's content wrapper and the text lands far below.
+- **A NodeId-typed property takes the target path as its VALUE.** `optix_edit bind` with `raw_path` on
+  `Logger`, `Store`, `Panel` and friends writes a `DynamicLink`, and the runtime answers "Unable to
+  resolve the Store object" / "Cannot find a valid logger". Write `set_property {name:"Store",
+  value:"DataStores/History"}` and read it back as `103/<uuid> (NodeId)`.
+- **A `DynamicLink` has two spellings and they are not interchangeable.** A property pointer's link is
+  `../../X@NodeId`; a `VariableToLog`'s link to a variable is the plain `../../Model/Line/Oee` - adding
+  `@NodeId` there kills startup with `Cannot set NodeId to non-NodeId value`.
+- **Navigation is a NetLogic, never the loader.** `ChangePanel` is a C# API, so a handler aimed at the
+  PanelLoader answers "No behaviour or observer found that handles the method 'ChangePanel'". Add the
+  `nav` template under the loader and wire every button to `.../ShellContent/NavLogic/Open`; the method
+  takes `NodeId screenId` because the handler's `NewPanel` is a NodeId (a string parameter dies with
+  `UAManagedNodeId cannot be converted to System.String`). `optix_nav apply` now does this and reports
+  whether the NetLogic is there.
+- **A handler needs `EventArguments`.** Studio's own handlers carry an `EventArguments` object of the
+  event's args type; a handler without it can accept the click and never call the method. The bridge now
+  writes it for every handler it creates.
+- **`optix_nav verify` is the proof, not the wiring report.** It clicks the served page and reads the
+  loader back; a `wired: true` means an operation was acknowledged, not that a panel moved.
+- **A native `DigitalAlarm` exposes `InputValue`, not `Active`,** as its live state. Bind a state cell to
+  `Alarms/M1_Fault/InputValue`; a binding to `Active` answers `source_not_variable` until it is materialized.
+- **A `DataLogger` needs three things at once:** `Store` as a NodeId value, a `VariablesToLog` child whose
+  type is **Float** (BaseDataType gives "Table column ... has wrong data type"), and a plain relative link
+  to the variable. The SQLite table appears at run time; there is no design-time table authoring.
+- **A `TrendPen` is a VariableType, so the bridge cannot create one** (`unsupported datatype` for every
+  spelling). The pen must come from a design-time NetLogic (`InformationModel.MakeVariable<TrendPen>`)
+  run after a Studio restart, or from Studio itself. Plan for it instead of retrying `create_variable`.
+- **`optix_save` now waits for the node tree to stop changing.** Studio keeps rewriting `Nodes/` for ~8 s
+  after Ctrl+S; a runtime started inside that window fails with `YAML file ... not found`.
+- **Build order is fixed:** stop the emulator (it locks `bin/<Project>.dll` with `MSB3027`) → `optix_script
+  action build` (Studio holds the project, so `optix_build` refuses) → save → start the emulator.
+- **When a page is blank, the tools that read pixels report "0 elements".** That is a crashed client, not
+  an empty screen: open the console (`agent_browser_eval` on `document.getElementById('root').children.length`)
+  before concluding a screen is empty. `optix_screenshot` is unreliable in this build and its sha256 does
+  not change when the page does.
+- **A `Label` with `HorizontalAlignment` Right does not sit where its `LeftMargin` says.** Measured: a label
+  at `LeftMargin 330` with `HorizontalAlignment 2` rendered at ~915 screen units, and the same label at
+  `HorizontalAlignment 0` rendered at 330. Align a value cell by positioning it left-aligned (or by a
+  container that right-aligns its children); do not combine an absolute margin with right alignment.
+- **`optix_invoke` reaches NetLogic methods only.** `ChangePanel`, `Acknowledge` and the SDK's own methods
+  answer `No behaviour or observer found that handles the method` even when the node exists: they are C#
+  APIs, not NetLogic exports. Call a NetLogic method, or drive the UI.
+- **The runtime runs in demo mode without a licence** (0 Standard tokens, needs 6: native engine 1, web
+  engine 3, logger 1, alarm controller 1) and closes itself after 120 minutes. That is a licence fact,
+  not a project defect - and `MaxNumberOfWebConnections` = 5 means stale tabs silently discard new sessions.
 ## Reporting
 
 Every result carries `summary`, `data`, `next` and `coverage`. Read `coverage` before claiming
@@ -1078,6 +1137,19 @@ Everything below was proved on a live project on 2026-11-16, not read from help.
 void, so the count is `rows.GetLength(0)`. Put the result in a String tag and bind a Label to it: that is the
 shortest path to "SQL results on a screen".
 
+**A form, an overlay and a button that never fires (measured 2026-11-30).** Four separate faults, each silent:
+(1) a `TextBox` paints its inner `<input>` at **50 % padding** — a 540×44 box yields a 272 px input with 136 px
+padding — and `InputBoxStyle` has no padding property to fix it, so a compact login card is impossible; (2) a
+`Button` that is a child of a `Rectangle` (an overlay card) receives **no** `MouseClickEvent` and logs nothing,
+while the same button as a direct child of the window fires — put dialog buttons at window level; (3) a
+handler's `ObjectPointer` must reach `UIRoot` and then carry the **full** path
+(`MainWindow/LoginOverlay/LoginCard/AuthLogic@NodeId`); one `../` off gives the single line
+`Unable to invoke method 'X' … unresolved target object` and nothing else; (4) `optix_edit` writes Studio's
+model, so with the runtime up a written value is invisible until save + restart — a click handler is the only
+live path. `optix_invoke` and event dispatch find a NetLogic method only when the node also has a child
+`Class: Method`, and re-wiring an existing handler answers `readback_mismatch`; repair the link with
+`set_property` on `ObjectPointer/DynamicLink`'s `Value`.
+
 
 ## Topic playbooks: `optix_list_skills` and `optix_get_skill`
 
@@ -1100,3 +1172,5 @@ This page is the entry point; the deep end lives in eleven topic playbooks shipp
 
 Call `optix_list_skills` for the one-line summary of each, then `optix_get_skill name="<topic>"` for the page
 you need. Reading one page costs less than rediscovering its trap.
+
+- **Read the log after every save and every screen you open.** `optix_save` returning ok does not mean the project is healthy: the runtime log is where a missing style, an unresolved pointer and a refused query announce themselves. Open each screen once, then read `optix_logs` and treat every `Failed to resolve the style …` as a defect to fix (it is the same class of bug that blanks the whole page). A fresh start should show only the licence line and — if the project logs to a store — the record-limit warning.

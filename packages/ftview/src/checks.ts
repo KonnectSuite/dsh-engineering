@@ -4,6 +4,7 @@
  * @module dsh-engineering-ftview/checks
  */
 
+import { STRUCTURAL_ELEMENTS } from './model.ts'
 import type { DisplayFile, TagRow } from './model.ts'
 
 /** One finding the check reports. */
@@ -72,9 +73,13 @@ export function findingsOf(app: Checkable): Finding[] {
     displayNames.add(display.name)
     // One finding per duplicated name, with how many objects carry it: a display
     // with eight "Value" objects is one defect, not eight nearly identical rows.
+    // Structural children (connection rows, captions, state faces) are not
+    // controls and routinely repeat — a numericDisplay's `Value` connection and a
+    // button's `Indicator` are bookkeeping, so they are excluded from the census.
     const objectCounts = new Map<string, number>()
     for (const object of display.objects) {
       if (object.name === undefined) continue
+      if (STRUCTURAL_ELEMENTS.has(object.type.toLowerCase())) continue
       objectCounts.set(object.name, (objectCounts.get(object.name) ?? 0) + 1)
     }
     for (const [object, count] of objectCounts) {

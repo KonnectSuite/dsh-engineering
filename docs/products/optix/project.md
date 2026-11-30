@@ -51,6 +51,23 @@ When the bridge is down it answers with a ranked diagnosis rather than a shrug: 
 `next` quoting the one thing to fix. Work through them, never start Studio yourself, and never retry a
 preview tool against a dead link.
 
+### When Studio dies
+
+Three states look alike and are not: the process is gone (`STUDIO_DOWN`), the process is alive and
+nothing listens on the port (`BRIDGE_DOWN`), and the process is gone while the plugin still reports a
+pending save count (`BRIDGE_STALE`). The third is the trap: after the crash measured at 12:45 on
+2026-11-29, `optix_status` still answered `needs_save: 229` for changes that had died with Studio, and
+the file channel refused every write with `bridge_state_unflushed`. The 229 changes were unrecoverable;
+the only way past the gate was `optix_status { saved: true }`, which is a trust-me call and should never
+have been the documented escape.
+
+So: after an indeterminate write, read the model back before anything else. If the pid is gone, **stop
+the turn** — say that Studio crashed, what was lost since the last save, and ask the engineer to reopen
+the project and press StartBridge. Do not keep authoring through `optix_project` as if the model were
+known, and do not report progress that only exists in files Studio never loaded. Nothing in this
+version checkpoints the model before a destructive operation, so the loss is real; the
+[design-loop contract](./design-loop-contract.md) is where that changes.
+
 ## `optix_read`
 
 | Action | Answers |
@@ -306,7 +323,7 @@ silently never loads it.
 | `VIEW-SCALE-01` | warning | a screen with no `ScaleLayout` |
 | `OPTIX-DATA-02` | info | a `*StoreTable` with `RecordLimit` absent or 0 — the runtime warns about unbounded growth until it is set |
 
-Measured on the shipped starter `packages/optix/templates/arya-optix-app/project`: **128 judgeable links,
+Measured on a scaffolded starter (2026-11-16, before the branded starter was retired): **128 judgeable links,
 121 resolve, 7 info**. On a customer template (`KphungFROMM\OptixStandardTemplate`): **2 criticals**, both
 dead links to `UI/Stylesheets/MyStylesheet`. A staged edit refuses while any critical stands, and
 `introduced_criticals` tells you whether the dead link is the plan's own or one the project already

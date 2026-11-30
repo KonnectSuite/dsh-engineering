@@ -1,0 +1,32 @@
+﻿--------Displays--------
+Exporting Display '[DIAGNOSTICS]' to file '[DIAGNOSTICS].xml'
+Export completed successfully.
+Exporting Display '1 Main' to file '1 Main.xml'
+Export completed successfully.
+Exporting Display '20 Extruder' to file '20 Extruder.xml'
+Export completed successfully.
+Exporting Display '50 Powder Feeders Four' to file '50 Powder Feeders Four.xml'
+Export completed successfully.
+Exporting Display '99 Confirmation' to file '99 Confirmation.xml'
+Export completed successfully.
+Exporting Display '99 Load ActiveX' to file '99 Load ActiveX.xml'
+Export completed successfully.
+Exporting Display '70 Maintenance' to file '70 Maintenance.xml'
+Export completed successfully.
+Exporting Display '90 Setup' to file '90 Setup.xml'
+Export completed successfully.
+Exporting Display '710 Load Trend' to file '710 Load Trend.xml'
+Export completed successfully.
+Exporting Display '710 Temperature Trend' to file '710 Temperature Trend.xml'
+Export completed successfully.
+Exporting Display '60 Admin_Functions' to file '60 Admin_Functions.xml'
+Export completed successfully.
+Exporting Display '80 Information' to file '80 Information.xml'
+Export completed successfully.
+
+--------Global Objects--------
+Exporting Global Object 'Screen Objects' to file 'Screen Objects.xml'
+Export completed successfully.
+Exporting Global Object 'Banner' to file 'Banner.xml'
+Export completed successfully.
+

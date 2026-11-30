@@ -194,6 +194,13 @@ export async function scaffoldProject({ templateRoot, destination, sourceProject
 		bundledVersion = "";
 	}
 	await writeFile(bridgeTarget, shipped, "utf8");
+	// A starter ships a `.references` file that pins the Studio build it was packaged against. Opened on a
+	// different Studio, every one of those HintPaths is missing and the solution fails before the bridge can
+	// compile: measured 2026-11-29, the IPC starter pinned Studio 1.7.4.32 on a machine with 1.8.1.27 and the
+	// build answered 103 errors (`CS0246: UAManagedCore … could not be found`). The fix is a text substitution
+	// because the paths differ only in the version segment, and it belongs here rather than in a follow-up
+	// engineering step: a scaffold that cannot compile is not a scaffold.
+	const references = await retargetReferences(root);
 	const screen = await applyScreenSize(root, width, height);
 	const files = await walk(root);
 	const optixFile = files.find((path) => path.endsWith(".optix"));
@@ -209,6 +216,7 @@ export async function scaffoldProject({ templateRoot, destination, sourceProject
 		renamed_files: renamed,
 		bridge_version: bridgeVersion(shipped),
 		replaced_bundled_bridge: bundledVersion,
+		references,
 		screen: {
 			width: screen.width,
 			height: screen.height,
@@ -222,6 +230,74 @@ export async function scaffoldProject({ templateRoot, destination, sourceProject
 			"The engineer right-clicks the StudioMCPBridge NetLogic node and chooses StartBridge.",
 			"Then call optix_status: the bridge answers on the port the profile configures."
 		],
-		next: `The project is at ${root} with bridge ${bridgeVersion(shipped)} in ProjectFiles/NetSolution and a ${screen.width}x${screen.height} canvas (${screen.height > screen.width ? "portrait" : "landscape"}). It is not running yet, and starting Studio is the engineer's step, not yours: tell them to open that .optix file, build, and right-click the StudioMCPBridge NetLogic > StartBridge, then wait for their word before calling optix_status. Until that is done every other Optix tool answers Bridge unavailable, which is the state this copy exists to shorten, not to hide.`
+		next: `The project is at ${root} with bridge ${bridgeVersion(shipped)} in ProjectFiles/NetSolution and a ${screen.width}x${screen.height} canvas (${screen.height > screen.width ? "portrait" : "landscape"}).${references.rewritten > 0 ? ` Its .references pointed at Studio ${references.pinned} and were retargeted to the installed ${references.installed}, so the solution compiles as packaged.` : ""} It is not running yet, and starting Studio is the engineer's step, not yours: tell them to open that .optix file, build, and right-click the StudioMCPBridge NetLogic > StartBridge, then wait for their word before calling optix_status. Until that is done every other Optix tool answers Bridge unavailable, which is the state this copy exists to shorten, not to hide.`
 	};
+}
+/**
+ * Point a copied starter's `.references` at the Studio build that is actually installed.
+ *
+ * The file lists one absolute `HintPath` per assembly, all under
+ * `<Program Files>/Rockwell Automation/FactoryTalk Optix/Studio <version>/Modules/...`, so a version change
+ * is a single repeated segment. When the pinned version is the installed one the file is left untouched
+ * (a no-op rewrite would still churn the working tree). Nothing here guesses a version: when no Studio
+ * directory is found the file is reported as unretargeted and the scaffold result says so.
+ * @param root - The freshly copied project directory.
+ * @returns `{pinned, installed, rewritten}` - versions found and how many paths moved.
+ */
+async function retargetReferences(root) {
+	const result = {
+		pinned: "",
+		installed: "",
+		rewritten: 0
+	};
+	const netSolution = join(root, "ProjectFiles", "NetSolution");
+	let file = "";
+	try {
+		file = (await readdir(netSolution)).find((entry) => entry.toLowerCase().endsWith(".references")) ?? "";
+	} catch {
+		return result;
+	}
+	if (file === "") return result;
+	const path = join(netSolution, file);
+	const text = await readFile(path, "utf8");
+	const pinned = /FactoryTalk Optix\/Studio ([0-9.]+)\//u.exec(text)?.[1] ?? "";
+	result.pinned = pinned;
+	if (pinned === "") return result;
+	const installed = await installedStudioVersion();
+	result.installed = installed;
+	if (installed === "" || installed === pinned) return result;
+	const rewritten = text.split(`FactoryTalk Optix/Studio ${pinned}/`).join(`FactoryTalk Optix/Studio ${installed}/`);
+	const count = text.split(`FactoryTalk Optix/Studio ${pinned}/`).length - 1;
+	await writeFile(path, rewritten, "utf8");
+	result.rewritten = count;
+	return result;
+}
+/**
+ * The newest Studio build installed beside the IDE, or "" when the folder is not there.
+ *
+ * Sorted numerically (1.8.1.27 > 1.7.4.32) rather than lexically, because that is the order Studio's own
+ * installer uses when several versions coexist.
+ * @returns The version segment, for example `1.8.1.27`.
+ */
+async function installedStudioVersion() {
+	const base = join(process.env["ProgramFiles"] ?? "C:/Program Files", "Rockwell Automation", "FactoryTalk Optix");
+	let entries = [];
+	try {
+		entries = await readdir(base);
+	} catch {
+		return "";
+	}
+	const versions = entries
+		.filter((entry) => /^Studio [0-9.]+$/u.test(entry))
+		.map((entry) => entry.slice("Studio ".length))
+		.sort((left, right) => {
+			const a = left.split(".").map(Number);
+			const b = right.split(".").map(Number);
+			for (let index = 0; index < Math.max(a.length, b.length); index += 1) {
+				const diff = (b[index] ?? 0) - (a[index] ?? 0);
+				if (diff !== 0) return diff;
+			}
+			return 0;
+		});
+	return versions[0] ?? "";
 }

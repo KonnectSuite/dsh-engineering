@@ -12,7 +12,7 @@ import { existsSync, mkdirSync, statSync } from 'node:fs'
 import { readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { encodeEntities } from './display-tree.ts'
-import { decodeEntities } from './model.ts'
+import { STRUCTURAL_ELEMENTS, decodeEntities } from './model.ts'
 import type { DisplayObject } from './model.ts'
 import { ELEMENTS } from './render-vocabulary.generated.ts'
 
@@ -107,9 +107,6 @@ export interface RasterImage {
   readonly mime: string
   readonly base64: string
 }
-
-/** Child elements the parser reports as objects but which draw nothing. */
-const STRUCTURAL = new Set(['connections', 'connection', 'caption', 'states', 'state', 'animations', 'imagesettings', 'displaysettings', 'parameterfile', 'message', 'scada'])
 
 /**
  * Every element name the installed schema declares, lower-cased.
@@ -304,7 +301,7 @@ export function renderDisplaySvg(name: string, objects: readonly DisplayObject[]
   const shapes: string[] = []
   const marks: string[] = []
   for (const object of objects) {
-    if (STRUCTURAL.has(object.type.toLowerCase()) || STRUCTURAL.has(kindOf(object))) continue
+    if (STRUCTURAL_ELEMENTS.has(object.type.toLowerCase()) || STRUCTURAL_ELEMENTS.has(kindOf(object))) continue
     const kind = kindOf(object)
     if (!KNOWN_TYPES.has(kind)) unknown.push(object.name ?? object.type)
     if (geometry(object, 'width', 0) === 0 && geometry(object, 'height', 0) === 0) {
@@ -332,44 +329,44 @@ export function renderDisplaySvg(name: string, objects: readonly DisplayObject[]
   return { svg, width: settings.width, height: settings.height, drawn: shapes.length, skipped, problems, unknown, mode }
 }
 
-/** One drawing on a review sheet: the display name and its own SVG document. */
+/** One drawing on a review sheet: the display name and its finished raster. */
 export interface SheetEntry {
   readonly name: string
-  readonly svg: string
+  /** The finished drawing as an image the rasteriser can embed directly. */
+  readonly image: RasterImage
+  readonly width: number
+  readonly height: number
 }
 
 /**
  * Stack finished display drawings onto one image so a reviewer can look at a set
  * in a single glance instead of opening a dozen files.
  *
- * Each display is embedded as an `<image>` holding its SVG document, which every
- * browser draws, so the sheet stays a plain SVG that the same rasteriser accepts.
+ * Each drawing is embedded as an `<image>` holding its raster. The PNG a display
+ * was rasterised to is passed when a browser produced one, because headless Chrome
+ * cannot rasterise an SVG nested inside an `<image>` — measured: a sheet built from
+ * SVG documents rendered every panel as a broken-image glyph while the per-display
+ * PNGs were correct. PNG bytes rasterise cleanly through the same call.
  *
- * @param entries - Rendered displays in review order.
+ * @param entries - Rendered displays in review order, each with its raster and size.
  * @param width - Sheet width in pixels; narrower drawings are centred.
  * @returns The sheet document and its size.
  */
 export function composeSheet(entries: readonly SheetEntry[], width: number, footer?: string): { readonly svg: string; readonly width: number; readonly height: number } {
   const TITLE = 26
   const GAP = 10
-  const rows = entries.map(entry => {
-    const size = /width="(\d+)" height="(\d+)"/u.exec(entry.svg)
-    const w = size === null ? width : Number(size[1])
-    const h = size === null ? Math.round(width * 0.75) : Number(size[2])
-    return { entry, w, h }
-  })
+  const rows = entries.map(entry => ({ entry, w: entry.width, h: entry.height }))
   const FOOTER = footer === undefined ? 0 : 34
   const height = rows.reduce((total, row) => total + TITLE + row.h + GAP, GAP) + FOOTER
   const parts: string[] = [
-    `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width}"`,
     `<rect x="0" y="0" width="${width}" height="${height}" fill="#0B1220"/>`,
   ]
   let y = GAP
   for (const row of rows) {
     parts.push(`<text x="12" y="${y + 17}" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#7FA8C9">${encodeEntities(row.entry.name)}</text>`)
     const x = Math.max(0, Math.round((width - row.w) / 2))
-    const encoded = Buffer.from(row.entry.svg, 'utf8').toString('base64')
-    parts.push(`<image x="${x}" y="${y + TITLE}" width="${row.w}" height="${row.h}" href="data:image/svg+xml;base64,${encoded}"/>`)
+    parts.push(`<image x="${x}" y="${y + TITLE}" width="${row.w}" height="${row.h}" href="data:${row.entry.image.mime};base64,${row.entry.image.base64}"/>`)
     y += TITLE + row.h + GAP
   }
   if (footer !== undefined) {

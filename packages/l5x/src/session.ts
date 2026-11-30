@@ -55,6 +55,15 @@ export interface ProjectSnapshot {
   readonly targetType: string
   /** Whether the export is a whole controller or one component. */
   readonly exportKind: 'controller' | 'component'
+  /**
+   * Where the file came from.
+   *
+   * `preview_document` is the drawing container `l5x_rung_preview` and the composer write: its
+   * controller name, processor type and revision are placeholders, so nothing may be authored or
+   * verified against them. Detected from the path and the `ExportDate="Preview"` marker Studio never
+   * writes.
+   */
+  readonly origin: 'studio_export' | 'preview_document'
   /** Feature analysis level for this export. */
   readonly features: Readonly<Record<string, FeatureLevel>>
   /** ISO timestamp of the open. */
@@ -76,12 +85,19 @@ export class EngineeringError extends L5xError {
 /** Most projects one chat retains before the oldest is dropped. */
 const MAX_PROJECTS = 4
 
+/** How many dropped handles a chat remembers, so a lost one can be explained by path. */
+const EVICTION_HISTORY = 20
+
 /** The parsed-document store, keyed by chat. */
 export class ProjectSession {
   /** Projects per chat; the key is the calling session object. */
   private readonly chats = new WeakMap<object, Map<string, ProjectSnapshot>>()
   /** Projects for a call without a chat identity, which happens only in tests. */
   private readonly detached = new Map<string, ProjectSnapshot>()
+  /** Handles the project cap dropped per chat, oldest first, so `UNKNOWN_PROJECT` can name the path. */
+  private readonly evicted = new WeakMap<Map<string, ProjectSnapshot>, { readonly id: string; readonly path: string }[]>()
+  /** How many of each chat's dropped handles a caller has already been told about. */
+  private readonly reported = new WeakMap<Map<string, ProjectSnapshot>, number>()
 
   /**
    * @param fs - Filesystem provider for the profile.
@@ -155,6 +171,7 @@ export class ProjectSession {
       verification: verificationOf(major),
       targetType,
       exportKind: targetType === 'Controller' ? 'controller' : 'component',
+      origin: attribute(xml, 'ExportDate') === 'Preview' || isPreviewPath(requestedPath) ? 'preview_document' : 'studio_export',
       features: featureLevels(xml),
       protectedRoutines: (xml.match(/<EncodedData\b[^>]*EncodedType="Routine"/gu) ?? []).length,
       openedAt: new Date().toISOString(),
@@ -163,9 +180,43 @@ export class ProjectSession {
     projects.set(project.id, project)
     while (projects.size > MAX_PROJECTS) {
       const oldest = projects.keys().next().value
-      if (oldest !== undefined) projects.delete(oldest)
+      if (oldest === undefined) break
+      // Dropping a handle silently is how a caller loses the baseline it exported two calls ago and
+      // reads UNKNOWN_PROJECT as a bug about the file. Keep the path so the failure can name it.
+      const droppedProject = projects.get(oldest)
+      projects.delete(oldest)
+      const dropped = [...(this.evicted.get(projects) ?? []), { id: oldest, path: droppedProject?.requestedPath ?? droppedProject?.path ?? 'an earlier project' }]
+      this.evicted.set(projects, dropped.slice(-EVICTION_HISTORY))
     }
     return project
+  }
+
+  /**
+   * Handles the project cap dropped in this chat, in the order they were dropped.
+   *
+   * @param exec - Calling context; its chat selects the handle set.
+   * @returns Dropped handles with the path they were opened from.
+   */
+  evictedIds(exec?: ExecContext): readonly { readonly id: string; readonly path: string }[] {
+    return [...(this.evicted.get(this.projectsOf(exec)) ?? [])]
+  }
+
+  /**
+   * Dropped handles the caller has not been told about yet.
+   *
+   * A cap that drops a project silently is the reason a baseline exported two calls ago reads as
+   * `UNKNOWN_PROJECT`, so an open reports what it cost.
+   *
+   * @param exec - Calling context; its chat selects the handle set.
+   * @returns Handles dropped since the last report, oldest first.
+   */
+  takeEvictions(exec?: ExecContext): readonly { readonly id: string; readonly path: string }[] {
+    const projects = this.projectsOf(exec)
+    const all = this.evicted.get(projects) ?? []
+    const seen = this.reported.get(projects) ?? 0
+    if (all.length <= seen) return []
+    this.reported.set(projects, all.length)
+    return all.slice(seen)
   }
 
   /**
@@ -182,6 +233,15 @@ export class ProjectSession {
       ? this.single(ids, projects)
       : projects.get(projectId)
     if (project === undefined) {
+      const dropped = this.evictedIds(exec).find(entry => entry.id === projectId)
+      if (dropped !== undefined) {
+        throw new L5xError(
+          'UNKNOWN_PROJECT',
+          `Project ${JSON.stringify(projectId)} was dropped when this chat opened more than ${MAX_PROJECTS} projects: only the newest ${MAX_PROJECTS} stay open.`,
+          `Call l5x_open_project with ${JSON.stringify(dropped.path)} again, then retry.`,
+          ids,
+        )
+      }
       throw new L5xError(
         'UNKNOWN_PROJECT',
         `No project is open with project_id ${JSON.stringify(projectId)} in this chat.`,
@@ -425,6 +485,11 @@ function attribute(xml: string, name: string): string {
 
 /** Revisions the parser has been exercised against; anything else is still read, but flagged. */
 const OBSERVED_REVISIONS = new Set([19, 33, 34, 36, 37])
+
+/** Whether a path sits in the folder the ladder preview writes. */
+function isPreviewPath(path: string): boolean {
+  return /(^|[\\/])\.l5x-preview([\\/]|$)/iu.test(path)
+}
 
 /** Whether a revision is in the observed test matrix. */
 function verificationOf(major: number): 'observed_parse' | 'untested_revision' {

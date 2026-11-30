@@ -188,8 +188,12 @@ Five conditions, and each one has a call that proves it rather than a feeling th
 | The sources compile and the artefact is current | `optix_build { action: "check" }` exit 0, and `optix_build { action: "status" }` not `stale` |
 | The save landed | `optix_save` `ok: true` with a file that moved, or `optix_emulator { action: "status" }` saying `saved_after_edit: false` |
 | The design review is professional | `optix_ui { action: "review" }` grade `professional` with an empty `must_fix` |
+| The screens fill the window they are served in | **no call in this version proves it.** The rows above pass for a fixed-pixel screen that clips below 1920 px (measured 2026-11-29, serving 1264×625). Record the widths checked, or state that scaling is unproven — [the design-loop contract](./design-loop-contract.md) adds the proof |
+| Sign-in is real, or its absence is declared | **no call in this version proves it.** The shipped recipe keeps a blank-form demo path, which is a bypass rather than authentication; `optix_production_check` does not read `Security/Users`. Say which path was shipped |
 
-Anything short of those is a draft, and the answer says which condition failed and why.
+Anything short of those is a draft, and the answer says which condition failed and why. The last two
+rows exist because a run can satisfy every other row while the screen neither scales nor authenticates
+anyone — both happened on 2026-11-29.
 
 ## Limits
 

@@ -157,7 +157,7 @@ never drive Studio to fake it.
 | Files and build | `optix_project`, `optix_build` | the file channel when Studio must stay closed; references, solution, compile check, artefact state |
 | Preview | `optix_emulator`, `optix_preview`, `optix_screenshot`, `optix_ocr`, `optix_ocr_setup` | run, read, capture and OCR the emulator |
 | Persist and release | `optix_save`, `optix_production_check` | prove the save on disk; the release gate |
-| Starters and playbooks | `optix_template`, `optix_list_skills`, `optix_get_skill`, `optix_logs` | the three packaged starters, the topic playbooks, and both logs |
+| Starters and playbooks | `optix_template`, `optix_list_skills`, `optix_get_skill`, `optix_logs` | the two blank packaged starters, the topic playbooks, and both logs |
 
 Tools answer with JSON, and most answers end with a `next` line naming the step that follows. Where an
 answer carries `coverage`, read it before claiming completeness: it names what the call cannot establish
@@ -189,6 +189,34 @@ answer carries `coverage`, read it before claiming completeness: it names what t
   emulator tools return `notice.kind: "demo_mode"`.
 - **No capture of the Studio bridge exists on this host**, which is why the component's stability is
   beta and why `optix_status` is the first call of every session.
+
+## Known gaps, measured 2026-11-29
+
+One full day on a real project (21 turns, 9,636 events, 10:03 → 16:32 for the screens) exposed defects
+this version still has. They are listed here rather than hidden in limits prose, because each one cost
+hours:
+
+- **The design gate is prose, not routing.** `optix_ui { action: "screen" }`, `optix_screen`, `optix_nav`
+  and `optix_design_check` were shipped and never called; the agent hand-wrote `Screens.yaml` for hours
+  instead (196 browser evaluations for layout diagnosis, zero `ScaleLayout` in the project).
+- **A compiled screen is absolute.** The blueprint kit emits pixels, so "scalable" screens are static by
+  construction, and one viewport is the only proof available.
+- **A render check can answer with a count.** "7 findings" with the list truncated sent the agent to DOM
+  forensics instead of to a fix.
+- **The IDE can die silently.** A `convert_to_type` crashed Studio, 229 unsaved changes were lost, and
+  the cached `needs_save` then blocked file writes until `optix_status { saved: true }` — a call that
+  only exists because the counter is stale.
+- **Every file-channel write can stall on a human.** The dirty-model gate refused writes twelve times for
+  changes only a manual Ctrl+S could clear.
+- **Sign-in is a demo, not authentication.** The recipe's two-field form cannot be typed into from the
+  preview, so what shipped was hardcoded credentials plus a blank-form engineer bypass.
+- **Navigation can be born dead.** A panel pointer that does not resolve produces "Panel of Navigation
+  Panel Item with index 3 not found" at runtime; `optix_nav` would have refused it and was not called.
+- **The starter is below the bar.** Three fixed-geometry screens and starter fiction — "bare minimum,
+  shouldn't be used yet" is a fair verdict.
+
+[The design-loop contract](./design-loop-contract.md) turns each row into a required change for the next
+Optix release and an acceptance number for it. This page does not promise them until that release ships.
 
 ## Safety
 
@@ -229,6 +257,7 @@ keep that safe are the tools' own:
 | [Project](./project.md) | `optix_status`, `optix_read`, `optix_edit` batches, `optix_schema`, the OPC UA model, the file channel, saving, building, the emulator and the logs |
 | [Artwork](./artwork.md) | `AdvancedSVGImage`, the three conformance conditions, `optix_svg`, and the rules that make a drawing animate |
 | [Production](./production.md) | `optix_production_check` and `OPTIX-PROD-01..05`, the design rubric, the template library and vendor components, and the verification recipe |
+| [Design-loop contract](./design-loop-contract.md) | what the next Optix release must add — responsive screens, a multi-viewport proof, sign-in provisioning, bridge state and checkpoints, starter v2 — with the evidence and the acceptance numbers |
 
 How the component sits inside the bundle: [Architecture](../../architecture.md) ·
 [Tool reference](../../reference/tools.md) · [Component manifest](../../reference/components.md).

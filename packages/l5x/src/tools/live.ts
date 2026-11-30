@@ -236,6 +236,31 @@ export function liveTools(session: ProjectSession, polling: DirectPolling, ctx: 
       },
     }),
     tool({
+      name: 'l5x_controller_identity',
+      description: 'Read one controller\'s identity over EtherNet/IP - product name, revision, serial and status - with no project, no ACD, no Studio, no Linx and no approval. Call it before authoring logic for a controller and before promising a controller action: broadcast discovery misses a routed controller, this read does not.',
+      parameters: object({ ...target }, ['ip_address']),
+      async run(args, exec) {
+        // The clock transaction carries the identity record, so identity needs no project and no
+        // snapshot. A model that skips this read authors for a made-up controller type instead.
+        const request = { op: 'clock', ...controllerTarget(args, polling.config) }
+        const result = decodeClockResult(await transactions.run(request, exec.signal))
+        const controller = result.controller
+        return success(
+          `Controller at ${request.ip}: ${controller.product_name}, revision ${controller.revision}, serial ${String(controller.serial_number)}, status ${String(controller.status)}.`,
+          {
+            ip_address: request.ip,
+            slot: request.slot,
+            provider: 'ethernet-ip',
+            identity_source: 'CIP class-3 read',
+            controller,
+            ...(result.supported ? {} : { clock_unavailable: result.reason ?? 'the wall clock is unavailable on this model' }),
+          },
+          [{ tool: 'l5x_capture_controller_snapshot', why: 'Upload this controller to a new local ACD when you need its logic, tags or modules; it takes minutes and needs approval.' }],
+          { complete: true, unverified: ['that the controller is running the logic in any export you hold'] },
+        )
+      },
+    }),
+    tool({
       name: 'l5x_discover_controllers',
       description: 'Discover EtherNet/IP controllers on this LAN by UDP broadcast for a bounded window: address, product, revision, serial, status. No address needed, no writes, no Studio or Linx.',
       parameters: object({

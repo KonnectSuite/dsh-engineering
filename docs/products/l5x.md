@@ -1,6 +1,6 @@
 # Studio 5000 L5X
 
-`@aryacode/dsh-engineering` ships 56 tools that read a Studio 5000 `.L5X` export, follow a tag through
+`@aryacode/dsh-engineering` ships 59 tools that read a Studio 5000 `.L5X` export, follow a tag through
 the logic, run evidence-backed review rules, draft rungs and tags into a new file, build an offline
 `.ACD` with the Logix Designer SDK, and read or write declared scalars on a live controller over
 EtherNet/IP — all without opening Studio for the read-only work.
@@ -15,9 +15,9 @@ and the Studio SDK and live-controller paths carry the narrower, honest limits r
 | Component id | `l5x` — *Studio 5000 L5X* |
 | Capability class | `offline-file` (it reads an export; seven tools also read a live controller over EtherNet/IP) |
 | Stability | beta, since `v0.4.4` |
-| Tools | 56, all `l5x_`-prefixed (`l5x_open_project`, `l5x_draft_apply`, `l5x_export_rungs`) |
+| Tools | 59, all `l5x_`-prefixed (`l5x_open_project`, `l5x_draft_apply`, `l5x_export_rungs`) |
 | Package / entry | `packages/l5x` → `entries/l5x.js` and its editing, Studio and live rows |
-| Skill | `rockwell-l5x` (`packages/l5x/SKILL.md`, 12,800-character budget) |
+| Skill | `rockwell-l5x` (`packages/l5x/SKILL.md`, 16,000-character budget; the controller upload and download steps live there) |
 | Evidence gate | `l5x_compare_projects` — an export claim is checked against a second export |
 | Switches | `editing`, `studio`, `live`, `allowWrites`, `allowedAddresses`, `maxFileBytes`, `maxDraftOperations` |
 
@@ -80,6 +80,8 @@ When the session is over, the draft path is the only one that writes:
 ```text
 l5x_draft_rung            # one rung: replace, insert or delete; text validated against the export
 l5x_draft_tag             # one new tag
+l5x_draft_udt             # one new data type with its members
+l5x_draft_program         # one new program, optionally scheduled into a task
 l5x_draft_validate        # resolve the whole draft against the project, write nothing
 l5x_draft_apply { "output_path": "C:/Projects/Line/Line-edited.L5X" }
 ```
@@ -101,15 +103,29 @@ The surface groups by the job, not by the alphabet.
 | Review | `l5x_run_checks`, `l5x_compare_projects` | 43 evidence-backed rules, with an optional baseline export for I/O change checks; a component-by-component export comparison that ignores timestamps, XML formatting and Studio-added defaults |
 | Document | `l5x_list_instructions`, `l5x_document_project` | the instruction catalog the composer validates, with operand kinds and ranges; a handover bundle in a new folder — project summary, I/O list, tag CSVs, per-program rung documentation, FBD/SFC decoding, AOI routines, and one printable report whose ladder is drawn inside the page |
 | Preview and diagram | `l5x_rung_preview`, `l5x_compose_logic`, `l5x_routine_diagram`, `l5x_diagram` | paste-ready Studio ladder text for proposed rungs; chat-only composition when no project is open; drawn routines and whole-project schematic pages |
-| Draft edits | 18 `draft_*`/export tools (`l5x_compose_rung`, `l5x_compose_batch` and `l5x_export_rungs` included) | stage rungs, ST bodies, FBD sheets, SFC charts, routines, tags, UDT members and comments; validate; then write one new file |
+| Draft edits | 20 `draft_*`/export tools (`l5x_compose_rung`, `l5x_compose_batch` and `l5x_export_rungs` included) | stage rungs, ST bodies, FBD sheets, SFC charts, routines, tags, data types, programs, schedules, UDT members and comments; validate; then write one new file |
 | Studio SDK | `l5x_studio_sdk_status`, `l5x_studio_capabilities`, `l5x_export_acd_to_l5x`, `l5x_verify_offline_l5x`, `l5x_build_acd_from_draft`, `l5x_studio_review_evidence` | prove the SDK service is there; export an `.ACD`; import an `.L5X` into a new offline `.ACD` and build it; edit one existing routine and build; quote the evidence behind a claim |
-| Controller | `l5x_controller_approval_status`, `l5x_capture_controller_snapshot`, `l5x_go_online`, `l5x_read_controller_mode`, `l5x_read_live_tag`, `l5x_change_controller_mode`, `l5x_download_project` | approval policy; an upload; a read-only online session; mode and live reads; a mode change and a download, both approval-gated |
+| Controller | `l5x_controller_approval_status`, `l5x_controller_identity`, `l5x_capture_controller_snapshot`, `l5x_go_online`, `l5x_read_controller_mode`, `l5x_read_live_tag`, `l5x_change_controller_mode`, `l5x_download_project` | approval policy; a controller's identity over CIP with no project and no approval; an upload, by `linx_route` or by a route project; a read-only online session; mode and live reads; a mode change and a download, both approval-gated |
 | Live EtherNet/IP | `l5x_poll_live_tags`, `l5x_read_live_tags`, `l5x_read_controller_clock`, `l5x_discover_controllers`, `l5x_start_plc_trend`, `l5x_write_live_tag`, `l5x_write_controller_clock` | sweeps of up to 64 declared scalars in one request, up to 16 tags per sweep with a 50 ms floor, a bounded trend job, broadcast discovery, the wall clock on L8x, and two writes that also need `allowWrites` |
 
 The draft family is the largest group because each entry point validates against the specific thing it
 edits: a rung is checked for a driven right rail, operand count, operand types and resolvable tags; an
 instruction is checked against the catalogued operand slots; a UDT member is refused once the type has
 instances.
+
+A fresh upload is programmed from here too: it usually carries one program and no user types, so
+`l5x_draft_udt` declares the type, `l5x_draft_program` declares the program and schedules it into an
+existing task, and the rung, tag and member tools fill it in. A program that no task schedules does not
+run, and `l5x_draft_validate` reports it as `UNSCHEDULED_PROGRAM`. Declarations may build on each other
+inside one draft: a tag or program may name a type the same draft declared earlier.
+
+The declaration path is measured against the vendor tool, not only re-parsed: on 2026-11-29 a draft that
+declared `Oee_Machine`, the tag `M1` of that type, the program `OeeProgram` and its schedule on `MainTask`
+imported into a 5069-L320ER project through Studio 37.05 and the Logix Designer SDK, built in 40 s with
+`import_errors: 0` and `import_warnings: 0`, and the ACD exported back carried the type, its description,
+the typed tag, the scheduled program and the declared rung. A `Description` attribute on `<DataType>` was
+the one shape the importer warned about (`XMLSrv_W_INVALID_ATTRIBUTE`); the declaration tools write the
+child element a real export uses.
 
 ## Limits
 
@@ -124,9 +140,22 @@ instances.
 - `l5x_build_acd_from_draft` edits one existing RLL or ST routine. It refuses new routines, tag changes,
   safety routines and protected targets, and each edit took about 18–26 s when verified on 2026-10-01
   against a generated 5069-L320ER project.
-- `l5x_verify_offline_l5x` wants a Studio-exported `.L5X`. An `.L5X` written by `l5x_export_acd_to_l5x` is
-  refused on re-import with `XMLSrv_E_IMPORT_ABORTED_NO_CHANGES` (observed 2026-10-23), so use it for
-  reading and provenance, not as build input.
+- `l5x_verify_offline_l5x` builds from an `.L5X` written by `l5x_export_acd_to_l5x` in the same chat, and
+  that file does import: the gate exists because the SDK build spends itself before it reports that the
+  baseline came from anywhere else. What the SDK does refuse is a **second** import of a controller name it
+  already holds: on 2026-10-23 and again on 2026-11-29 the same bytes that imported cleanly were refused on
+  re-import with `XMLSrv_E_IMPORT_ABORTED_NO_CHANGES`, which names no element. So if a build aborts, the
+  registration is the first thing to suspect, not the draft: the tool now reports the controller name it
+  imported, whether this chat imported that name before, and whether a stale registration needs a service
+  restart. Renaming the controller is not a fix — the download review compares that name with the baseline's.
+- A `.l5x-preview` file is a ladder drawing, not a project. Its controller (`1756-L83E`, revision 37.11) is a
+  placeholder chosen to make the drawing valid, so reading identity from it, or authoring against it, names
+  the wrong processor: call `l5x_controller_identity` or upload the controller first. The file now carries
+  that warning in its own header, and `l5x_open_project` reports it as a preview rather than a project.
+- `l5x_read_controller_mode` needs an open project even when `snapshot_path` supplies the route, because its
+  answer carries that project's hash; open the ACD or the export first.
+- Broadcast discovery reaches only devices that answer on this subnet. A routed controller is invisible to
+  `l5x_discover_controllers` and visible to `l5x_controller_identity`, which addresses one known IP.
 - Both hand-driven Studio imports of a draft were exercised on Logix Designer 37.05: Import Routine
   (Operation Overwrite) and Import Rungs (`l5x_export_rungs`, read as Imported Rungs: 1), each followed
   by Studio Verify 0 errors/0 warnings, and the routine route's re-export matched the applied draft.

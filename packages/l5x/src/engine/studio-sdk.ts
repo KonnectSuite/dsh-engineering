@@ -472,7 +472,11 @@ export function validateControllerRoute(ip: string, route: string): string {
     throw new EngineeringError('ROUTE_UNAVAILABLE', 'The selected project has no usable FactoryTalk Linx route')
   const addresses = route.split('\\').filter(segment => /^(?:\d{1,3}\.){3}\d{1,3}$/u.test(segment))
   if (addresses.at(-1) !== ip)
-    throw new EngineeringError('CONTROLLER_IP_MISMATCH', `Saved FactoryTalk Linx route does not target the supplied controller IP ${ip}`)
+    throw new EngineeringError(
+      'CONTROLLER_IP_MISMATCH',
+      `Saved FactoryTalk Linx route ${route} targets ${addresses.at(-1) ?? 'no IP address'}, not the supplied controller IP ${ip}`,
+      `Pass the route the engineer gave you directly (linx_route, for example WORKSTATION!AB_ETHIP-1\\${ip}), or name an ACD or L5X whose saved communications path already targets ${ip}.`,
+    )
   return route
 }
 

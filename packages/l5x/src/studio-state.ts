@@ -49,6 +49,14 @@ export class StudioState {
   private readonly detached = new Map<string, AcdExportRecord>()
   private readonly buildChats = new WeakMap<object, Map<string, VerifiedBuild>>()
   private readonly detachedBuilds = new Map<string, VerifiedBuild>()
+  /**
+   * Controller names this chat already handed to the SDK importer.
+   *
+   * Keyed by the chat's export map, so it reuses that map's chat resolution. The SDK keeps its own
+   * registration per controller name, and a second import of the same name aborts with
+   * XMLSrv_E_IMPORT_ABORTED_NO_CHANGES; naming the earlier attempt is what makes that diagnosable.
+   */
+  private readonly imported = new WeakMap<Map<string, AcdExportRecord>, string[]>()
 
   /**
    * Record one export.
@@ -91,6 +99,29 @@ export class StudioState {
    */
   verified(exec: ExecContext | undefined, id: string): VerifiedBuild | undefined {
     return this.buildsOf(exec).get(id)
+  }
+
+  /**
+   * Remember one controller name this chat asked the importer to open.
+   *
+   * @param exec - Calling context.
+   * @param name - Controller name the export declares.
+   */
+  recordImport(exec: ExecContext | undefined, name: string): void {
+    const map = this.chatsOf(exec)
+    const names = this.imported.get(map) ?? []
+    if (names.includes(name)) return
+    this.imported.set(map, [...names, name].slice(-20))
+  }
+
+  /**
+   * Controller names this chat already imported, oldest first.
+   *
+   * @param exec - Calling context.
+   * @returns The names recorded so far.
+   */
+  importedNames(exec: ExecContext | undefined): readonly string[] {
+    return [...(this.imported.get(this.chatsOf(exec)) ?? [])]
   }
 
   /** The record map for one calling chat. */

@@ -136,7 +136,10 @@ export function themePlan({
 	// Every collection therefore gets its own `Default`, projected from the same tokens as the named styles.
 	const projected = (entries) => Object.fromEntries(entries.filter(([, value]) => value !== undefined && value !== null && String(value) !== "").map(([key, value]) => [key, String(value)]));
 	const defaults = [
-		{ collection: "ButtonStyles", type: "ButtonStyle", name: "Default", properties: projected([["Color", tokens.InteractiveBackgroundColor], ["TextColor", tokens.TextColor], ["BorderColor", tokens.BorderColor], ["BorderWidth", tokens.BorderWidth], ["Radius", tokens.Radius], ["FontSize", tokens.FontPixelSize]]) },
+		// The two padding percentages are not decoration: a `ButtonStyle` that omits them inherits the vendor
+		// default of 50 %, and a 256 px content box then draws `padding:128px`, so every button label paints
+		// roughly a button-height below its box (measured 2026-11-29 on a 208x44 rail button).
+		{ collection: "ButtonStyles", type: "ButtonStyle", name: "Default", properties: projected([["Color", tokens.InteractiveBackgroundColor], ["TextColor", tokens.TextColor], ["BorderColor", tokens.BorderColor], ["BorderWidth", tokens.BorderWidth], ["Radius", tokens.Radius], ["FontSize", tokens.FontPixelSize], ["HorizontalPaddingPercent", "8"], ["VerticalPaddingPercent", "8"]]) },
 		{ collection: "LabelStyles", type: "LabelStyle", name: "Default", properties: projected([["TextColor", tokens.TextColor], ["FontSize", tokens.FontPixelSize]]) },
 		{ collection: "ScreenStyles", type: "ScreenStyle", name: "Default", properties: projected([["BackgroundColor", tokens.ScreenColor ?? tokens.WindowColor], ["BorderColor", tokens.BorderColor], ["BorderThickness", "0.0"]]) },
 		{
@@ -165,6 +168,33 @@ export function themePlan({
 		}
 	];
 	const seen = new Set(styles.map((style) => style.path));
+	// A control asks its sheet for the style named `Default` in its OWN collection before any fallback, and
+	// Studio's own sheets define one per collection. A collection without it makes the web client throw
+	// (`Cannot read properties of undefined (reading 'borderThickness')`) and the entire page goes blank
+	// instead of falling back (measured 2026-11-29). The remaining collections therefore get a bare `Default`
+	// instance — vendor defaults, no properties — so nothing is restyled invisibly.
+	const bareDefaults = [
+		{ collection: "InputBoxStyles", type: "InputBoxStyle" },
+		{ collection: "SwitchStyles", type: "SwitchStyle" },
+		{ collection: "GaugeStyles", type: "GaugeStyle" },
+		{ collection: "DataListStyles", type: "DataListStyle" },
+		{ collection: "ToolTipStyles", type: "ToolTipStyle" },
+		{ collection: "ScrollBarStyles", type: "ScrollBarStyle" },
+		{ collection: "AccordionStyles", type: "AccordionStyle" },
+		{ collection: "PieChartStyles", type: "PieChartStyle" },
+		{ collection: "HistogramChartStyles", type: "HistogramChartStyle" },
+		{ collection: "RadioButtonStyles", type: "RadioButtonStyle" },
+		{ collection: "CheckBoxStyles", type: "CheckBoxStyle" },
+		{
+			collection: "RectangleStyles",
+			type: "RectangleStyle",
+			properties: projected([["FillColor", tokens.InteractiveBackgroundColor], ["BorderColor", tokens.BorderColor], ["BorderThickness", tokens.BorderWidth], ["CornerRadius", tokens.Radius]])
+		}
+	];
+	for (const bare of bareDefaults) {
+		if (defaults.some((style) => style.collection === bare.collection)) continue;
+		defaults.push({ collection: bare.collection, type: bare.type, name: "Default", properties: bare.properties ?? {} });
+	}
 	for (const style of defaults) {
 		const stylePath = `${path}/${style.collection}/${style.name}`;
 		if (seen.has(stylePath)) continue;

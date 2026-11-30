@@ -31,6 +31,16 @@ export interface DisplayObject {
   readonly connections?: Readonly<Record<string, string>>
 }
 
+/**
+ * Child element names the parser surfaces as objects but which are bookkeeping,
+ * not controls: connection rows, captions, state faces, animation bags and the
+ * display settings block. {@link collectObjects} records them faithfully, so any
+ * consumer that counts or draws real controls must skip them. The renderer skips
+ * them (it draws nothing), and {@link findingsOf} skips them so a `Value` or
+ * `Indicator` connection row is never mistaken for a duplicated object name.
+ */
+export const STRUCTURAL_ELEMENTS: ReadonlySet<string> = new Set(['connections', 'connection', 'caption', 'states', 'state', 'animations', 'imagesettings', 'displaysettings', 'parameterfile', 'message', 'scada'])
+
 /** One parsed display file. */
 export interface DisplayFile {
   readonly file: string

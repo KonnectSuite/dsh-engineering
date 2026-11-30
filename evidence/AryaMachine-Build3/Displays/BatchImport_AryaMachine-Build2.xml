@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gfxImport>
+    <import importFile="ALARMS.xml" importType="update" display="ALARMS"/>
+    <import importFile="CONTROL.xml" importType="update" display="CONTROL"/>
+    <import importFile="LOGIN.xml" importType="update" display="LOGIN"/>
+    <import importFile="MAIN.xml" importType="update" display="MAIN"/>
+    <import importFile="OEE.xml" importType="update" display="OEE"/>
+    <import importFile="TREND.xml" importType="update" display="TREND"/>
+</gfxImport>

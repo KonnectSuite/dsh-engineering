@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gfx xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="Gfx-ME16.xsd">
+    <displaySettings displayType="onTop" cannotBeReplaced="true" positionX="-250" positionY="-250" securityCode="*" backColor="white" titleBar="false" maximumTagUpdateRate="0.25" focusHighlightColor="lime" disableFocusHighlight="false" size="specifySizeInPixels" width="320" height="240" displayNumber="99" disableInitialInputFocus="false" startupMacro="Redirect_Startup" shutdownMacro="" useGradientStyle="false" endColor="teal" gradientStop="50" gradientDirection="gradientDirectionHorizontal" gradientShadingStyle="gradientHorizontalFromRight"/>
+    <text name="Text1" height="92" width="226" left="4" top="5" visible="true" wallpaper="false" isReferenceObject="false" backStyle="transparent" backColor="white" foreColor="black" wordWrap="true" sizeToFit="false" alignment="topLeft" fontFamily="Arial" fontSize="10" bold="false" italic="false" underline="false" strikethrough="false" caption="This screen is open all the time but shown off the screen.&#xA;It is used to instantiate the ActiveX Controls: DataStorePlus, ProgramLauncher, and TerminalInfo"/>
+    <activeX name="ME_TerminalInfoControl1" height="50" width="80" left="2" top="144" visible="false" wallpaper="false" classId="{10002CFC-E4A4-4039-9185-A4DA9712AD22}" keyNavigation="false" focusHighlight="false">
+        <data progId="ME_TERMINALINFO.ME_TerminalInfoCtrl.1" fileName="ME_TerminalInfo.ocx" fileVersion="13.0.413.0" typeLibrary="{1B2DF2AA-6675-4741-BE91-1086849FFDDC}" typeLibVersion="1.0" data="AAABAEUIAAArBQAABgAAAP/+/xdNAEUAXwBUAGUAcgBtAGkAbgBhAGwASQBuAGYAbwBDAG8A&#xA;bgB0AHIAbwBsADEA/w=="/>
+        <connections>
+            <connection name="Enable" expression="If {Maintenance\TermInfo\NIC1_Internal\IP_Octet1}=&quot;&quot; THEN {Constants\Const_1}ELSE {Constants\Const_0}"/>
+            <connection name="CPU Temperature" expression="{Maintenance\TermInfo\Onetime\CPU_Temp}"/>
+            <connection name="LogicBoard Temperature" expression="{Maintenance\TermInfo\Onetime\Board_Temp}"/>
+            <connection name="Display Temperature" expression="{Maintenance\TermInfo\Onetime\Display_Temp}"/>
+            <connection name="Battery Voltage" expression="{Maintenance\TermInfo\Onetime\Battery_Voltage}"/>
+            <connection name="CPU Load" expression="{Maintenance\TermInfo\Onetime\CPU_Load}"/>
+            <connection name="Memory Load" expression="{Maintenance\TermInfo\Onetime\Memory_Load}"/>
+            <connection name="Memory (BinFS) Thrashing" expression="{Maintenance\TermInfo\Onetime\BinFS_Thrashing_Load}"/>
+            <connection name="Device Name" expression="{Maintenance\TermInfo\Device_Name}"/>
+            <connection name="NIC1_IPAddress" expression="{Maintenance\TermInfo\NIC1_Internal\IPAddress}"/>
+            <connection name="NIC1_IPOctet1" expression="{Maintenance\TermInfo\NIC1_Internal\IP_Octet1}"/>
+            <connection name="NIC1_Subnet Address" expression="{Maintenance\TermInfo\NIC1_Internal\SubnetMask}"/>
+            <connection name="NIC1_GatewayAddress" expression="{Maintenance\TermInfo\NIC1_Internal\GatewayAddress}"/>
+            <connection name="NIC1_macID" expression="{Maintenance\TermInfo\NIC1_Internal\MACId}"/>
+            <connection name="NIC2_IPAddress" expression="{Maintenance\TermInfo\NIC2_External\IPAddress}"/>
+            <connection name="NIC2_Subnet Address" expression="{Maintenance\TermInfo\NIC2_External\SubnetMask}"/>
+            <connection name="NIC2_GatewayAddress" expression="{Maintenance\TermInfo\NIC2_External\GatewayAddress}"/>
+            <connection name="NIC2_macID" expression="{Maintenance\TermInfo\NIC2_External\MACId}"/>
+        </connections>
+    </activeX>
+    <activeX name="ME_TerminalInfoControl2" height="50" width="80" left="84" top="144" visible="false" wallpaper="false" classId="{10002CFC-E4A4-4039-9185-A4DA9712AD22}" keyNavigation="false" focusHighlight="false">
+        <data progId="ME_TERMINALINFO.ME_TerminalInfoCtrl.1" fileName="ME_TerminalInfo.ocx" fileVersion="13.0.413.0" typeLibrary="{1B2DF2AA-6675-4741-BE91-1086849FFDDC}" typeLibVersion="1.0" data="AAABAEUIAAArBQAABgAAAP/+/xdNAEUAXwBUAGUAcgBtAGkAbgBhAGwASQBuAGYAbwBDAG8A&#xA;bgB0AHIAbwBsADEA/w=="/>
+        <connections>
+            <connection name="Enable" expression="{Constants\Const_1}"/>
+            <connection name="CPU Temperature" expression="{Maintenance\TermInfo\Runtime\CPU_Temp}"/>
+            <connection name="LogicBoard Temperature" expression="{Maintenance\TermInfo\Runtime\Board_Temp}"/>
+            <connection name="Display Temperature" expression="{Maintenance\TermInfo\Runtime\Display_Temp}"/>
+            <connection name="Battery Voltage" expression="{Maintenance\TermInfo\Runtime\Battery_Voltage}"/>
+            <connection name="CPU Load" expression="{Maintenance\TermInfo\Runtime\CPU_Load}"/>
+            <connection name="Memory Load" expression="{Maintenance\TermInfo\Runtime\Memory_Load}"/>
+            <connection name="Memory (BinFS) Thrashing" expression="{Maintenance\TermInfo\Runtime\BinFS_Thrashing_Load}"/>
+        </connections>
+    </activeX>
+</gfx>

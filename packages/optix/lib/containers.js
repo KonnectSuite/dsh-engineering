@@ -44,8 +44,7 @@
  *    contents. This module never writes `FillColor` on a container.
  * 2. A child of a layout is sized by its margins relative to the layout, not by a pinned box. The
  *    shipped starter proves the fill spelling: `Width` `-1.0` with `HorizontalAlignment` `3` (Stretch)
- *    means "container minus margins" (`templates/arya-optix-app/project/Nodes/UI/SettingsWidgets/
- *    SettingsWidgets.yaml`, measured 2026-11-16). `stretch()` and `stretchVertical()` emit exactly that.
+ *    means "container minus margins" (measured 2026-11-16 on the branded starter, since retired). `stretch()` and `stretchVertical()` emit exactly that.
  *
  * The module is a pure generator: it returns operation arrays and never touches Studio or the disk.
  * It deliberately does not import `screens.js` - screens imports this module, and a cycle between the

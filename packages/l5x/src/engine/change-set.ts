@@ -72,6 +72,15 @@ export interface SfcTagOp {
   readonly initial?: boolean
 }
 
+/** One member of a data type this change set declares: a scalar, a structure, or an earlier declared type. */
+export interface UdtMemberOp {
+  readonly name: string
+  readonly data_type: string
+  readonly description: string
+  /** One array dimension, written as Studio writes it: `Dimension="4"`. */
+  readonly dimensions?: string
+}
+
 type Operation =
   | { readonly operation: 'replace_rung'; readonly program: string; readonly routine: string; readonly rung: number; readonly text: string; readonly comment?: string }
   | { readonly operation: 'delete_rung'; readonly program: string; readonly routine: string; readonly rung: number }
@@ -87,6 +96,9 @@ type Operation =
 | { readonly operation: 'add_sfc_tag'; readonly scope: string; readonly name: string; readonly kind: 'step' | 'transition' | 'action'; readonly initial?: boolean }
 | { readonly operation: 'insert_sfc_sheet'; readonly program: string; readonly routine: string; readonly steps: readonly SfcStepOp[]; readonly transitions: readonly SfcTransitionOp[]; readonly links: readonly SfcLinkOp[] }
 | { readonly operation: 'insert_fbd_sheet'; readonly program: string; readonly routine: string; readonly sheet: number; readonly blocks: readonly FbdBlockOp[]; readonly refs: readonly FbdRefOp[]; readonly wires: readonly FbdWireOp[] }
+| { readonly operation: 'add_udt'; readonly name: string; readonly description: string; readonly members: readonly UdtMemberOp[] }
+| { readonly operation: 'add_program'; readonly name: string; readonly description: string; readonly language: 'RLL' | 'ST' | 'FBD' | 'SFC' }
+| { readonly operation: 'schedule_program'; readonly program: string; readonly task: string }
 
 /**
  * Built-in structure types Studio defaults by itself: an export that declares the tag with no Data
@@ -98,7 +110,7 @@ const BUILTIN_STRUCTURE_TYPES = new Set(['control', 'serial_port_control', 'alar
 /** Scalar types the plugin can create with a literal initial value. */
 const SCALAR_TYPES = new Set(['BOOL', 'SINT', 'INT', 'DINT', 'LINT', 'USINT', 'UINT', 'UDINT', 'ULINT', 'REAL', 'LREAL'])
 /** Operation names accepted by a version-1 change set. */
-const SUPPORTED_OPERATIONS = ['replace_rung', 'insert_rung', 'delete_rung', 'set_rung_comment', 'replace_st', 'add_routine', 'add_tag', 'set_tag_description', 'add_udt_member', 'set_udt_description', 'set_udt_member_description', 'insert_fbd_sheet', 'insert_sfc_sheet', 'add_sfc_tag'] as const
+const SUPPORTED_OPERATIONS = ['replace_rung', 'insert_rung', 'delete_rung', 'set_rung_comment', 'replace_st', 'add_routine', 'add_tag', 'set_tag_description', 'add_udt_member', 'set_udt_description', 'set_udt_member_description', 'insert_fbd_sheet', 'insert_sfc_sheet', 'add_sfc_tag', 'add_udt', 'add_program', 'schedule_program'] as const
 /** Compact contract returned with validation errors and embedded in tool descriptions. */
 export const CHANGE_SET_HELP = `Operations (each also needs "operation"):
 replace_rung {program,routine,rung,text,comment?}
@@ -112,9 +124,12 @@ insert_sfc_sheet {program,routine,steps:[{id,name,initial?,actions?:[{id,name,qu
 insert_fbd_sheet {program,routine,sheet,blocks,refs,wires} — blocks {id,type,tag,structure,pins}, refs {id,direction,tag}, wires {from,to,from_pin?,to_pin?}; the block tag must carry the structure type Studio expects (FBD_MATH for ADD)
 add_tag {scope,name,data_type,description,value? scalar, dimensions? "4 2", external_access? "Read/Write"|"Read Only"|"None"}
 set_tag_description {scope,name,description}
+add_udt {name,description?,members:[{name,data_type,description?,dimensions?}]} — a new standard data type; a member may name a scalar, a built-in structure or a type this set already declares
 add_udt_member {udt,name,data_type,description}
 set_udt_description {udt,description}
 set_udt_member_description {udt,member,description}
+add_program {name,description?,language?:"RLL"|"ST"|"FBD"|"SFC"} — a new program whose MainRoutine starts empty; fill it with add_routine bodies, then schedule it
+schedule_program {program,task} — add a declared program to an existing task; an unscheduled program does not run
 Identifiers are at most 40 characters. Example: {"version":1,"operations":[{"operation":"add_tag","scope":"controller","name":"SP_Start","data_type":"REAL","value":80,"description":"Start threshold"}]}`
 
 /** Operations that change one existing data type. */
@@ -158,6 +173,10 @@ function object(value: unknown): Record<string, unknown> {
 function text(row: Record<string, unknown>, name: string): string {
   if (typeof row[name] !== 'string') throw new EngineeringError('INVALID_CHANGE_SET', `${name} must be a string`)
   return row[name]
+}
+/** A description a new element may omit: an absent description is an empty one, never an error. */
+function optionalText(row: Record<string, unknown>, name: string): string {
+  return row[name] === undefined ? '' : text(row, name)
 }
 function identifier(row: Record<string, unknown>, name: string): string {
   const value = text(row, name)
@@ -222,6 +241,33 @@ export function checkRungText(text: string): { nodes: readonly LadderNode[]; tex
   const rail = rightRailReader(parsed.nodes)
   if (rail !== undefined) throw new EngineeringError('INVALID_LADDER', `The rung ends in ${rail}, which reads the condition but never drives the right power rail; Studio refuses to build it (RxCMP_E_AUDIT_OUTPUTS)`, 'End the rung with an output instruction such as OTE, OTL or a timer; put the condition before it.')
   return { nodes: parsed.nodes, text: neutralText(parsed.text, parsed.nodes) }
+}
+
+/**
+ * The members of a data type this change set declares.
+ *
+ * A member names a scalar, one of the built-in structures, or a type this same change set declared
+ * earlier: a fresh upload has no data types at all, so the first draft must be able to declare the
+ * type and the tag that uses it in one request. One member array is one dimension here, because that
+ * is the shape Studio writes for a member (`Dimension="4"`).
+ */
+function udtMemberRows(value: unknown, declaredTypes: ReadonlySet<string>): readonly UdtMemberOp[] {
+  if (!Array.isArray(value) || value.length === 0) throw new EngineeringError('INVALID_CHANGE_SET', 'members must be a non-empty array')
+  if (value.length > 100) throw new EngineeringError('INVALID_CHANGE_SET', 'A data type takes at most 100 members in one operation')
+  const seen = new Set<string>()
+  return value.map((entry: unknown) => {
+    const row = object(entry)
+    fields(row, ['name', 'data_type', 'description', 'dimensions'])
+    const name = identifier(row, 'name')
+    if (seen.has(name.toLowerCase())) throw new EngineeringError('NAME_COLLISION', `Member ${name} appears twice in this data type`)
+    seen.add(name.toLowerCase())
+    const dataType = text(row, 'data_type')
+    if (dataType.toUpperCase() === 'BIT') throw new EngineeringError('UNSUPPORTED_OPERATION', 'A BIT member needs a backing member and bit position; append a BOOL, numeric or declared-type member instead')
+    if (!declaredTypes.has(dataType.toLowerCase())) throw new EngineeringError('UNKNOWN_DATA_TYPE', `Member ${name} names type "${dataType}", which is neither a scalar, a built-in structure nor a type this change set already declares`)
+    const dimensions = parseDimensions(row)
+    if (dimensions !== undefined && dimensions.includes(' ')) throw new EngineeringError('INVALID_CHANGE_SET', 'A member array takes one dimension here (dimensions: "4"); declare a multi-dimensional array as a tag instead')
+    return { name, data_type: dataType, description: optionalText(row, 'description'), ...(dimensions === undefined ? {} : { dimensions }) }
+  })
 }
 
 function parseOne(value: unknown, declaredTypes: ReadonlySet<string>): Operation {
@@ -297,6 +343,18 @@ function parseOne(value: unknown, declaredTypes: ReadonlySet<string>): Operation
       }
       return { operation: row.operation, scope: identifier(row, 'scope'), name: identifier(row, 'name'), data_type: dataType, ...(dimensions === undefined ? {} : { dimensions }), description: text(row, 'description'), ...(access === undefined ? {} : { external_access: access }) }
     }
+    case 'add_udt': {
+      fields(row, ['operation', 'name', 'description', 'members'])
+      return { operation: row.operation, name: identifier(row, 'name'), description: optionalText(row, 'description'), members: udtMemberRows(row.members, declaredTypes) }
+    }
+    case 'add_program': {
+      fields(row, ['operation', 'name', 'description', 'language'])
+      if (row.language !== undefined && row.language !== 'RLL' && row.language !== 'ST' && row.language !== 'FBD' && row.language !== 'SFC') throw new EngineeringError('INVALID_CHANGE_SET', 'language must be "RLL", "ST", "FBD" or "SFC"')
+      return { operation: row.operation, name: identifier(row, 'name'), description: optionalText(row, 'description'), language: row.language ?? 'RLL' }
+    }
+    case 'schedule_program':
+      fields(row, ['operation', 'program', 'task'])
+      return { operation: row.operation, program: identifier(row, 'program'), task: identifier(row, 'task') }
     case 'add_udt_member': {
       fields(row, ['operation', 'udt', 'name', 'data_type', 'description'])
       const dataType = text(row, 'data_type')
@@ -325,8 +383,15 @@ function parseOperations(request: string, maximum: number, declaredTypes: Readon
   if (root.version !== 1 || !Array.isArray(root.operations) || root.operations.length < 1 || root.operations.length > maximum) throw new EngineeringError('INVALID_CHANGE_SET', `version must be 1 with between 1 and ${maximum} operations. ${CHANGE_SET_HELP}`)
   const operations: Operation[] = []
   const failures: { readonly code: string; readonly message: string; readonly fix?: string }[] = []
+  // Declarations stage in order: an add_tag or add_program later in the same request may name a type
+  // this request declared earlier, which is the only way a fresh upload can be built in one draft.
+  const declared = new Set(declaredTypes)
   for (const [index, entry] of root.operations.entries()) {
-    try { operations.push(parseOne(entry, declaredTypes)) }
+    try {
+      const operation = parseOne(entry, declared)
+      if (operation.operation === 'add_udt') declared.add(operation.name.toLowerCase())
+      operations.push(operation)
+    }
     catch (error) {
       const code = error instanceof EngineeringError ? error.code : 'INVALID_CHANGE_SET'
       const message = error instanceof Error ? error.message.replace(/^[A-Z][A-Z_]*: /u, '') : String(error)
@@ -351,7 +416,8 @@ function editable(region: XmlRegion): void {
 }
 function insert(xml: string, region: XmlRegion, child: string): string {
   if (!region.selfClosing) return replace(xml, region.contentEnd, region.contentEnd, child)
-  return replace(xml, region.start, region.end, xml.slice(region.start, region.end).replace(/\/\s*>$/u, '>') + child + `</${region.kind}>`)
+  // `<Tags />` becomes `<Tags>child</Tags>`: the space before the slash is not part of the name.
+  return replace(xml, region.start, region.end, xml.slice(region.start, region.end).replace(/\s*\/\s*>$/u, '>') + child + `</${region.kind}>`)
 }
 function stContent(code: string): string {
   if (lexLogic(code).issues.length > 0) throw new EngineeringError('INVALID_ST', 'Structured Text contains unterminated comments or strings')
@@ -384,6 +450,71 @@ function applyOperation(xml: string, operation: Operation, context: ApplyContext
     const tasks = controller.children.find(child => child.kind === 'Tasks')
     if (tasks?.children.some(task => /safety/iu.test(`${task.attributes.Type ?? ''} ${task.attributes.Class ?? ''}`) && task.children.some(child => child.kind === 'ScheduledPrograms' && child.children.some(program => program.attributes.Name?.toLowerCase() === name.toLowerCase())))) throw new EngineeringError('PROTECTED_TARGET', 'Safety-scheduled programs cannot be changed')
     return found
+  }
+  if (operation.operation === 'add_udt') {
+    requireIdentifier(operation.name, 'Data type')
+    const existing = controller.children.find(child => child.kind === 'DataTypes')
+    if (existing?.children.some(type => type.kind === 'DataType' && type.attributes.Name?.toLowerCase() === operation.name.toLowerCase())) {
+      throw new EngineeringError('NAME_COLLISION', 'Data type already exists in this controller')
+    }
+    const members = operation.members.map(member => {
+      const scalar = SCALAR_TYPES.has(member.data_type.toUpperCase())
+      const radix = scalar ? (member.data_type.toUpperCase() === 'REAL' || member.data_type.toUpperCase() === 'LREAL' ? 'Float' : 'Decimal') : 'NullType'
+      const opening = `<Member Name="${member.name}" DataType="${member.data_type}" Dimension="${member.dimensions ?? '0'}" Radix="${radix}" Hidden="false" ExternalAccess="Read/Write"`
+      // Studio writes a member description as a child element; as an attribute it is ignored.
+      return member.description === '' ? `${opening}/>` : `${opening}><Description>${escape(member.description)}</Description></Member>`
+    }).join('')
+    // Studio warns XMLSrv_W_INVALID_ATTRIBUTE on a Description attribute here and keeps only the
+    // child element, which is where a real export writes a data type description.
+    const description = operation.description === '' ? '' : `<Description>${escape(operation.description)}</Description>`
+    const element = `<DataType Name="${operation.name}" Family="NoFamily" Class="User">${description}<Members>${members}</Members></DataType>`
+    // A real export lists DataTypes first inside the controller; a project without one gets the
+    // region created at the start, where Studio writes it.
+    if (existing === undefined) return replace(xml, controller.contentStart, controller.contentStart, `<DataTypes>${element}</DataTypes>`)
+    return insert(xml, existing, element)
+  }
+  if (operation.operation === 'add_program') {
+    requireIdentifier(operation.name, 'Program')
+    if (/^safety$/iu.test(operation.name)) throw new EngineeringError('PROTECTED_TARGET', 'A program named Safety reads as safety logic and is not created here')
+    const existing = controller.children.find(child => child.kind === 'Programs')
+    if (existing?.children.some(program => program.kind === 'Program' && program.attributes.Name?.toLowerCase() === operation.name.toLowerCase())) {
+      throw new EngineeringError('NAME_COLLISION', 'Program already exists in this controller')
+    }
+    // A program carries its main routine name as an attribute and its routines as children; a new
+    // program therefore exports with one empty main routine of the chosen language.
+    let body: string
+    if (operation.language === 'FBD') body = '<FBDContent SheetSize="B - 11 x 17 in" SheetOrientation="Landscape"/>'
+    else if (operation.language === 'SFC') body = '<SFCContent SheetSize="Letter - 8.5 x 11 in" SheetOrientation="Landscape"/>'
+    else if (operation.language === 'ST') body = stContent('')
+    else body = '<RLLContent/>'
+    // Studio rewrites a program description as a Description child; write that shape directly so the
+    // import does not depend on undocumented attribute acceptance.
+    const description = operation.description === '' ? '' : `<Description>${escape(operation.description)}</Description>`
+    const element = `<Program Name="${operation.name}" MainRoutineName="MainRoutine">${description}<Tags></Tags><Routines><Routine Name="MainRoutine" Type="${operation.language}">${body}</Routine></Routines></Program>`
+    if (existing === undefined) {
+      // Element order matters: Programs precedes Tasks in a real export.
+      const anchor = controller.children.find(child => child.kind === 'Tasks') ?? controller.children.find(child => child.kind === 'Tags')
+      const at = anchor?.start ?? controller.contentEnd
+      return replace(xml, at, at, `<Programs>${element}</Programs>`)
+    }
+    return insert(xml, existing, element)
+  }
+  if (operation.operation === 'schedule_program') {
+    const tasks = controller.children.find(child => child.kind === 'Tasks')
+    if (tasks === undefined) throw new EngineeringError('COMPONENT_NOT_FOUND', 'The export declares no Tasks element, so a program cannot be scheduled.', 'Create the program without scheduling, then schedule it in Studio 5000 where the task exists.')
+    const task = tasks.children.find(candidate => candidate.kind === 'Task' && candidate.attributes.Name?.toLowerCase() === operation.task.toLowerCase())
+    if (task === undefined) throw new EngineeringError('COMPONENT_NOT_FOUND', `No task named ${operation.task}; this controller declares ${tasks.children.filter(child => child.kind === 'Task').map(child => child.attributes.Name ?? '?').join(', ') || 'no tasks'}.`, 'Pass the name of an existing task, or create the program without scheduling.')
+    if (/safety/iu.test(task.attributes.Class ?? '') || /^safety$/iu.test(operation.task)) throw new EngineeringError('PROTECTED_TARGET', 'Safety tasks cannot be changed')
+    // The program must exist before the schedule entry points at it, so a typo is caught here
+    // rather than by Studio's import.
+    program(operation.program)
+    const scheduled = task.children.find(child => child.kind === 'ScheduledPrograms')
+    const entry = `<ScheduledProgram Name="${operation.program}" />`
+    if (scheduled === undefined) return insert(xml, task, `<ScheduledPrograms>${entry}</ScheduledPrograms>`)
+    if (scheduled.children.some(child => child.kind === 'ScheduledProgram' && child.attributes.Name?.toLowerCase() === operation.program.toLowerCase())) {
+      throw new EngineeringError('NAME_COLLISION', `Program ${operation.program} is already scheduled in task ${operation.task}`)
+    }
+    return insert(xml, scheduled, entry)
   }
   if (operation.operation === 'add_udt_member' || operation.operation === 'set_udt_description' || operation.operation === 'set_udt_member_description') {
     const dataTypes = uniqueRegion(controller.children, 'DataTypes')

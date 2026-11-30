@@ -9,7 +9,10 @@
  * and the runtime answers "No behaviour or observer found that handles the method 'ChangePanel' on
  * node Root/Objects/<project>/UI/MainWindow/MainLoader" (measured live 2026-11-14). A button that is
  * a SIBLING of the loader resolves the same way in both trees. Rockwell's own
- * `Optix_Sample_PanelLoaderChangePanelNetLogic` wires its window-level button exactly that way.
+ * `Optix_Sample_PanelLoaderChangePanelNetLogic` wires its window-level button exactly that way — and
+ * its receiver is a NetLogic under the loader, not the loader: `ChangePanel` is a C# API, not an object
+ * method, so a handler aimed at the loader answers "No behaviour or observer found that handles the
+ * method 'ChangePanel'" (measured 2026-11-29, after the relative-path fix had already landed).
  *
  * Why the wiring is not trusted until a click is observed: a handler that compiles is not proof that
  * the runtime found it. `verifyNavigation` clicks the button in the served preview and reads the
@@ -137,25 +140,52 @@ export function planBar(input) {
 /**
  * The one wiring operation a button needs.
  *
- * `object_raw` is the loader as a path relative to the button's parent, and `method_path` is the
- * loader's own project path; the bridge prefixes the pointer with the levels between the
- * ObjectPointer and the button, and it clears the absolute design-time NodeId the pointer still
- * carries, which is the value the runtime resolves first and fails on.
- * @param input - Window path, button name, loader project path and the screen it opens.
+ * The receiver is a **NetLogic under the PanelLoader**, never the loader itself: `ChangePanel` is a C#
+ * API on `PanelLoader`, not an object method, so pointing the handler at the loader answers "No behaviour
+ * or observer found that handles the method 'ChangePanel'" and the button clicks into nothing (measured
+ * 2026-11-29). The shipped `nav` template exposes one `[ExportMethod] Open(NodeId screenId)` that
+ * resolves the screen and calls `ChangePanel`, which is also what Rockwell's own PanelLoader sample
+ * does with `NewPanel`.
+ *
+ * `object_raw` is the NetLogic node as a path relative to the button's parent; `method_path` is its full
+ * project path; `args` carries the screen the handler must open, because `wire_event` builds no
+ * InputArguments without a non-empty `args` and the handler's `NewPanel` is a NodeId.
+ * @param input - Window path, button name, loader project path, screen it opens, and the NetLogic name.
  * @returns One `wire_event` operation.
  */
-export function wireOp({ window, name, loader, target }) {
+export function wireOp({ window, name, loader, target, netlogic = "NavLogic", method }) {
 	const loaderPath = String(loader ?? "").replace(/\/+$/u, "");
 	if (loaderPath === "") throw new Error("a navigation button is wired to a PanelLoader: name the loader");
 	if (tail(name) === "") throw new Error("wireOp needs the button name");
+	const logicPath = `${loaderPath}/${String(netlogic ?? "NavLogic").trim() || "NavLogic"}`;
+	// One method for the whole bar: the handler's `NewPanel` is a NodeId, and `Open(NodeId)`
+	// takes it (a string parameter dies with "Object of type 'UAManagedNodeId' cannot be
+	// converted to type 'System.String'"). `args` must be non-empty for the bridge to build
+	// the InputArguments at all; `AliasNode` is the sample's companion slot.
+	const methodName = String(method ?? "Open");
 	return {
 		op: "wire_event",
 		path: `${window}/${name}`,
 		event_type: "MouseClickEvent",
-		method_path: `${loaderPath}/ChangePanel`,
-		object_raw: `../${tail(loaderPath)}`,
+		// `method_path` is `ObjectPath/MethodName` to the bridge, and the last segment becomes the
+		// handler's Method value, so one string carries both the receiver and the call.
+		method_path: `${logicPath}/${methodName}`,
+		object_raw: `../${tail(loaderPath)}/${tail(logicPath)}`,
 		args: `NewPanel=${target};AliasNode=`
 	};
+}
+
+/**
+ * The export-method name a screen maps to: `UI/Screens/Overview` becomes `OpenOverview`.
+ *
+ * Identifiers are letters, digits and underscores only, so punctuation in a screen name is dropped and
+ * a leading digit is prefixed — the same rule the `nav` sign logic follows.
+ * @param screen - Project path of the screen.
+ */
+export function navMethodName(screen) {
+	const stem = String(screen ?? "").split("/").filter(Boolean).pop() ?? "";
+	const clean = stem.replace(/[^A-Za-z0-9_]/gu, "");
+	return `Open${/^[0-9]/u.test(clean) ? `_${clean}` : clean || "Screen"}`;
 }
 
 /**
@@ -168,7 +198,7 @@ export function wireOp({ window, name, loader, target }) {
  * @param input - Window path, loader path, the names already wired, and a theme override.
  * @returns `{ ops, wiring }` - the batch and the subset that wires.
  */
-export function planOps(plan, { window = "", loader, wired = new Set(), theme } = {}) {
+export function planOps(plan, { window = "", loader, wired = new Set(), theme, netlogic = "NavLogic", methodPrefix } = {}) {
 	const windowPath = String(window === "" ? plan?.window ?? "" : window).trim();
 	if (windowPath === "") throw new Error("planOps needs the window path");
 	const colors = { ...plan.theme, ...(theme ?? {}) };
@@ -184,7 +214,7 @@ export function planOps(plan, { window = "", loader, wired = new Set(), theme } 
 			set(button.path, "FontSize", size(NAV_TEXT_SIZE))
 		);
 		if (wired.has(button.name)) continue;
-		const op = wireOp({ window: windowPath, name: button.name, loader, target: button.screen });
+		const op = wireOp({ window: windowPath, name: button.name, loader, target: button.screen, netlogic, method: methodPrefix === void 0 ? void 0 : `${methodPrefix}${navMethodName(button.screen).slice(4)}` });
 		ops.push(op);
 		wiring.push(op);
 	}

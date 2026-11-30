@@ -50,3 +50,31 @@ Every line here was met on a live FactoryTalk Optix 1.8.1.27 project through the
 ## One cosmetic residue, diagnosed rather than fixed
 
 `CHANGELOG.md` carries 445 corrupted runs across 76 historical lines (`### Fixed ÃÆ’Ã†â€™…` where an em dash belongs, `1280Ã—800` for a multiplication sign). It was introduced in one commit, `ab5fe6011` (2026-10-28, *"Add headless alarm snapshot and decode alarms during export (0.22.0)"*, 99 marker sequences; its parent had none), and compounded to 7 032 because every later edit re-encoded text that was already corrupted. `scripts/repair-encoding.mjs` refuses it — every undo layer yields U+FFFD — and a forward-corruption model of 50 candidate punctuation characters over 6 layers matches **0 of 445** runs, because the runs begin with `¡` (U+00A1), which a pure UTF-8→cp1252 chain of punctuation never produces. The file holds **no** U+FFFD, and a scan of 2 260 textual files repo-wide found **no file carrying one**, so no code or live documentation string is lossily encoded: this is historical prose, and rewriting it would be guesswork. The rule that keeps it from spreading is the one that caused it — never let text round-trip through a console that decodes as cp1252, and never put mojibake literals on a command line.
+
+## Measured on 2026-11-29: five failures that looked like something else
+
+Each one was reproduced while building a six-screen app with the bridge, and each cost more than an hour
+because the symptom pointed away from the cause.
+
+1. **A blank white page is a missing `Default` style, not an empty screen.** The web client threw
+   `Cannot read properties of undefined (reading 'borderThickness')` and React never committed. The
+   stylesheet had `RectangleStyles` as a folder with no `Default` instance. `optix_ui theme` now creates a
+   `Default` in every collection; if you hand-build a sheet, do the same and read the runtime log for
+   `Failed to resolve the style Default in current stylesheet`.
+2. **A button whose label sits below the button is a padding inheritance.** Omitting
+   `HorizontalPaddingPercent`/`VerticalPaddingPercent` from `ButtonStyle` inherits 50 %, so the content box
+   renders `padding:128px`. Set both to 8. Do not nest a `Label` inside the `Button` to move the text.
+3. **A navigation button that clicks into nothing has the wrong receiver.** `ChangePanel` is a C# method,
+   so the handler must point at a NetLogic under the loader that calls it - not at the loader. Wire
+   `.../ShellContent/NavLogic/Open` with `NewPanel=<screen path>;AliasNode=`, and let `optix_nav apply`
+   do it. The method takes `NodeId screenId`: a string parameter dies on the NodeId the handler passes.
+4. **`Logger`/`Store`/`Panel` take a NodeId value, not a bind.** `bind` writes a `DynamicLink`; the
+   runtime then says "Unable to resolve the Store object" or "Cannot find a valid logger". Use
+   `set_property` with the target path and read the `(NodeId)` back.
+5. **`optix_save` returning `ok` did not mean the file was written.** Studio rewrote 37 node files about
+   11 s after Ctrl+S; a runtime started sooner failed with `YAML file ... not found`. `optix_save` now
+   waits for the tree to quiesce and reports `settled_s`.
+
+Two more, cheap to avoid: a `DigitalAlarm`'s live state is `InputValue` (`Active` is not materialized), and
+a `TrendPen` is a VariableType the bridge cannot create - it needs a design-time NetLogic plus a Studio
+restart, or Studio itself.

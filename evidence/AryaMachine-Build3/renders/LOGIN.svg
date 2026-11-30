@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+<rect x="0" y="0" width="800" height="600" fill="#C6C6C6"/>
+<rect x="0" y="0" width="800" height="600" fill="#0E1A24"/>
+<rect x="0" y="0" width="800" height="88" fill="#0088C8"/>
+<rect x="24" y="112" width="752" height="408" fill="#13232F"/>
+<rect x="0" y="544" width="800" height="56" fill="#143243"/>
+<rect x="24" y="112" width="752" height="332" fill="#13232F"/>
+<text x="24" y="38" font-size="22" font-family="Segoe UI, Arial, sans-serif" fill="#000000"><tspan x="24" dy="0">LOGIN</tspan></text>
+<text x="24" y="64" font-size="12" font-family="Segoe UI, Arial, sans-serif" fill="#000000"><tspan x="24" dy="0">operator authentication</tspan></text>
+<text x="24" y="571" font-size="11" font-family="Segoe UI, Arial, sans-serif" fill="#000000"><tspan x="24" dy="0">AryaCode · FactoryTalk View ME</tspan></text>
+<text x="38" y="137" font-size="13" font-family="Segoe UI, Arial, sans-serif" fill="#000000"><tspan x="38" dy="0">SESSION</tspan></text>
+<text x="38" y="167" font-size="11" font-family="Segoe UI, Arial, sans-serif" fill="#000000"><tspan x="38" dy="0">Machine state</tspan></text>
+<rect x="363" y="156" width="399" height="30" fill="#0B1620"/><text x="366" y="183" font-size="9" font-family="Segoe UI, Arial, sans-serif" fill="#0B1220">MachineState</text><text x="365" y="168" font-size="10" font-family="Segoe UI, Arial, sans-serif" fill="#64748B">Card1Row1Value</text>
+<rect x="24" y="472" width="752" height="40" fill="#DCE4EC"/><text x="400" y="496" text-anchor="middle" font-size="12" font-family="Segoe UI, Arial, sans-serif" fill="#000000">MAIN</text>
+<rect x="40" y="300" width="200" height="50" fill="none"/><text x="140" y="329" text-anchor="middle" font-size="12" font-family="Segoe UI, Arial, sans-serif" fill="#000000">LOG IN</text>
+<rect x="280" y="300" width="200" height="50" fill="none"/><text x="380" y="329" text-anchor="middle" font-size="12" font-family="Segoe UI, Arial, sans-serif" fill="#000000">LOG OUT</text>
+</svg>

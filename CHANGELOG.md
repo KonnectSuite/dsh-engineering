@@ -1,6 +1,29 @@
 ## [Unreleased]
 
+## 0.106.0 — 2026-11-30
+
 ### Added
+
+- **`l5x_controller_identity` reads a controller's identity with no project, no ACD, no Studio, no Linx and
+  no approval.** It addresses one known IP over EtherNet/IP (CIP read, 5 s) and answers with the product name,
+  revision, serial and status from the controller itself, plus a `{complete: true}` envelope whose only
+  unverified claim is that the controller runs the logic in any export you hold. Broadcast discovery misses a
+  routed controller; this read does not. It exists because a session deduced the processor from a preview
+  drawing, authored 13 rungs for a 1756-L83E, and only then learned the controller was a 5069-L320ER/A at
+  revision 37.11. Call it before authoring logic for a controller and before promising a controller action.
+- **`l5x_capture_controller_snapshot` takes the route the engineer typed.** A new `linx_route` argument
+  (`WORKSTATION!DRIVER\IP`) is used directly, so an upload no longer requires an unrelated ACD on disk, and
+  the route project is no longer copied and string-replaced to manufacture a route. Exactly one of
+  `linx_route` and `route_project_path` is accepted. The result now reports the resolved route and the elapsed
+  time, and the description says an upload takes minutes: a 5069-L320ER took 150 s on 2026-11-29.
+- **`l5x_draft_udt` and `l5x_draft_program` declare what a fresh upload lacks.** A controller uploaded for
+  programming carries one program and no user types, and the draft surface could only extend an existing type
+  or routine, so a session hand-spliced the XML instead. `l5x_draft_udt` declares a standard data type with
+  its members (`Class="User"`, which is what makes Studio — and the plugin's own tools — read it as a user
+  type); `l5x_draft_program` declares a program with an empty main routine in RLL, ST, FBD or SFC and can
+  schedule it into an existing task, because a program no task schedules does not run. Declarations stage in
+  order, so a tag or program may name a type the same draft declared. Three change-set operations back them
+  (`add_udt`, `add_program`, `schedule_program`); the draft family grows from 18 to 20 tools.
 
 - **A tag upsert now writes the whole wizard row, not just its name and type.** `ftview_draft_tag_upsert`,
   `ftview_draft_tags` and the `tags_json` of `ftview_draft_screen` accept every column the FactoryTalk View ME
@@ -31,8 +54,120 @@
   in the export to reach it. Both are warnings; an export that carries its globals and a login path stays
   quiet.
 
+### Changed
+
+- **The Optix authoring loop is repaired where this pass reproduced the failure.** Six defects were fixed in
+  the tools the bundle actually ships: `optix_ui theme` now creates a `Default` style in every style
+  collection and sets both `ButtonStyle` padding percentages to 8 (a missing `Default` blanked the whole web
+  page with `reading 'borderThickness'`; the omitted paddings painted every button label ~128 px below its
+  box); `optix_nav apply` wires a button to `Open(NodeId)` on a NetLogic under the
+  loader instead of the loader itself (`ChangePanel` is a C# method, so a handler aimed at the loader clicks
+  into nothing; the handler's `NewPanel` is a NodeId, so a string parameter cannot receive it), and reports
+  whether that node exists; every handler the bridge writes now carries the
+  `EventArguments` object Studio's own handlers carry; `optix_save` waits for the node tree to quiesce and
+  reports `settled_s` (Studio keeps rewriting `Nodes/` for about 8 s after Ctrl+S, and a runtime started in
+  that window loaded a half-written project). The skill states the traps that cost the day — NodeId
+  properties take a path value rather than a bind, the two `DynamicLink` spellings, a `DigitalAlarm`'s live
+  state being `InputValue`, the logger's Float `VariablesToLog` and plain-path link, `TrendPen` being a
+  VariableType the bridge cannot create, and the fixed stop/build/save/start order — and the branded
+  `arya-optix-app` starter is labelled a demo rather than a baseline. Proven end to end on a six-screen
+  application: native alarms, a SQLite-backed data logger writing rows every 2 s, a working navigation rail,
+  and a live simulator driving the model. `docs/products/optix/design-loop-contract.md` now records what
+  shipped and what is still open.
+
+- **The Optix lane's gaps are written down and tested, not just acknowledged.** One full day on a real
+  project (21 turns, 9,636 events, four and a half hours of screen work) measured what the shipped tools do
+  not do: `optix_ui { action: "screen" }`, `optix_screen`, `optix_nav` and `optix_design_check` were never
+  called while 196 browser evaluations diagnosed layout and not one `ScaleLayout` reached the project; a
+  `convert_to_type` crashed Studio and lost 229 unsaved changes; the dirty-model gate refused twelve writes;
+  sign-in shipped as a hardcoded bypass. The Optix README now lists each gap with its evidence,
+  `docs/products/optix/design-loop-contract.md` turns them into the contract the next vendor bump must
+  satisfy (a responsive screen mode, a multi-viewport render proof, `optix_auth`, bridge state
+  classification with checkpoints, and a starter v2), and `test/optix-surface.spec.mjs` fails when a
+  documented tool leaves the vendored tree, when a cited `optix_ui` or `optix_nav` action disappears, when
+  the design gate stops being stated as refusals, or when the known gaps lose the evidence that earned them.
+
 ### Fixed
 
+- **A scaffolded starter compiles on the Studio that is installed.** The starters shipped a `.references`
+  file pinned to the Studio build they were packaged against, so a copy opened on a different build failed
+  before the bridge could compile — measured 2026-11-29, the IPC starter pinned Studio 1.7.4.32 on a machine
+  running 1.8.1.27 and the build answered 103 `CS0246` errors. `optix_template` now retargets every
+  `HintPath` to the newest installed `Studio <version>` and reports `references: {pinned, installed,
+  rewritten}` in its result, so the first build after a scaffold succeeds without a manual repair.
+- **`optix_screenshot` returns a payload its own schema accepts.** The output schema declared `window_box`
+  with `additionalProperties: false` and no properties, so every successful capture failed validation with
+  `value.window_box.x is not a declared property` and the tool looked broken instead of informative. The four
+  fields are declared, and the skill says plainly that the sha256 is not a change detector — use the served
+  page's DOM or `optix_render_check` to decide whether a render changed.
+- **The Optix pages no longer imply the design loop is optional.** `screens.md` states the order as a gate
+  with the calls that refuse each shortcut; `project.md` names the three bridge-down states and the rule
+  that a dead Studio stops the turn instead of continuing headless; `production.md`'s "done" table gains
+  the two rows it lacked — a screen that fills the window it is served in, and sign-in that is real or
+  declared absent — because a run satisfied every previous row while neither was true.
+
+
+- **A declared data type's description is written where Studio reads it.** The SDK importer answered
+  `XMLSrv_W_INVALID_ATTRIBUTE` for a `Description` attribute on `<DataType>` and kept only the child element,
+  so `l5x_draft_udt` now writes `<Description>` as the type's first child (and `l5x_draft_program` writes a
+  program description the same way, which is the shape Studio itself exports). A declaration draft now
+  imports with zero warnings.
+- **The declaration output is proved against the real SDK, not just re-parsed.** On 2026-11-29 a drafted
+  `Oee_Machine` type, `M1` tag, `OeeProgram` and `MainTask` schedule were imported into a 5069-L320ER project
+  through Studio 37.05 and the SDK: import and build passed in 40 s with `import_errors: 0` and
+  `import_warnings: 0`, and exporting the built ACD back showed the type with its description, the typed tag,
+  the scheduled program and the rung `XIC(M1.Good)OTE(M1.Good);` exactly as declared. That round trip is what
+  turned the attribute warning into the fix above.
+- **The Studio skill no longer concludes that Studio is missing.** `rockwell-l5x` now opens the Studio lane
+  with "probe it, do not assume": `l5x_studio_sdk_status` is the answer, a missing `Program Files\Rockwell
+  Automation` folder proves nothing because Logix Designer installs under `Program Files (x86)\Rockwell
+  Software\Studio 5000`, and the rule is to stop once the status has answered. A session scanned one folder,
+  reported "no Studio 5000 on this machine" as a limit, wrote the interface around that limit and was
+  corrected by the engineer. The skill also states the exit criterion for a controller task — the L5X opened
+  and read, the logic drafted, the build run or its blocker named — so the work no longer stops at "import it
+  in Studio", and it no longer omits the upload and download steps: a "Controller: identity, upload, download"
+  section now covers identity, route, uploads and the download review. Budget 12,800 → 16,000 characters
+  (`docs/products/l5x.md` records the number).
+- **A build abort now names the registration it suspects.** `l5x_verify_offline_l5x` records the controller
+  name each import uses and passes it, plus whether this chat imported that name before, to
+  `importAbortAdvice`; a repeated name adds "the SDK keeps that registration: a second import of the same name
+  aborts identically, whatever the file contains", and the repair order starts with restarting the Logix
+  Designer SDK service. The advice also names the controller registration among the causes and says not to
+  rename the controller to dodge the collision, because the download review compares that name with the
+  baseline's. The result carries `controller_name`, `controller_name_imported_earlier` and `elapsed_ms`.
+  `BASELINE_NOT_EXPORTED_IN_CHAT` now quotes the file that was passed and the export tool it needed.
+- **A `.l5x-preview` drawing cannot pass for a project.** The preview document carries a header comment
+  saying its controller is a placeholder, its root element says `Owner="AryaCode preview"`, `l5x_open_project`
+  reports it as `origin: "preview_document"` and draws a summary that calls the controller a placeholder, and
+  the first next step asks for the real export or an upload. A session adopted `1756-L83E` from that file as
+  if it were the project's processor.
+- **Project handles say when they were dropped.** The four-project cap used to evict silently, and a later
+  call answered `UNKNOWN_PROJECT` with a bare id; the LRU eviction now records the id and path, `l5x_open_project`
+  reports `dropped_project_ids` and the path it dropped, and `UNKNOWN_PROJECT` for an evicted handle says which
+  file to reopen. Two round trips in one session were spent on exactly that dead end.
+- **`l5x_read_controller_mode` says that it needs an open project.** Passing `snapshot_path` did not make it
+  work, and the description said otherwise; the call now fails with a message that names the requirement and
+  the fix. A route mismatch names the saved address and the requested one instead of only the requested IP.
+- **The Studio page no longer claims the SDK refuses its own export.** `docs/products/l5x.md` said an `.L5X`
+  written by `l5x_export_acd_to_l5x` "is refused on re-import" and is not build input, while the build gate
+  requires exactly that file and the recorded passing builds use it; the page now states the measured
+  behaviour — a second import of an already-registered controller name aborts with
+  `XMLSrv_E_IMPORT_ABORTED_NO_CHANGES` — and the preview, mode-read and discovery limits beside it.
+
+- **A connection row is no longer mistaken for a duplicated object name.** The parser
+  records every child element as an object, and the screen tool names each numeric
+  readout's value connection `Value` and each indicator's `Indicator`, so `ftview_check`
+  reported a `DUPLICATE_OBJECT_NAME` warning for every repeated connection on an authored
+  screen — seven false warnings per build. The census now skips the structural elements
+  (`connections`, `connection`, `caption`, the state faces, animation bags and the settings
+  block), the same set the renderer already skips, so a clean screen stays quiet while two
+  real controls sharing a name are still reported.
+- **`ftview_render sheet=yes` draws the set instead of broken glyphs.** The review sheet
+  embedded each display as an SVG document inside an `<image>`, which headless Chrome cannot
+  rasterise, so the assembled `sheet.png` showed a broken-image glyph per panel even though
+  each per-display PNG was correct. The composer now embeds each display's rasterised PNG
+  bytes (falling back to its SVG content only when no browser produced one), so the sheet
+  renders the screens themselves.
 - **A comma-delimited tag CSV is no longer rewritten with semicolons.** `upsertTag` detected the file's own
   delimiter (via the exported `delimiterOf`) and joined edited and inserted rows with it, so a real wizard
   export — comma-separated with the header before the version line — survives an edit instead of being
@@ -42,6 +177,21 @@
 - **The first rung of an empty ladder routine creates its `RLLContent`.** A new Studio 5000 project exports a
   ladder routine self-closing with no `RLLContent` region, so inserting rung 0 threw `AMBIGUOUS_TARGET`. It now
   opens the region inside the `Routine` element; only `insert_rung` at position 0 is accepted there.
+- **An insert into a self-closing region opens it cleanly.** Filling `<Tags />` or `<ScheduledPrograms />`
+  used to leave the space before the slash in the element name (`<Tags >`); the space is now trimmed, so the
+  written export reads exactly like one Studio wrote. The `l5x_draft_program` schedule path exercises it.
+
+### Removed
+
+- **The branded `arya-optix-app` starter is retired.** It shipped a fixed 1280×800 header band, a native rail
+  and three filled screens, and the engineer's verdict after working it was "bare minimum, shouldn't be used
+  yet" (`docs/products/optix/design-loop-contract.md`). A starter is the first thing an agent reads before it
+  draws anything, so a starter below the bar teaches the bar: sessions copied it, kept its fixed geometry and
+  reproduced its look. The folder, its manifest and every reference in `optix_template`, `SKILL.md`,
+  `skills/screens-and-layout.md` and the bundled 0.2.1-rc.3 image are gone; `optix_template` now offers the two
+  blank starters (`arya-optix-ipc`, `arya-optix-panel`), which carry the bridge, both presentation engines and
+  four empty screens and nothing else. The two remaining manifests are regenerated, so the bridge the starters
+  ship (438,383 bytes, the fixed one) is the bridge they record.
 
 ## 0.105.0 — 2026-11-26
 

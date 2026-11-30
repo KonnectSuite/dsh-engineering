@@ -82,7 +82,6 @@ when that is the source of truth. Never write to `<workspace>/_backups`.
   EtherNet/IP: no Studio, Linx or SDK.
 - Reads are safe. Writes (`l5x_write_live_tag`, `l5x_write_controller_clock`) need allowWrites and human approval; never
   force tags or edit online. A read proves a moment, not that the controller runs this export.
-- SDK route: `WORKSTATION!DRIVER\IP` (RSLinxNG.xml).
 
 ## Reporting
 
@@ -94,25 +93,62 @@ when that is the source of truth. Never write to `<workspace>/_backups`.
 ## Revisions
 
 - Reading accepts revision 19+; outside the observed matrix reports `verification: unverified`.
-- Reading never needs Studio. `l5x-studio` is an **optional** extra that some sites license: do not
-  probe it, install .NET, or treat a missing SDK as a blocker before editing — reads and drafts work
-  without it.
+- Reading never needs Studio. The Studio lane (`l5x_studio_sdk_status`, `l5x_verify_offline_l5x`,
+  `l5x_capture_controller_snapshot`, the controller reads) is a **licensed extra**: when it reports
+  unavailable, say so once and continue offline; never install a runtime to satisfy it.
+- **Probe, do not guess.** Before you state whether Studio, the SDK or a controller is available, and
+  before the first controller, mode, upload, download or class-3 call, call `l5x_studio_sdk_status`
+  once and quote its answer. A missing `Program Files\Rockwell Automation` folder proves nothing:
+  Logix Designer installs under `Program Files (x86)\Rockwell Software\Studio 5000`, and the SDK is a
+  Windows service, not a folder. Never scan the disk to decide what is installed.
 
-## Studio (optional — most sites have no SDK license)
+## Studio (licensed extra — probe it, do not assume)
 
-- When `l5x_studio_sdk_status` reports the SDK unavailable, say so once and continue offline; never
-  install a runtime to satisfy it.
-- `l5x_export_acd_to_l5x` writes a new full L5X from an ACD; no controller contact.
+- `l5x_studio_sdk_status` first: the service, the installed Studio releases, live comms, and which
+  actions this session may request. `l5x_studio_capabilities` lists the bridge commands.
+- `l5x_export_acd_to_l5x` writes a new full L5X from an ACD; no controller contact, 17–29 s. It is the
+  provenance the build gate wants and it is importable — but the SDK keeps a controller name it has
+  already opened, so a **second** import of the same name aborts with
+  `XMLSrv_E_IMPORT_ABORTED_NO_CHANGES` whatever the file contains.
 - `l5x_verify_offline_l5x` imports and builds; it needs revision 37+ and the matching Studio release.
-  Its baseline must be exported in this chat: export the `.ACD`, `l5x_open_project` that L5X, verify
-  against it. A file from a previous session is refused before any build is spent.
+  Its baseline must be an L5X this chat exported from the ACD, opened with `l5x_open_project`; a file
+  from a previous session is refused before any build is spent. One build takes about 20 s. When it
+  aborts, read the advice: restart the SDK service to clear a stale controller name, or hand the L5X
+  to Studio. Do not retry the same file, and do not rename the controller to dodge the collision —
+  the download review compares that name with the baseline's.
 - A module Name with punctuation (a colon: the observed case) aborts the import as
   `XMLSrv_E_IMPORT_ABORTED_NO_CHANGES`; names carry letters, digits and underscores, and the label
   belongs in the Description. `l5x_run_checks` reports `MODULE_NAME_ILLEGAL` before the build.
+- The other documented abort cause is a controller name the SDK already registered: import the same
+  bytes under a new name, or restart the SDK service when a killed run left the registration behind.
+  Rename a draft's controller by editing its `ProjectProperties` route, not by hand-editing the XML
+  declaration.
 - `l5x_build_acd_from_draft` imports one changed routine into a new ACD, builds it and exports.
 - `l5x_studio_review_evidence` checks names and verbatim quotes before you report.
-- `l5x_controller_approval_status` says whether this session can ask. `l5x_go_online`, `l5x_read_controller_mode` and
-  `l5x_read_live_tag` are read-only.
+- `l5x_controller_approval_status` says whether this session can ask. If it says controller actions
+  cannot be requested, **stop and ask the engineer to switch the session to a preset that asks for
+  approval**: a mode change, upload or download fails under full access, and drafting offline is not
+  an equivalent answer to a request to touch the controller. `l5x_go_online`,
+  `l5x_read_controller_mode` and `l5x_read_live_tag` are read-only; `l5x_read_controller_mode` still
+  needs an open project.
+
+## Controller: identity, upload, download
+
+- Read `l5x_controller_approval_status` before promising a controller action, then
+  `l5x_studio_sdk_status` for the installed releases.
+- **Identity before authoring.** `l5x_controller_identity` reads product name, revision, serial and
+  status over EtherNet/IP with no project, ACD or approval; `l5x_discover_controllers` is a broadcast,
+  so a routed or filtered PLC answers nothing there. Never author logic for a controller you have not
+  read, and never take its identity from a preview or template file.
+- **Routes are typed, not fabricated.** A FactoryTalk Linx route is `WORKSTATION!DRIVER\IP`. Pass the
+  route the engineer named as `linx_route`, or an ACD/L5X whose saved path already names the PLC as the
+  route carrier — exactly one of the two. Never copy an unrelated project and edit its CommPath to
+  manufacture a route; the mismatch error now names both the saved route and the requested IP.
+- **Uploads take minutes.** `l5x_capture_controller_snapshot` writes a new local ACD and needs one
+  approval per call; a 5069-L320ER upload took 150 s on 2026-11-29. Say so before you start, and
+  export that ACD with `l5x_export_acd_to_l5x` (17–29 s) only when you need the logic.
+- `l5x_download_project` previews a download; its review refuses a baseline whose controller name or
+  processor type differs, so settle identity before authoring, not after.
 
 ## Editing
 
@@ -148,6 +184,7 @@ when that is the source of truth. Never write to `<workspace>/_backups`.
   rungs; `l5x_routine_diagram` draws existing logic.
 - Legacy names (`XPY`, `ASN`, `ACS`, `ATN`) are `EXPT`, `ASIN`, `ACOS`, `ATAN` in v36+. `l5x_compose_rung` writes the project's spelling.
 - `l5x_draft_routine` takes RLL, ST, FBD or SFC. **FBD and SFC take no body**: create the routine, then `l5x_draft_fbd`/`l5x_draft_sfc`.
+- `l5x_draft_udt` declares a data type; `l5x_draft_program` declares a program and schedules it into a task.
 - FBD: a block **is an instance** - its first operand names a tag of the block's structure (`FBD_MATH` for `ADD`).
   Wires use `ToParam` in and `FromParam` out, and **blocks may wire to each other**. A sheet that both writes and
   reads one tag makes Studio abort the import.
@@ -176,7 +213,6 @@ when that is the source of truth. Never write to `<workspace>/_backups`.
   the body without a header rung, or declare parameters.
 - Repair: `l5x_run_checks` names it, `l5x_compose_rung` with `mode: "replace"` rewrites the rung, `l5x_draft_apply` writes a new
   export. Verify in Studio; `l5x_verify_offline_l5x` builds it only where the SDK is licensed.
-- If a previously imported export now aborts, the controller **name is registered** with the SDK; import the same bytes under a new name.
 
 ## Documentation
 

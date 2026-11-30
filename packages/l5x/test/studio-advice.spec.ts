@@ -29,6 +29,22 @@ describe('import abort advice', () => {
   it('stays quiet for an unrelated failure', () => {
     expect(importAbortAdvice('SDK_OPERATION_FAILED: something else')).toBeNull()
   })
+
+  it('names the repeated controller name when this chat already imported it', () => {
+    // The 2026-11-29 session retried the same controller name six times: the SDK keeps the
+    // registration, so every retry aborted with no diagnostic and the causes read as a riddle.
+    const advice = importAbortAdvice('IMPORT_ABORTED_NO_CHANGES', { controllerName: 'E2E_Standard', repeated: true })
+    expect(advice).toContain('E2E_Standard')
+    expect(advice).toContain('keeps that registration')
+    expect(advice).toContain('restart the Logix Designer SDK service')
+    expect(advice).toContain('Do not rename the controller')
+  })
+
+  it('keeps the generic cause list for a first attempt', () => {
+    const advice = importAbortAdvice('IMPORT_ABORTED_NO_CHANGES', { controllerName: 'E2E_Standard', repeated: false })
+    expect(advice).toContain('a controller name the SDK already holds')
+    expect(advice).not.toContain('keeps that registration')
+  })
 })
 
 

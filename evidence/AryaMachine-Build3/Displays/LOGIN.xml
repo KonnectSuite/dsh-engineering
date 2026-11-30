@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gfx xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="Gfx-ME16.xsd">
+    <displaySettings width="800" height="600"/>
+    <panel name="Backdrop" left="0" top="0" width="800" height="600" backColor="#0E1A24" borderStyle="none"/>
+    <panel name="HeaderBar" left="0" top="0" width="800" height="88" backColor="#0088C8" borderStyle="none"/>
+    <text name="Title" left="24" top="16" width="752" height="34" visible="true" wallpaper="false" isReferenceObject="false" backStyle="transparent" foreColor="#FFFFFF" wordWrap="true" sizeToFit="false" alignment="middleLeft" fontFamily="Arial Unicode MS" fontSize="22" bold="true" caption="LOGIN"/>
+    <text name="Subtitle" left="24" top="52" width="752" height="22" visible="true" wallpaper="false" isReferenceObject="false" backStyle="transparent" foreColor="#CFE0EA" wordWrap="true" sizeToFit="false" alignment="middleLeft" fontFamily="Arial Unicode MS" fontSize="12" caption="operator authentication"/>
+    <panel name="ContentSurface" left="24" top="112" width="752" height="408" backColor="#13232F" borderStyle="none"/>
+    <panel name="FooterBar" left="0" top="544" width="800" height="56" backColor="#143243" borderStyle="none"/>
+    <text name="FooterText" left="24" top="560" width="752" height="24" visible="true" wallpaper="false" isReferenceObject="false" backStyle="transparent" foreColor="#CFE0EA" wordWrap="true" sizeToFit="false" alignment="middleLeft" fontFamily="Arial Unicode MS" fontSize="11" caption="AryaCode · FactoryTalk View ME"/>
+    <panel name="Card1" left="24" top="112" width="752" height="332" backColor="#13232F" borderStyle="line" borderColor="#2C4557"/>
+    <text name="Card1Title" left="38" top="124" width="724" height="22" visible="true" wallpaper="false" isReferenceObject="false" backStyle="transparent" foreColor="#FFFFFF" wordWrap="false" sizeToFit="false" alignment="middleLeft" fontFamily="Arial Unicode MS" fontSize="13" bold="true" caption="SESSION"/>
+    <text name="Card1Row1Label" left="38" top="156" width="325" height="30" visible="true" wallpaper="false" isReferenceObject="false" backStyle="transparent" foreColor="#CFE0EA" wordWrap="false" sizeToFit="false" alignment="middleLeft" fontFamily="Arial Unicode MS" fontSize="11" caption="Machine state"/>
+    <numericDisplay name="Card1Row1Value" left="363" top="156" width="399" height="30" backColor="#0B1620" foreColor="#E2E8F0" borderStyle="none">
+    <connections>
+        <connection name="Value" expression="MachineState"/>
+    </connections>
+    </numericDisplay>
+    <gotoButton name="Nav1" left="24" top="472" width="752" height="40" backColor="#DCE4EC" borderStyle="line" borderColor="#2F5A73" display="MAIN">
+    <caption fontFamily="Arial Unicode MS" fontSize="16" bold="false" italic="false" underline="false" strikethrough="false" caption="MAIN" color="white" backColor="#DCE4EC" backStyle="transparent" alignment="middleCenter" wordWrap="true" blink="false"/>
+    </gotoButton>
+    <loginButton name="LoginButton1" left="40" top="300" width="200" height="50">
+    <caption fontFamily="Arial Unicode MS" fontSize="16" bold="false" italic="false" underline="false" strikethrough="false" caption="LOG IN" color="white" backColor="#0E1620" backStyle="transparent" alignment="middleCenter" wordWrap="true" blink="false"/>
+    </loginButton>
+    <logoutButton name="LogoutButton1" left="280" top="300" width="200" height="50">
+    <caption fontFamily="Arial Unicode MS" fontSize="16" bold="false" italic="false" underline="false" strikethrough="false" caption="LOG OUT" color="white" backColor="#0E1620" backStyle="transparent" alignment="middleCenter" wordWrap="true" blink="false"/>
+    </logoutButton>
+</gfx>

@@ -81,12 +81,13 @@ export function studioTools(session: ProjectSession, state: StudioState): readon
     }),
     tool({
       name: 'l5x_export_acd_to_l5x',
-      description: 'Export one existing offline ACD to a new full L5X with the running Logix Designer SDK service. No controller connection or upload; refuses to overwrite.',
+      description: 'Export one existing offline ACD to a new full L5X with the running Logix Designer SDK service. No controller connection or upload; refuses to overwrite. A small project takes 17-29 s: say it will take a moment instead of appearing hung.',
       parameters: object({
         acd_path: string('Existing offline ACD. Example: "C:/Projects/Line/Line.ACD".'),
         output_path: string('New .L5X path to write. It must not exist.'),
       }, ['acd_path', 'output_path']),
       async run(args, exec) {
+        const started = Date.now()
         const acdPath = await session.resolvePath(requiredString(args, 'acd_path'), exec)
         const outputPath = await session.resolvePath(requiredString(args, 'output_path'), exec)
         const result = await exportAcdToL5x(acdPath, outputPath, exec.signal) as {
@@ -102,8 +103,8 @@ export function studioTools(session: ProjectSession, state: StudioState): readon
           l5xSha256: result.output_sha256,
         })
         return success(
-          `Exported ${result.source_acd} to ${result.output_path}.`,
-          result,
+          `Exported ${result.source_acd} to ${result.output_path} in ${Math.round((Date.now() - started) / 1_000)} s.`,
+          { ...result, elapsed_ms: Date.now() - started },
           [{ tool: 'l5x_open_project', args: { path: result.output_path }, why: 'Open the exported L5X to read it.' }],
           STUDIO_COVERAGE,
         )
@@ -111,7 +112,7 @@ export function studioTools(session: ProjectSession, state: StudioState): readon
     }),
     tool({
       name: 'l5x_verify_offline_l5x',
-      description: 'Import a full L5X into a new offline ACD and build it with the Studio SDK. The SDK opens a project with the Logix Designer release that matches the export revision, so that release must be installed — otherwise it answers STUDIO_VERSION_UNAVAILABLE and names the versions it has. A build then needs project revision 37+; probe=true attempts a lower revision and reports the SDK error. A safety controller is refused up front because the importer aborts it with XMLSrv_E_IMPORT_ABORTED_NO_CHANGES. No controller operation.',
+      description: 'Import a full L5X into a new offline ACD and build it with the Studio SDK. The SDK opens a project with the Logix Designer release that matches the export revision, so that release must be installed — otherwise it answers STUDIO_VERSION_UNAVAILABLE and names the versions it has. A build then needs project revision 37+; probe=true attempts a lower revision and reports the SDK error. A safety controller is refused up front because the importer aborts it with XMLSrv_E_IMPORT_ABORTED_NO_CHANGES, and a controller name this chat already imported aborts the same way. One build takes about 20 s. No controller operation.',
       parameters: object({
         project_id: PROJECT_ID,
         baseline_id: string('Project handle of the unchanged baseline export this draft came from. Example: "3f2c...".'),
@@ -119,8 +120,11 @@ export function studioTools(session: ProjectSession, state: StudioState): readon
         probe: { type: 'boolean', default: false, description: 'Attempt the build on a revision below 37 and report the SDK error instead of refusing early.' },
       }, ['baseline_id', 'output_path']),
       async run(args, exec) {
+        const started = Date.now()
         const project = await session.require(optionalString(args, 'project_id'), exec)
         const baseline = await session.require(requiredString(args, 'baseline_id'), exec)
+        const controllerName = project.document.controller.name
+        const earlierImports = state.importedNames(exec)
         const safety = safetyEvidence(project.xml)
         if (safety.length > 0) {
           throw new L5xError(
@@ -146,8 +150,8 @@ export function studioTools(session: ProjectSession, state: StudioState): readon
         if (!baselineVerified) {
           throw new L5xError(
             'BASELINE_NOT_EXPORTED_IN_CHAT',
-            'The baseline is not an L5X exported from an ACD in this chat, so the SDK build would spend itself before this blocker was reported.',
-            'Export the source ACD with l5x_export_acd_to_l5x, open that exact L5X, and pass it as baseline_id. l5x_build_acd_from_draft requires the same provenance.',
+            `The file passed as baseline_id (${baseline.requestedPath}) was not written by l5x_export_acd_to_l5x in this chat, so the SDK build would spend itself before this blocker was reported.`,
+            'Export the source ACD with l5x_export_acd_to_l5x, open that exact L5X with l5x_open_project, and pass its project_id as baseline_id.',
           )
         }
         const outputPath = await session.resolvePath(requiredString(args, 'output_path'), exec)
@@ -158,11 +162,15 @@ export function studioTools(session: ProjectSession, state: StudioState): readon
           readonly sdk_error?: string | null
           readonly log?: string
         }
+        // Record the attempt whatever the outcome: the SDK registers a controller name it has opened,
+        // and the next import of that same name is what aborts with no diagnostic.
+        const repeated = earlierImports.includes(controllerName)
+        state.recordImport(exec, controllerName)
         const blockers = [
           ...review.blockers,
           ...(baselineVerified ? [] : ['Baseline is not an L5X exported from an ACD in this chat; export the ACD with l5x_export_acd_to_l5x and open that L5X']),
         ]
-        const abort = importAbortAdvice(`${build.sdk_error ?? ''}\n${build.log ?? ''}`)
+        const abort = importAbortAdvice(`${build.sdk_error ?? ''}\n${build.log ?? ''}`, { controllerName, repeated })
         const advice = build.offline_build === 'failed'
           ? abort === null ? null : safety.length === 0 ? abort : `Detected safety (${safety.join(', ')}): ${abort}`
           : null
@@ -181,6 +189,9 @@ export function studioTools(session: ProjectSession, state: StudioState): readon
           `Offline build ${build.offline_build}; ${blockers.length} blocker(s).${advice === null ? '' : ` ${advice}`}`,
           {
             ...build,
+            controller_name: controllerName,
+            controller_name_imported_earlier: repeated,
+            elapsed_ms: Date.now() - started,
             baseline_sha256: baseline.sha256,
             baseline_acd_sha256: captured?.acdSha256 ?? null,
             change_count: review.change_count,
@@ -327,12 +338,21 @@ export function moduleNameDefects(xml: string): string[] {
 /**
  * Guidance for an import the SDK aborts without producing a change. The public symptom is
  * XMLSrv_E_IMPORT_ABORTED_NO_CHANGES; the observed causes are a safety controller, a signature
- * the importer will not recompute, a baseline that was never exported in-chat, and a module
- * Name carrying characters the importer rejects (a colon was observed). Retrying cannot help,
- * so enumerate the causes instead of leaving the model to retry.
+ * the importer will not recompute, a baseline that was never exported in-chat, a module
+ * Name carrying characters the importer rejects (a colon was observed), and a controller name
+ * the SDK still holds from an earlier import. The last one is the failure a caller cannot see:
+ * the same file aborts again and again with no diagnostic, so when this chat already imported
+ * that name the advice says so instead of listing causes in the abstract.
+ *
+ * @param text - Build output the abort is detected in.
+ * @param context - Controller name of the export and whether this chat imported it before.
+ * @returns The advice, or null when the text is not an abort.
  */
-export function importAbortAdvice(text: string): string | null {
+export function importAbortAdvice(text: string, context?: { readonly controllerName?: string; readonly repeated?: boolean }): string | null {
   if (!/IMPORT_ABORTED_NO_CHANGES/iu.test(text)) return null
-  return 'The SDK importer aborted without changes (XMLSrv_E_IMPORT_ABORTED_NO_CHANGES). Observed causes: a safety controller; an L5X whose safety signature must be recomputed; a baseline that was not exported from an ACD in this chat; a module Name containing characters illegal in a Logix identifier (a colon was observed). A retry cannot change it: check the module Names, export the source ACD with l5x_export_acd_to_l5x and open that L5X as the baseline, then import the L5X in Studio 5000 and build there, or prove the change with l5x_run_checks plus a targeted read.'
+  const registration = context?.repeated === true
+    ? ` This chat already opened a controller named ${context.controllerName ?? 'this controller'}, and the SDK keeps that registration: a second import of the same name aborts identically, whatever the file contains.`
+    : ''
+  return `The SDK importer aborted without changes (XMLSrv_E_IMPORT_ABORTED_NO_CHANGES).${registration} Observed causes: a safety controller; an L5X whose safety signature must be recomputed; a baseline that was not exported from an ACD in this chat; a module Name containing characters illegal in a Logix identifier (a colon was observed); and a controller name the SDK already holds. A retry cannot change it, so repair in this order: restart the Logix Designer SDK service (or close Studio) to clear a stale controller registration and retry once; check the module Names; then import the L5X in Studio 5000 and build there, or prove the change with l5x_run_checks plus a targeted read. Do not rename the controller to dodge a collision: the download review compares its name with the baseline's.`
 }
 

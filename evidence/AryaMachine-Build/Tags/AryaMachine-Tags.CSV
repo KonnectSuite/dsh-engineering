@@ -1,0 +1,24 @@
+;###002 - THIS LINE CONTAINS VERSION INFORMATION. DO NOT REMOVE!!!
+Tag Type, Tag Name, Tag Description, Read Only, Data Source, Security Code, Alarmed, Native Type, Value Type, Min Analog, Max Analog, Initial Analog, Scale, Offset, DeadBand, Units, Off Label Digital, On Label Digital, Initial Digital, Length String, Initial String, Retentive, Address, System Source Name, System Source Index, RIO Address, Element Size Block, Number Elements Block, Initial Block
+
+;Folders Section (Must define folders before tags)
+"F","Machine1","Arya fill line machine","F"
+
+;Tag Section
+D;Running;Line running;;;;;;;;;;;;;;;;;;;;;;;;;;
+D;Fault;Any active fault;;;;;;;;;;;;;;;;;;;;;;;;;;
+D;CMD_Start;Start command;;;;;;;;;;;;;;;;;;;;;;;;;;
+D;CMD_Stop;Stop command;;;;;;;;;;;;;;;;;;;;;;;;;;
+D;CMD_Reset;Fault reset command;;;;;;;;;;;;;;;;;;;;;;;;;;
+D;BottlePresent;Bottle at fill station;;;;;;;;;;;;;;;;;;;;;;;;;;
+A;MachineState;State code 0-5;;;;;;;;;;;;;;;;;;;;;;;;;;
+A;FirstFault;First fault code;;;;;;;;;;;;;;;;;;;;;;;;;;
+A;PV_LineSpeed;Line speed;;;;;;;;;;;;;;;;;;;;;;;;;;
+A;PV_Throughput;Throughput;;;;;;;;;;;;;;;;;;;;;;;;;;
+A;PV_FillLevel;Fill level;;;;;;;;;;;;;;;;;;;;;;;;;;
+A;Count_Total;Total bottles;;;;;;;;;;;;;;;;;;;;;;;;;;
+A;Count_Good;Good bottles;;;;;;;;;;;;;;;;;;;;;;;;;;
+A;Count_Reject;Rejected bottles;;;;;;;;;;;;;;;;;;;;;;;;;;
+A;OEE_Overall;Overall OEE;;;;;;;;;;;;;;;;;;;;;;;;;;
+A;SP_LineSpeed;Line speed setpoint;;;;;;;;;;;;;;;;;;;;;;;;;;
+A;SP_FillVolume;Fill volume setpoint;;;;;;;;;;;;;;;;;;;;;;;;;;

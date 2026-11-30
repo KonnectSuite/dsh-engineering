@@ -83,6 +83,26 @@ describe('l5x_rung_preview', () => {
     expect(document).toContain('Name="A-B"')
     expect(document).toContain('<Text>XIC(A)OTE("B&amp;&lt;&gt;");</Text>')
   })
+
+  it('opens as a preview drawing, never as a project with a real controller', async () => {
+    // The 2026-11-29 session copied ProcessorType="1756-L83E" out of this file and authored 19
+    // minutes of logic for a controller that was a 5069-L320ER. The file says what it is, and the
+    // open says it again, because an attribute alone was not read as a warning.
+    const l5x = preview()
+    await l5x.call('l5x_rung_preview', { rungs: 'XIC(Start)OTE(Run);', title: 'PumpStart' })
+    const document = l5x.written.get('.l5x-preview/PumpStart.L5X') ?? ''
+    expect(document).toContain('a drawing container, not a project')
+    expect(document).toContain('Owner="AryaCode preview"')
+
+    const opened = await l5x.call('l5x_open_project', { path: '.l5x-preview/PumpStart.L5X' })
+    expect(opened.error).toBeUndefined()
+    expect(opened.data?.origin).toBe('preview_document')
+    expect(opened.summary).toContain('placeholder')
+    expect(opened.next?.[0]?.why).toContain('real Studio export')
+
+    const real = await l5x.call('l5x_open_project', { path: 'sample.l5x' })
+    expect(real.data?.origin).toBe('studio_export')
+  })
 })
 
 describe('rungs from a file', () => {

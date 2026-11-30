@@ -24,6 +24,26 @@ shell and dialogs, and both judges — with the measured limits the repository r
 Screens built by the kit read the same language as the shell and the rail, so the language is not a skin
 painted on at the end: layout density, type scale and target sizes come from it.
 
+## The design gate, not a menu
+
+The order above is mandatory, and prose does not enforce it. Measured on 2026-11-29: four and a half
+hours of hand-written `Nodes/UI/Screens.yaml`, `optix_ui { action: "screen" }` never called,
+`optix_screen` never called, `optix_nav` never called, `optix_design_check` never called, 196 browser
+evaluations used to diagnose layout, and not one `ScaleLayout` in the project. The tools were present
+and skipped, so the gate is stated here as refusals:
+
+| Before | The call | It is not accepted when |
+| --- | --- | --- |
+| drawing a screen | `optix_ui { action: "components" }`, then `{ action: "screen" }` from a blueprint | the screen appeared by editing `Nodes/UI/Screens.yaml` while the bridge answers |
+| calling a tab reachable | `optix_nav { action: "verify" }`, and `reconcile` for a rail the starter drew | an item's `Panel` pointer does not resolve — the runtime then answers "Panel of Navigation Panel Item with index N not found" |
+| saying a screen is right | `optix_design_check`, then `optix_render_check` on the served screen | the proof covers one viewport only, or the findings were truncated to a count |
+| claiming a release | `optix_ui { action: "review" }`, then `optix_production_check` | sign-in or scaling is unproven ([Production](./production.md)) |
+
+The blueprint's slot kit emits pixels, so a screen that must fill any window needs a `ScaleLayout` root
+and a proof at more than one width; the kit has no responsive mode yet, and
+[the design-loop contract](./design-loop-contract.md) is what the next release adds. Until then, state
+which widths a screen was checked at rather than saying it scales.
+
 ## Design languages
 
 `optix_ui { action: "languages" }` returns the catalogue without writing anything. Seven languages are
@@ -436,6 +456,16 @@ runtime serves the project **as saved**, so unsaved authoring is not in what it 
 - **No figure here is a promise about a screen in front of you.** The ops counts, tile sizes and pixel
   measurements were taken on Studio 1.8.1.27 with the shipped starter; the same blueprint on another
   canvas is a different screen.
+- **The blueprint kit is absolute.** Slots, tiles and cards are written as pixels, so a screen compiled
+  from a blueprint does not reflow: it is correct at the canvas it was compiled for and clipped or
+  floating at any other. A responsive root is not a switch this version has.
+- **One width is not a proof of scaling.** `optix_render_check` judges the viewport the preview serves;
+  a run at 1264×625 has already shown controls hanging outside the served window while the design was
+  1920×1080. Say which widths were checked, never that a screen "scales".
+- **A crashed Studio leaves the cached save count standing.** After the crash measured at 12:45 on
+  2026-11-29 the plugin still answered `needs_save: 229` for changes that had died with the process, and
+  the file channel refused writes until `optix_status { saved: true }` cleared it. See
+  [Project](./project.md#when-studio-dies).
 
 Next: [Project](./project.md) for the model, saving and the emulator, [Artwork](./artwork.md) for SVG that
 animates, and [Production](./production.md) for the release gate that judges the result.

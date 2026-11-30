@@ -242,17 +242,36 @@ export async function saveProject(options) {
 		await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
 		const after = await saveStamp(projectRoot);
 		if (after > before) {
+			// Studio writes the node tree asynchronously: measured 2026-11-29, a Ctrl+S that reported the first
+			// moved file at +3 s kept rewriting files for another ~8 s, and a runtime started inside that window
+			// loaded a half-written project ("YAML file ... not found"). So "saved" means "quiesced": the newest
+			// write has stopped moving. The wait is bounded and its duration is reported.
+			let stamp = after;
+			const quiesceStart = Date.now();
+			let stableFor = 0;
+			while (Date.now() - quiesceStart < 30_000) {
+				await new Promise((resolve) => setTimeout(resolve, 1_500));
+				const next = await saveStamp(projectRoot);
+				if (next > stamp) {
+					stamp = next;
+					stableFor = 0;
+					continue;
+				}
+				stableFor += 1_500;
+				if (stableFor >= 3_000) break;
+			}
 			return {
 				ok: true,
 				method: "keystroke:ctrl+s",
 				project: projectRoot,
 				studio_pid: window.pid,
-				saved_at: new Date(after).toISOString(),
+				saved_at: new Date(stamp).toISOString(),
 				attempts: attempts.length,
 				latency_s: Number(((Date.now() - started) / 1000).toFixed(2)),
+				settled_s: Number(((Date.now() - quiesceStart) / 1000).toFixed(2)),
 				keystrokes_sent: attempts.filter((row) => row.sent).length,
 				foreground_confirmed: attempts.filter((row) => row.foreground).length,
-				next: "The save moved the design model, not the assembly: measured 2026-11-18, a save that moved 29 sources under ProjectFiles/NetSolution left bin/<Project>.dll at its older timestamp. Build with optix_build action build once the emulator is stopped, or from Studio's main toolbar's Open .NET Solution; a loaded NetLogic class only picks up new code after a Studio restart."
+				next: "The node tree has stopped changing, so the runtime can load it now. The save moved the design model, not the assembly: a build is a separate step (optix_build action build once the emulator is stopped), and a loaded NetLogic class picks up new code only after a Studio restart."
 			};
 		}
 		await new Promise((resolve) => setTimeout(resolve, intervalMs));

@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gfx xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="Gfx-ME16.xsd">
+    <displaySettings displayType="replace" securityCode="*" backColor="#00D0D0" maximumTagUpdateRate="1" focusHighlightColor="lime" disableFocusHighlight="false" width="800" height="600" displayNumber="1" disableInitialInputFocus="false" startupMacro="" shutdownMacro="" useGradientStyle="false" endColor="teal" gradientStop="50" gradientDirection="gradientDirectionHorizontal" gradientShadingStyle="gradientHorizontalFromRight"/>
+    <group name="Group3" visible="true" wallpaper="false" isReferenceObject="false">
+        <group name="Group2" visible="false" isReferenceObject="false">
+            <panel name="Panel1" height="116" width="246" left="53" top="72" visible="true" isReferenceObject="false" backStyle="solid" patternStyle="none" backColor="white" patternColor="silver" blink="false" description="" borderColor="gray" borderStyle="inset" borderWidth="1" borderUsesBackColor="false" endColor="white" gradientStop="50" gradientDirection="gradientDirectionHorizontal" gradientShadingStyle="gradientHorizontalFromRight"/>
+            <rectangle name="Polygon1" height="5" width="239" left="57" top="71" visible="true" isReferenceObject="false" backStyle="solid" backColor="white" foreColor="white" lineStyle="solid" lineWidth="1" patternStyle="none" patternColor="white" endColor="white" gradientStop="50" gradientDirection="gradientDirectionHorizontal" gradientShadingStyle="gradientHorizontalFromRight"/>
+            <gotoButton name="GotoDisplayButton5" height="41" width="214" left="69" top="88" visible="true" isReferenceObject="false" audio="true" backColor="navy" backStyle="transparent" borderStyle="none" borderUsesBackColor="true" borderWidth="5" description="" highlightColor="lime" borderColor="navy" patternColor="black" patternStyle="none" horizontalMargin="0" verticalMargin="0" shape="rectangle" touch="true" blink="false" displayPosition="false" displayLeftPosition="0" displayTopPosition="0" UseVariableDisplay="false" UseVariableDisplayPosition="false" display="20 Extruder" parameterFile="" parameterList="" parameterType="parameterFile" captionOnBorder="false" endColor="white" gradientStop="50" gradientDirection="gradientDirectionHorizontal" gradientShadingStyle="gradientHorizontalFromRight">
+                <caption fontFamily="Arial" fontSize="9" bold="true" italic="false" underline="false" strikethrough="false" caption="EXTRUDER" color="gray" backColor="navy" backStyle="transparent" alignment="middleRight" wordWrap="true" blink="false"/>
+                <imageSettings imageName="Block_SMALL" alignment="middleLeft" backStyle="transparent" color="white" backColor="navy" scaled="false" blink="false"/>
+            </gotoButton>
+            <gotoButton name="GotoDisplayButton6" height="41" width="214" left="69" top="137" visible="true" isReferenceObject="false" audio="true" backColor="navy" backStyle="transparent" borderStyle="none" borderUsesBackColor="true" borderWidth="5" description="" highlightColor="lime" borderColor="navy" patternColor="black" patternStyle="none" horizontalMargin="0" verticalMargin="0" shape="rectangle" touch="true" blink="false" displayPosition="false" displayLeftPosition="0" displayTopPosition="0" UseVariableDisplay="false" UseVariableDisplayPosition="false" display="50 Powder Feeders Four" parameterFile="" parameterList="" parameterType="parameterFile" captionOnBorder="false" endColor="white" gradientStop="50" gradientDirection="gradientDirectionHorizontal" gradientShadingStyle="gradientHorizontalFromRight">
+                <caption fontFamily="Arial" fontSize="9" bold="true" italic="false" underline="false" strikethrough="false" caption="POWDER FEEDER" color="gray" backColor="navy" backStyle="transparent" alignment="middleRight" wordWrap="true" blink="false"/>
+                <imageSettings imageName="Block_SMALL" alignment="middleLeft" backStyle="transparent" color="white" backColor="navy" scaled="false" blink="false"/>
+            </gotoButton>
+            <animations>
+                <animateVisibility expression="Maintenance\Pulldown1" expressionTrueState="visible"/>
+            </animations>
+        </group>
+        <gotoButton name="GotoDisplayButton2" height="66" width="55" left="599" top="0" visible="true" isReferenceObject="false" audio="true" backColor="navy" backStyle="transparent" borderStyle="none" borderUsesBackColor="true" borderWidth="1" description="" highlightColor="lime" borderColor="navy" patternColor="black" patternStyle="none" horizontalMargin="0" verticalMargin="0" shape="rectangle" touch="true" blink="false" displayPosition="false" displayLeftPosition="0" displayTopPosition="0" UseVariableDisplay="false" UseVariableDisplayPosition="false" display="99 Confirmation" parameterFile="" parameterList="" parameterType="parameterFile" captionOnBorder="false" endColor="white" gradientStop="50" gradientDirection="gradientDirectionHorizontal" gradientShadingStyle="gradientHorizontalFromRight">
+            <caption fontFamily="Arial" fontSize="11" bold="false" italic="false" underline="false" strikethrough="false" caption="&#xA;" color="gray" backColor="navy" backStyle="transparent" alignment="middleLeft" wordWrap="true" blink="false"/>
+            <imageSettings imageName="Icon_PowerButton" alignment="middleCenter" backStyle="transparent" color="white" backColor="navy" scaled="false" blink="false"/>
+        </gotoButton>
+        <gotoButton name="GotoDisplayButton4" height="66" width="55" left="0" top="0" visible="true" isReferenceObject="false" audio="true" backColor="navy" backStyle="transparent" borderStyle="none" borderUsesBackColor="true" borderWidth="1" description="" highlightColor="lime" borderColor="navy" patternColor="black" patternStyle="none" horizontalMargin="0" verticalMargin="0" shape="rectangle" touch="true" blink="false" displayPosition="false" displayLeftPosition="0" displayTopPosition="0" UseVariableDisplay="false" UseVariableDisplayPosition="false" display="1 Main" parameterFile="" parameterList="" parameterType="parameterFile" captionOnBorder="false" endColor="white" gradientStop="50" gradientDirection="gradientDirectionHorizontal" gradientShadingStyle="gradientHorizontalFromRight">
+            <caption fontFamily="Arial" fontSize="11" bold="false" italic="false" underline="false" strikethrough="false" caption="&#xA;" color="gray" backColor="navy" backStyle="transparent" alignment="middleLeft" wordWrap="true" blink="false"/>
+            <imageSettings imageName="Home" alignment="middleCenter" backStyle="transparent" color="white" backColor="navy" scaled="false" blink="false"/>
+            <animations>
+                <animateVisibility expression="CurrentDisplayNumber  &lt;&gt; 1" expressionTrueState="visible"/>
+            </animations>
+        </gotoButton>
+        <stringDisplay name="StringDisplay4" height="20" width="93" left="704" top="32" visible="true" isReferenceObject="false" backColor="navy" backStyle="transparent" borderColor="navy" borderStyle="none" borderUsesBackColor="true" borderWidth="10" foreColor="gray" alignment="topLeft" blink="false" wordWrap="true" patternColor="white" patternStyle="none" description="" fontFamily="Arial" fontSize="9" bold="false" italic="false" underline="false" strikethrough="false" endColor="white" gradientStop="50" gradientDirection="gradientDirectionHorizontal" gradientShadingStyle="gradientHorizontalFromRight">
+            <connections>
+                <connection name="Value" expression="CurrentUserName(  )"/>
+            </connections>
+        </stringDisplay>
+        <image name="Image1" height="25" width="99" left="699" top="2" visible="true" isReferenceObject="false" imageBackStyle="solid" imageBackColor="navy" imageColor="white" imageBlink="false" description="" imageName="Untitled"/>
+        <line name="Line1" height="2" width="798" left="0" top="73" visible="true" isReferenceObject="false" line="1 74 797 74 " backStyle="solid" lineStyle="solid" lineWidth="2" backColor="teal" foreColor="silver"/>
+        <maintainedButton name="MaintainedPushButton1" height="66" width="55" left="61" top="0" visible="true" isReferenceObject="false" audio="true" backStyle="transparent" borderStyle="none" borderUsesBackColor="true" borderWidth="1" description="" highlightColor="lime" horizontalMargin="0" verticalMargin="0" shape="rectangle" touch="true" nextStateBasedOn="currentState" currentStateId="0" captionOnBorder="false" RequireElectronicSignature="false" AllowBlankComment="false" RequireReAuthentication="false" RequireCounterSignature="false" AuthorizedGroup="" ESDomainNameVisible="false" ESDomainNameType="ESDomainNameConstant" ESDomainName="" VariableDomainName="" ESDomainNameDisable="false">
+            <states>
+                <state stateId="Error" backColor="navy" borderColor="navy" patternColor="white" patternStyle="none" blink="false" endColor="white" gradientStop="50" gradientDirection="gradientDirectionHorizontal" gradientShadingStyle="gradientHorizontalFromRight">
+                    <caption fontFamily="Arial" fontSize="12" bold="false" italic="false" underline="false" strikethrough="false" caption="Error" color="white" backColor="navy" backStyle="transparent" alignment="middleCenter" wordWrap="true" blink="false"/>
+                    <imageSettings imageName="" alignment="middleCenter" backStyle="transparent" color="white" backColor="navy" scaled="false" blink="false"/>
+                </state>
+                <state stateId="0" value="0" backColor="navy" borderColor="navy" patternColor="white" patternStyle="none" blink="false" endColor="white" gradientStop="50" gradientDirection="gradientDirectionHorizontal" gradientShadingStyle="gradientHorizontalFromRight">
+                    <caption fontFamily="Arial" fontSize="11" bold="false" italic="false" underline="false" strikethrough="false" caption="" color="white" backColor="navy" backStyle="transparent" alignment="middleCenter" wordWrap="true" blink="false"/>
+                    <imageSettings imageName="Line" alignment="middleCenter" backStyle="transparent" color="white" backColor="navy" scaled="false" blink="false"/>
+                </state>
+                <state stateId="1" value="1" backColor="navy" borderColor="navy" patternColor="white" patternStyle="none" blink="false" endColor="white" gradientStop="50" gradientDirection="gradientDirectionHorizontal" gradientShadingStyle="gradientHorizontalFromRight">
+                    <caption fontFamily="Arial" fontSize="11" bold="false" italic="false" underline="false" strikethrough="false" caption="" color="white" backColor="navy" backStyle="transparent" alignment="middleCenter" wordWrap="true" blink="false"/>
+                    <imageSettings imageName="Line" alignment="middleCenter" backStyle="transparent" color="white" backColor="navy" scaled="false" blink="false"/>
+                </state>
+            </states>
+            <connections>
+                <connection name="Value" expression="Maintenance\Pulldown1"/>
+            </connections>
+        </maintainedButton>
+        <gotoButton name="GotoDisplayButton11" height="66" width="55" left="122" top="0" visible="true" isReferenceObject="false" audio="true" backColor="navy" backStyle="transparent" borderStyle="none" borderUsesBackColor="true" borderWidth="1" description="" highlightColor="lime" borderColor="navy" patternColor="black" patternStyle="none" horizontalMargin="0" verticalMargin="0" shape="rectangle" touch="true" blink="false" displayPosition="false" displayLeftPosition="0" displayTopPosition="0" UseVariableDisplay="false" UseVariableDisplayPosition="false" display="70 Maintenance" parameterFile="" parameterList="" parameterType="parameterFile" captionOnBorder="false" endColor="white" gradientStop="50" gradientDirection="gradientDirectionHorizontal" gradientShadingStyle="gradientHorizontalFromRight">
+            <caption fontFamily="Arial" fontSize="11" bold="false" italic="false" underline="false" strikethrough="false" caption="&#xA;" color="gray" backColor="navy" backStyle="transparent" alignment="middleLeft" wordWrap="true" blink="false"/>
+            <imageSettings imageName="Icon_Diagnostics" alignment="middleCenter" backStyle="transparent" color="white" backColor="navy" scaled="false" blink="false"/>
+            <animations>
+                <animateVisibility expression="CurrentUserHasCode( M )" expressionTrueState="visible"/>
+            </animations>
+        </gotoButton>
+        <group name="Group1" visible="true" isReferenceObject="false">
+            <image name="Engineer_logged" height="35" width="35" left="660" top="0" visible="true" isReferenceObject="false" imageBackStyle="solid" imageBackColor="navy" imageColor="white" imageBlink="false" description="" imageName="Login_Engineer">
+                <animations>
+                    <animateVisibility expression="CurrentUserHasCode( B )" expressionTrueState="visible"/>
+                </animations>
+            </image>
+            <image name="Operator_logged" height="35" width="35" left="660" top="0" visible="true" isReferenceObject="false" imageBackStyle="solid" imageBackColor="navy" imageColor="white" imageBlink="false" description="" imageName="Login_Operator">
+                <animations>
+                    <animateVisibility expression="CurrentUserHasCode( C)" expressionTrueState="visible"/>
+                </animations>
+            </image>
+            <image name="Manager_logged" height="35" width="35" left="660" top="0" visible="true" isReferenceObject="false" imageBackStyle="solid" imageBackColor="navy" imageColor="white" imageBlink="false" description="" imageName="Login_Manager">
+                <animations>
+                    <animateVisibility expression="CurrentUserHasCode( D)" expressionTrueState="visible"/>
+                </animations>
+            </image>
+            <image name="Default_logged" height="35" width="35" left="660" top="0" visible="true" isReferenceObject="false" imageBackStyle="solid" imageBackColor="navy" imageColor="white" imageBlink="false" description="" imageName="Login_Default">
+                <animations>
+                    <animateVisibility expression="CurrentUserHasCode( E )" expressionTrueState="visible"/>
+                </animations>
+            </image>
+            <gotoButton name="Admin_Logged" height="35" width="35" left="660" top="0" visible="true" isReferenceObject="false" audio="true" backColor="navy" backStyle="transparent" borderStyle="none" borderUsesBackColor="true" borderWidth="4" description="" highlightColor="lime" borderColor="navy" patternColor="white" patternStyle="none" horizontalMargin="0" verticalMargin="0" shape="rectangle" touch="true" blink="false" displayPosition="false" displayLeftPosition="0" displayTopPosition="0" UseVariableDisplay="false" UseVariableDisplayPosition="false" display="90 Setup" parameterFile="" parameterList="" parameterType="parameterFile" captionOnBorder="false" endColor="white" gradientStop="50" gradientDirection="gradientDirectionHorizontal" gradientShadingStyle="gradientHorizontalFromRight">
+                <caption fontFamily="Arial" fontSize="10" bold="false" italic="false" underline="false" strikethrough="false" caption="" color="white" backColor="navy" backStyle="transparent" alignment="middleCenter" wordWrap="true" blink="false"/>
+                <imageSettings imageName="Login_Admin" alignment="middleCenter" backStyle="transparent" color="white" backColor="navy" scaled="true" blink="false"/>
+                <animations>
+                    <animateVisibility expression="CurrentUserHasCode( A)" expressionTrueState="visible"/>
+                </animations>
+            </gotoButton>
+        </group>
+        <loginButton name="LoginButton1" height="66" width="55" left="240" top="0" visible="true" isReferenceObject="false" audio="true" backColor="#A0A0A4" backStyle="transparent" borderStyle="none" borderUsesBackColor="true" borderWidth="1" description="" highlightColor="lime" borderColor="navy" patternColor="white" patternStyle="none" horizontalMargin="0" verticalMargin="0" shape="rectangle" touch="true" blink="false" endColor="white" gradientStop="50" gradientDirection="gradientDirectionHorizontal" gradientShadingStyle="gradientHorizontalFromRight" domainNameVisible="false" domainNameDisable="false" hideUserNameEntry="false" useVariableDomainName="false" domainName="" keyAssignment="F8">
+            <caption fontFamily="Arial" fontSize="15" bold="false" italic="false" underline="false" strikethrough="false" caption="" color="#6C6F71" backColor="navy" backStyle="transparent" alignment="middleLeft" wordWrap="true" blink="false"/>
+            <imageSettings imageName="" alignment="middleCenter" backStyle="transparent" color="white" backColor="navy" scaled="true" blink="false"/>
+        </loginButton>
+        <logoutButton name="LogoutButton1" height="66" width="55" left="301" top="0" visible="true" isReferenceObject="false" audio="true" backColor="navy" backStyle="transparent" borderStyle="none" borderUsesBackColor="true" borderWidth="1" description="" highlightColor="lime" borderColor="navy" patternColor="white" patternStyle="none" horizontalMargin="0" verticalMargin="0" shape="rectangle" touch="true" blink="false" endColor="white" gradientStop="50" gradientDirection="gradientDirectionHorizontal" gradientShadingStyle="gradientHorizontalFromRight" showDisplayOnLogout="true" display="1 Main" parameterFile="" parameterList="" parameterType="parameterFile" keyAssignment="F9">
+            <caption fontFamily="Arial" fontSize="15" bold="false" italic="false" underline="false" strikethrough="false" caption="" color="#6C6D71" backColor="navy" backStyle="transparent" alignment="middleLeft" wordWrap="true" blink="false"/>
+            <imageSettings imageName="" alignment="middleLeft" backStyle="transparent" color="white" backColor="navy" scaled="true" blink="false"/>
+        </logoutButton>
+        <image name="Image2" height="66" width="55" left="301" top="0" visible="true" isReferenceObject="false" imageBackStyle="solid" imageBackColor="navy" imageColor="white" imageBlink="false" description="" imageName="Logout">
+            <animations>
+                <animateVisibility expression="AuthenticationVisible" expressionTrueState="visible"/>
+            </animations>
+        </image>
+        <image name="Image3" height="66" width="55" left="240" top="0" visible="true" isReferenceObject="false" imageBackStyle="solid" imageBackColor="navy" imageColor="white" imageBlink="false" description="" imageName="Login">
+            <animations>
+                <animateVisibility expression="AuthenticationVisible" expressionTrueState="visible"/>
+            </animations>
+        </image>
+        <gotoButton name="GotoDisplayButton1" height="66" width="55" left="423" top="0" visible="true" isReferenceObject="false" audio="true" backColor="white" backStyle="solid" borderStyle="none" borderUsesBackColor="true" borderWidth="1" description="" highlightColor="lime" borderColor="navy" patternColor="black" patternStyle="none" horizontalMargin="0" verticalMargin="0" shape="rectangle" touch="true" blink="false" displayPosition="false" displayLeftPosition="0" displayTopPosition="0" UseVariableDisplay="false" UseVariableDisplayPosition="false" display="80 Information" parameterFile="" parameterList="" parameterType="parameterFile" captionOnBorder="false" endColor="white" gradientStop="50" gradientDirection="gradientDirectionHorizontal" gradientShadingStyle="gradientHorizontalFromRight">
+            <caption fontFamily="Arial" fontSize="11" bold="false" italic="false" underline="false" strikethrough="false" caption="&#xA;" color="gray" backColor="navy" backStyle="transparent" alignment="middleLeft" wordWrap="true" blink="false"/>
+            <imageSettings imageName="48x48 document_properties" alignment="middleCenter" backStyle="transparent" color="white" backColor="navy" scaled="false" blink="false"/>
+        </gotoButton>
+        <gotoButton name="GotoDisplayButton3" height="66" width="55" left="362" top="0" visible="true" isReferenceObject="false" audio="true" backColor="white" backStyle="solid" borderStyle="none" borderUsesBackColor="true" borderWidth="1" description="" highlightColor="lime" borderColor="navy" patternColor="black" patternStyle="none" horizontalMargin="0" verticalMargin="0" shape="rectangle" touch="true" blink="false" displayPosition="false" displayLeftPosition="0" displayTopPosition="0" UseVariableDisplay="false" UseVariableDisplayPosition="false" display="60 Admin_Functions" parameterFile="" parameterList="" parameterType="parameterFile" captionOnBorder="false" endColor="white" gradientStop="50" gradientDirection="gradientDirectionHorizontal" gradientShadingStyle="gradientHorizontalFromRight">
+            <caption fontFamily="Arial" fontSize="11" bold="false" italic="false" underline="false" strikethrough="false" caption="&#xA;" color="gray" backColor="navy" backStyle="transparent" alignment="middleLeft" wordWrap="true" blink="false"/>
+            <imageSettings imageName="48x48 Greyscale Config User" alignment="middleCenter" backStyle="transparent" color="white" backColor="navy" scaled="false" blink="false"/>
+            <animations>
+                <animateVisibility expression="CurrentUserHasCode( M )" expressionTrueState="visible"/>
+            </animations>
+        </gotoButton>
+    </group>
+</gfx>

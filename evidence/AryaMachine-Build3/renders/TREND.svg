@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+<rect x="0" y="0" width="800" height="600" fill="#C6C6C6"/>
+<rect x="0" y="0" width="800" height="600" fill="#0E1A24"/>
+<rect x="0" y="0" width="800" height="88" fill="#0088C8"/>
+<rect x="24" y="112" width="752" height="408" fill="#13232F"/>
+<rect x="0" y="544" width="800" height="56" fill="#143243"/>
+<rect x="24" y="112" width="366" height="332" fill="#13232F"/>
+<rect x="410" y="112" width="366" height="332" fill="#13232F"/>
+<text x="24" y="38" font-size="22" font-family="Segoe UI, Arial, sans-serif" fill="#000000"><tspan x="24" dy="0">TREND</tspan></text>
+<text x="24" y="64" font-size="12" font-family="Segoe UI, Arial, sans-serif" fill="#000000"><tspan x="24" dy="0">live process values</tspan></text>
+<text x="24" y="571" font-size="11" font-family="Segoe UI, Arial, sans-serif" fill="#000000"><tspan x="24" dy="0">AryaCode · FactoryTalk View ME</tspan></text>
+<text x="38" y="137" font-size="13" font-family="Segoe UI, Arial, sans-serif" fill="#000000"><tspan x="38" dy="0">SPEED</tspan></text>
+<text x="38" y="167" font-size="11" font-family="Segoe UI, Arial, sans-serif" fill="#000000"><tspan x="38" dy="0">Line speed</tspan></text>
+<text x="38" y="203" font-size="11" font-family="Segoe UI, Arial, sans-serif" fill="#000000"><tspan x="38" dy="0">Throughput</tspan></text>
+<text x="424" y="137" font-size="13" font-family="Segoe UI, Arial, sans-serif" fill="#000000"><tspan x="424" dy="0">FILL</tspan></text>
+<text x="424" y="167" font-size="11" font-family="Segoe UI, Arial, sans-serif" fill="#000000"><tspan x="424" dy="0">Fill level</tspan></text>
+<text x="424" y="203" font-size="11" font-family="Segoe UI, Arial, sans-serif" fill="#000000"><tspan x="424" dy="0">OEE overall</tspan></text>
+<rect x="190" y="156" width="186" height="30" fill="#0B1620"/><text x="193" y="183" font-size="9" font-family="Segoe UI, Arial, sans-serif" fill="#0B1220">PV_LineSpeed</text><text x="192" y="168" font-size="10" font-family="Segoe UI, Arial, sans-serif" fill="#64748B">Card1Row1Value</text>
+<rect x="190" y="192" width="186" height="30" fill="#0B1620"/><text x="193" y="219" font-size="9" font-family="Segoe UI, Arial, sans-serif" fill="#0B1220">PV_Throughput</text><text x="192" y="204" font-size="10" font-family="Segoe UI, Arial, sans-serif" fill="#64748B">Card1Row2Value</text>
+<rect x="576" y="156" width="186" height="30" fill="#0B1620"/><text x="579" y="183" font-size="9" font-family="Segoe UI, Arial, sans-serif" fill="#0B1220">PV_FillLevel</text><text x="578" y="168" font-size="10" font-family="Segoe UI, Arial, sans-serif" fill="#64748B">Card2Row1Value</text>
+<rect x="576" y="192" width="186" height="30" fill="#0B1620"/><text x="579" y="219" font-size="9" font-family="Segoe UI, Arial, sans-serif" fill="#0B1220">OEE_Overall</text><text x="578" y="204" font-size="10" font-family="Segoe UI, Arial, sans-serif" fill="#64748B">Card2Row2Value</text>
+<rect x="24" y="472" width="173" height="40" fill="#DCE4EC"/><text x="110.5" y="496" text-anchor="middle" font-size="12" font-family="Segoe UI, Arial, sans-serif" fill="#000000">MAIN</text>
+<rect x="217" y="472" width="173" height="40" fill="#DCE4EC"/><text x="303.5" y="496" text-anchor="middle" font-size="12" font-family="Segoe UI, Arial, sans-serif" fill="#000000">CONTROL</text>
+<rect x="410" y="472" width="173" height="40" fill="#DCE4EC"/><text x="496.5" y="496" text-anchor="middle" font-size="12" font-family="Segoe UI, Arial, sans-serif" fill="#000000">ALARMS</text>
+<rect x="603" y="472" width="173" height="40" fill="#DCE4EC"/><text x="689.5" y="496" text-anchor="middle" font-size="12" font-family="Segoe UI, Arial, sans-serif" fill="#000000">OEE</text>
+</svg>

@@ -29,6 +29,7 @@ import {
   readLiveTag,
   rememberControllerRoute,
   resolveControllerRoute,
+  validateControllerRoute,
 } from '../engine/studio-sdk.ts'
 import { PROJECT_ID, optionalString, requiredString, tool } from './common.ts'
 
@@ -70,23 +71,41 @@ export function controllerTools(session: ProjectSession, state: StudioState, ctx
     }),
     tool({
       name: 'l5x_capture_controller_snapshot',
-      description: 'Upload from the supplied controller IP to a new local ACD. Resolve the exact FactoryTalk Linx route from a named ACD or L5X; requires per-call human approval.',
+      description: 'Upload from the supplied controller IP to a new local ACD. Pass the FactoryTalk Linx route the engineer named, or an ACD/L5X whose saved route names it — exactly one. Requires per-call human approval; a real controller upload takes minutes, not seconds.',
       parameters: object({
         ip_address: string('Controller IPv4 address the human named. Example: "192.168.1.10".'),
-        route_project_path: string('ACD or L5X whose saved communications path names the controller route. Example: "C:/Projects/Line/Line.ACD".'),
+        linx_route: string('Route the engineer named, typed out: WORKSTATION!DRIVER\\\\IP as FactoryTalk Linx shows it. Example: "DESKTOP-ABC!AB_ETHIP-1\\\\192.168.1.10".'),
+        route_project_path: string('Instead of linx_route: ACD or L5X whose saved communications path names the controller route. Example: "C:/Projects/Line/Line.ACD".'),
         output_path: string('New .ACD path for the upload. It must not exist.'),
-      }, ['ip_address', 'route_project_path', 'output_path']),
+      }, ['ip_address', 'output_path']),
       async run(args, exec) {
-        ensureApprovalReady(ctx, exec)
+        const started = Date.now()
         const ip = requiredString(args, 'ip_address')
-        const routePath = await session.resolvePath(requiredString(args, 'route_project_path'), exec)
+        const linxRoute = optionalString(args, 'linx_route')
+        const routeProject = optionalString(args, 'route_project_path')
+        // Argument shape first: a malformed call should not depend on whether approval is available.
+        if ((linxRoute === undefined) === (routeProject === undefined)) {
+          throw new L5xError(
+            'INVALID_ARGUMENT',
+            'Pass exactly one of linx_route and route_project_path.',
+            'Pass linx_route when the engineer named the route; pass route_project_path when an ACD or L5X already carries it. Never edit a project copy to manufacture a route.',
+          )
+        }
+        ensureApprovalReady(ctx, exec)
         const outputPath = await session.resolvePath(requiredString(args, 'output_path'), exec)
-        const commPath = await resolveControllerRoute(ip, routePath, exec.signal)
+        const commPath = linxRoute === undefined
+          ? await resolveControllerRoute(ip, await session.resolvePath(routeProject as string, exec), exec.signal)
+          : validateControllerRoute(ip, linxRoute)
         const output = await controllerUploadPreflight(commPath, outputPath)
         await requireHumanApproval(ctx, exec, 'l5x_capture_controller_snapshot', `Upload controller at user-supplied IP ${ip} using verified FactoryTalk Linx route ${commPath} into new local ACD ${output}`)
         const result = await captureControllerSnapshot(commPath, output, exec.signal) as { readonly output_path: string; readonly sha256: string }
         await rememberControllerRoute(ip, result.output_path, commPath)
-        return success(`Uploaded controller at ${ip} to ${result.output_path}.`, { ip_address: ip, ...result }, [], CONTROLLER_COVERAGE)
+        return success(
+          `Uploaded controller at ${ip} to ${result.output_path} in ${Math.round((Date.now() - started) / 1_000)} s.`,
+          { ip_address: ip, linx_route: commPath, elapsed_ms: Date.now() - started, ...result },
+          [],
+          CONTROLLER_COVERAGE,
+        )
       },
     }),
     tool({
@@ -104,13 +123,22 @@ export function controllerTools(session: ProjectSession, state: StudioState, ctx
     }),
     tool({
       name: 'l5x_read_controller_mode',
-      description: 'Read controller mode for the explicitly supplied controller IP. Supply the matching snapshot ACD to avoid reimporting an L5X. Read-only.',
+      description: 'Read controller mode for the explicitly supplied controller IP. Requires an open project (it supplies the provenance hash and the fallback route), even when snapshot_path gives the route. Read-only.',
       parameters: object({
         project_id: PROJECT_ID,
         ip_address: string('Controller IPv4 address. Example: "192.168.1.10".'),
         snapshot_path: string('Optional matching ACD upload. Omit to use the open project\u2019s path for the route.'),
       }, ['ip_address']),
       async run(args, exec) {
+        // The SDK read reports the project it read from, so this tool needs one open even when the
+        // caller hands it a snapshot. Saying that here beats a bare NO_PROJECT from session.require.
+        if (session.ids(exec).length === 0) {
+          throw new L5xError(
+            'NO_PROJECT',
+            'Reading controller mode needs an open project in this chat, even when snapshot_path supplies the route: the answer carries that project\u2019s hash.',
+            'Call l5x_open_project on the uploaded ACD or on the export first, then retry with the same ip_address.',
+          )
+        }
         const project = await session.require(optionalString(args, 'project_id'), exec)
         const ip = requiredString(args, 'ip_address')
         const snapshotArg = optionalString(args, 'snapshot_path')

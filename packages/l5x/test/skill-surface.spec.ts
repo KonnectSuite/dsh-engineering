@@ -40,7 +40,7 @@ const HOST_TOOLS = new Set([
   'l5x_studio_sdk_status',
   'l5x_verify_offline_l5x',
 ])
-const PARAMETERS = new Set(['project_id', 'spec_json', 'arguments_json', 'paste_text', 'neutral_text'])
+const PARAMETERS = new Set(['project_id', 'spec_json', 'arguments_json', 'paste_text', 'neutral_text', 'linx_route'])
 
 describe('the skill surface', () => {
   it('fits the component budget', () => {
@@ -51,7 +51,7 @@ describe('the skill surface', () => {
   it('names only real tools, patterns, host tools and parameters', () => {
     // A scanner that finds nothing would pass trivially; hold one known tool first.
     expect(tokens).toContain('l5x_open_project')
-    const registered = harness(undefined, { editing: true, live: { allowWrites: true } }).definitions.map(definition => definition.name)
+    const registered = harness(undefined, { editing: true, studio: true, live: { allowWrites: true } }).definitions.map(definition => definition.name)
     const known = new Set<string>([...registered, ...PATTERNS, ...HOST_TOOLS, ...PARAMETERS])
     expect(tokens.filter(token => !known.has(token))).toEqual([])
   })

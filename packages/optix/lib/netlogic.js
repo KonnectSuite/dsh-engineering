@@ -288,7 +288,7 @@ export function templateCode({ name, kind = "runtime", template = "blank", stamp
 			`        loader = null;\n` +
 			`    }\n\n` +
 			`    [ExportMethod]\n` +
-			`    public void Open(string screenPath)\n` +
+			`    public void Open(UAManagedCore.NodeId screenId)\n` +
 			`    {\n` +
 			`        if (loader == null)\n` +
 			`        {\n` +
@@ -297,12 +297,14 @@ export function templateCode({ name, kind = "runtime", template = "blank", stamp
 			`        }\n` +
 			`        try\n` +
 			`        {\n` +
-			`            // Project-relative, the same spelling a Panel property holds. A relative\n` +
-			`            // path also survives a project rename; an absolute /Objects/... one does not.\n` +
-			`            var screen = Project.Current.Get<ScreenType>(screenPath);\n` +
+			`            // The handler's NewPanel argument is a NodeId, so the method takes one:\n` +
+			`            // a string parameter answers "Object of type 'UAManagedNodeId' cannot be\n` +
+			`            // converted to type 'System.String'" at the first click (measured).\n` +
+			`            var node = InformationModel.GetObject(screenId);\n` +
+			`            var screen = node as ScreenType;\n` +
 			`            if (screen == null)\n` +
 			`            {\n` +
-			`                Log.Error("${name}", "no screen at " + screenPath);\n` +
+			`                Log.Error("${name}", "no Screen at " + screenId);\n` +
 			`                return;\n` +
 			`            }\n` +
 			`            loader.ChangePanel(screen);\n` +

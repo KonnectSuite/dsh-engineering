@@ -446,7 +446,7 @@ function scanPointers(doc, file, path, projectName, warn, seen) {
 /**
  * Node types whose children are declared in the chapter file itself.
  *
- * Measured 2026-11-16 against the shipped starter (`templates/arya-optix-app/project`) and a
+ * Measured 2026-11-16 against a scaffolded starter and a
  * customer project (54 chapters): every relative link that failed under one of these named a
  * child no chapter writes, so nothing can bind it; every failure under a variable or a
  * template-library type named a member the type provides and Studio does not persist

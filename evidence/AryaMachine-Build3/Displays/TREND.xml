@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gfx xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="Gfx-ME16.xsd">
+    <displaySettings width="800" height="600"/>
+    <panel name="Backdrop" left="0" top="0" width="800" height="600" backColor="#0E1A24" borderStyle="none"/>
+    <panel name="HeaderBar" left="0" top="0" width="800" height="88" backColor="#0088C8" borderStyle="none"/>
+    <text name="Title" left="24" top="16" width="752" height="34" visible="true" wallpaper="false" isReferenceObject="false" backStyle="transparent" foreColor="#FFFFFF" wordWrap="true" sizeToFit="false" alignment="middleLeft" fontFamily="Arial Unicode MS" fontSize="22" bold="true" caption="TREND"/>
+    <text name="Subtitle" left="24" top="52" width="752" height="22" visible="true" wallpaper="false" isReferenceObject="false" backStyle="transparent" foreColor="#CFE0EA" wordWrap="true" sizeToFit="false" alignment="middleLeft" fontFamily="Arial Unicode MS" fontSize="12" caption="live process values"/>
+    <panel name="ContentSurface" left="24" top="112" width="752" height="408" backColor="#13232F" borderStyle="none"/>
+    <panel name="FooterBar" left="0" top="544" width="800" height="56" backColor="#143243" borderStyle="none"/>
+    <text name="FooterText" left="24" top="560" width="752" height="24" visible="true" wallpaper="false" isReferenceObject="false" backStyle="transparent" foreColor="#CFE0EA" wordWrap="true" sizeToFit="false" alignment="middleLeft" fontFamily="Arial Unicode MS" fontSize="11" caption="AryaCode · FactoryTalk View ME"/>
+    <panel name="Card1" left="24" top="112" width="366" height="332" backColor="#13232F" borderStyle="line" borderColor="#2C4557"/>
+    <text name="Card1Title" left="38" top="124" width="338" height="22" visible="true" wallpaper="false" isReferenceObject="false" backStyle="transparent" foreColor="#FFFFFF" wordWrap="false" sizeToFit="false" alignment="middleLeft" fontFamily="Arial Unicode MS" fontSize="13" bold="true" caption="SPEED"/>
+    <text name="Card1Row1Label" left="38" top="156" width="152" height="30" visible="true" wallpaper="false" isReferenceObject="false" backStyle="transparent" foreColor="#CFE0EA" wordWrap="false" sizeToFit="false" alignment="middleLeft" fontFamily="Arial Unicode MS" fontSize="11" caption="Line speed"/>
+    <numericDisplay name="Card1Row1Value" left="190" top="156" width="186" height="30" backColor="#0B1620" foreColor="#E2E8F0" borderStyle="none">
+    <connections>
+        <connection name="Value" expression="PV_LineSpeed"/>
+    </connections>
+    </numericDisplay>
+    <text name="Card1Row2Label" left="38" top="192" width="152" height="30" visible="true" wallpaper="false" isReferenceObject="false" backStyle="transparent" foreColor="#CFE0EA" wordWrap="false" sizeToFit="false" alignment="middleLeft" fontFamily="Arial Unicode MS" fontSize="11" caption="Throughput"/>
+    <numericDisplay name="Card1Row2Value" left="190" top="192" width="186" height="30" backColor="#0B1620" foreColor="#E2E8F0" borderStyle="none">
+    <connections>
+        <connection name="Value" expression="PV_Throughput"/>
+    </connections>
+    </numericDisplay>
+    <panel name="Card2" left="410" top="112" width="366" height="332" backColor="#13232F" borderStyle="line" borderColor="#2C4557"/>
+    <text name="Card2Title" left="424" top="124" width="338" height="22" visible="true" wallpaper="false" isReferenceObject="false" backStyle="transparent" foreColor="#FFFFFF" wordWrap="false" sizeToFit="false" alignment="middleLeft" fontFamily="Arial Unicode MS" fontSize="13" bold="true" caption="FILL"/>
+    <text name="Card2Row1Label" left="424" top="156" width="152" height="30" visible="true" wallpaper="false" isReferenceObject="false" backStyle="transparent" foreColor="#CFE0EA" wordWrap="false" sizeToFit="false" alignment="middleLeft" fontFamily="Arial Unicode MS" fontSize="11" caption="Fill level"/>
+    <numericDisplay name="Card2Row1Value" left="576" top="156" width="186" height="30" backColor="#0B1620" foreColor="#E2E8F0" borderStyle="none">
+    <connections>
+        <connection name="Value" expression="PV_FillLevel"/>
+    </connections>
+    </numericDisplay>
+    <text name="Card2Row2Label" left="424" top="192" width="152" height="30" visible="true" wallpaper="false" isReferenceObject="false" backStyle="transparent" foreColor="#CFE0EA" wordWrap="false" sizeToFit="false" alignment="middleLeft" fontFamily="Arial Unicode MS" fontSize="11" caption="OEE overall"/>
+    <numericDisplay name="Card2Row2Value" left="576" top="192" width="186" height="30" backColor="#0B1620" foreColor="#E2E8F0" borderStyle="none">
+    <connections>
+        <connection name="Value" expression="OEE_Overall"/>
+    </connections>
+    </numericDisplay>
+    <gotoButton name="Nav1" left="24" top="472" width="173" height="40" backColor="#DCE4EC" borderStyle="line" borderColor="#2F5A73" display="MAIN">
+    <caption fontFamily="Arial Unicode MS" fontSize="16" bold="false" italic="false" underline="false" strikethrough="false" caption="MAIN" color="white" backColor="#DCE4EC" backStyle="transparent" alignment="middleCenter" wordWrap="true" blink="false"/>
+    </gotoButton>
+    <gotoButton name="Nav2" left="217" top="472" width="173" height="40" backColor="#DCE4EC" borderStyle="line" borderColor="#2F5A73" display="CONTROL">
+    <caption fontFamily="Arial Unicode MS" fontSize="16" bold="false" italic="false" underline="false" strikethrough="false" caption="CONTROL" color="white" backColor="#DCE4EC" backStyle="transparent" alignment="middleCenter" wordWrap="true" blink="false"/>
+    </gotoButton>
+    <gotoButton name="Nav3" left="410" top="472" width="173" height="40" backColor="#DCE4EC" borderStyle="line" borderColor="#2F5A73" display="ALARMS">
+    <caption fontFamily="Arial Unicode MS" fontSize="16" bold="false" italic="false" underline="false" strikethrough="false" caption="ALARMS" color="white" backColor="#DCE4EC" backStyle="transparent" alignment="middleCenter" wordWrap="true" blink="false"/>
+    </gotoButton>
+    <gotoButton name="Nav4" left="603" top="472" width="173" height="40" backColor="#DCE4EC" borderStyle="line" borderColor="#2F5A73" display="OEE">
+    <caption fontFamily="Arial Unicode MS" fontSize="16" bold="false" italic="false" underline="false" strikethrough="false" caption="OEE" color="white" backColor="#DCE4EC" backStyle="transparent" alignment="middleCenter" wordWrap="true" blink="false"/>
+    </gotoButton>
+</gfx>

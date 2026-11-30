@@ -64,8 +64,8 @@ test("planOps creates, restates and wires exactly once", () => {
 		op: "wire_event",
 		path: "UI/MainWindow/Nav_Home",
 		event_type: "MouseClickEvent",
-		method_path: "UI/MainWindow/MainLoader/ChangePanel",
-		object_raw: "../MainLoader",
+		method_path: "UI/MainWindow/MainLoader/NavLogic/Open",
+		object_raw: "../MainLoader/NavLogic",
 		args: "NewPanel=UI/Screens/Home;AliasNode=",
 	});
 	const texts = first.ops.filter((op) => op.op === "set_property" && op.name === "Text").map((op) => op.path);
@@ -77,8 +77,8 @@ test("planOps creates, restates and wires exactly once", () => {
 	assert.throws(() => planOps(plan, { window: "UI/MainWindow" }), /name the loader/u);
 });
 
-test("wireOp keeps the loader pointer relative to the button", () => {
-	assert.equal(wireOp({ window: "UI/MainWindow", name: "Nav_A", loader: "UI/MainWindow/MainLoader/", target: "UI/Screens/A" }).object_raw, "../MainLoader");
+test("wireOp keeps the NetLogic pointer relative to the button", () => {
+	assert.equal(wireOp({ window: "UI/MainWindow", name: "Nav_A", loader: "UI/MainWindow/MainLoader/", target: "UI/Screens/A" }).object_raw, "../MainLoader/NavLogic");
 	assert.throws(() => wireOp({ window: "UI/MainWindow", name: "Nav_A", loader: "", target: "UI/Screens/A" }), /PanelLoader/u);
 });
 

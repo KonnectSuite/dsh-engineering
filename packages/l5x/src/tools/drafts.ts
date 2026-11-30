@@ -156,7 +156,7 @@ async function previewFor(
 
 /** The fields worth showing for one staged operation. */
 function describeOperation(index: number, operation: DraftOperation): Record<string, unknown> {
-  const pick = ['operation', 'program', 'routine', 'rung', 'name', 'scope', 'tag', 'udt', 'member', 'mode', 'comment'] as const
+  const pick = ['operation', 'program', 'routine', 'rung', 'name', 'scope', 'tag', 'udt', 'member', 'mode', 'comment', 'task', 'language'] as const
   const described: Record<string, unknown> = { index }
   for (const key of pick) {
     const value = operation[key]
@@ -685,6 +685,30 @@ export function draftTools(session: ProjectSession, drafts: DraftStore, maxOpera
       },
     }),
     tool({
+      name: 'l5x_draft_program',
+      description: 'Append one new program to the chat draft with an empty main routine in the language chosen, and optionally schedule it into an existing task. A program that no task schedules does not run. Nothing is written until l5x_draft_apply.',
+      parameters: object({
+        name: string('New program name, a Logix identifier of at most 40 characters. Example: "OeeProgram".'),
+        description: string('Program description shown in Studio. Example: "OEE data provider".'),
+        language: choice("Language of the program's MainRoutine; omit for RLL.", ['RLL', 'ST', 'FBD', 'SFC']),
+        task: string('Existing task to schedule the program into. Example: "MainTask". Omit to leave it unscheduled and schedule it later or in Studio.'),
+        project_id: PROJECT_ID,
+      }, ['name']),
+      async run(args, exec) {
+        const project = await session.require(optionalString(args, 'project_id'), exec)
+        const name = requiredString(args, 'name')
+        const language = optionalString(args, 'language') ?? 'RLL'
+        if (language !== 'RLL' && language !== 'ST' && language !== 'FBD' && language !== 'SFC') throw new L5xError('INVALID_ARGUMENT', 'language must be "RLL", "ST", "FBD" or "SFC"', 'Omit language for ladder, or pass "ST", "FBD" or "SFC".')
+        const programOperation: DraftOperation = { operation: 'add_program', name, description: optionalString(args, 'description') ?? '', language }
+        let draft = drafts.append(exec, project.id, programOperation, maxOperations)
+        const task = optionalString(args, 'task')
+        if (task === undefined) return appended(draft, programOperation)
+        const scheduleOperation: DraftOperation = { operation: 'schedule_program', program: name, task }
+        draft = drafts.append(exec, project.id, scheduleOperation, maxOperations)
+        return appended(draft, scheduleOperation)
+      },
+    }),
+    tool({
       name: 'l5x_draft_tag',
       description: 'Append one new tag to the chat draft. Nothing is written until l5x_draft_apply.',
       parameters: object({
@@ -732,6 +756,32 @@ export function draftTools(session: ProjectSession, drafts: DraftStore, maxOpera
           name: requiredString(args, 'name'),
           description: requiredString(args, 'description'),
         }
+        return appended(drafts.append(exec, project.id, operation, maxOperations), operation)
+      },
+    }),
+    tool({
+      name: 'l5x_draft_udt',
+      description: 'Append one new standard data type to the chat draft with its members. Use it when the project has no type to extend, as a fresh upload has none: l5x_draft_udt_member can only add to an existing type. A member may name a scalar, a built-in structure, or a type this same draft declared earlier. Nothing is written until l5x_draft_apply.',
+      parameters: object({
+        name: string('New data type name, a Logix identifier of at most 40 characters. Example: "Oee_Machine".'),
+        description: string('Type description shown in Studio. Example: "One machine\'s OEE interface".'),
+        members: string('JSON array of members, each {"name","data_type","description?","dimensions?"}. Example: [{"name":"StateWord","data_type":"DINT"},{"name":"Good","data_type":"DINT"}].'),
+        project_id: PROJECT_ID,
+      }, ['name', 'members']),
+      async run(args, exec) {
+        const project = await session.require(optionalString(args, 'project_id'), exec)
+        const members = jsonArrayArg(args, 'members').map((entry, index) => {
+          const memberName = entry.name
+          const dataType = entry.data_type
+          if (typeof memberName !== 'string' || memberName === '') throw new L5xError('INVALID_ARGUMENT', `members[${index}].name must be a non-empty string.`, 'Each member needs a name and a data_type, for example {"name":"Speed","data_type":"REAL"}.')
+          if (typeof dataType !== 'string' || dataType === '') throw new L5xError('INVALID_ARGUMENT', `members[${index}].data_type must be a non-empty string.`, 'Name the member type, for example "DINT", "TIMER" or another type this draft declares.')
+          const description = entry.description
+          if (description !== undefined && typeof description !== 'string') throw new L5xError('INVALID_ARGUMENT', `members[${index}].description must be a string.`, 'Omit the description or pass text.')
+          const dimensions = entry.dimensions
+          if (dimensions !== undefined && typeof dimensions !== 'string') throw new L5xError('INVALID_ARGUMENT', `members[${index}].dimensions must be a string.`, 'Pass one dimension as a string, for example "8".')
+          return { name: memberName, data_type: dataType, ...(description === undefined ? {} : { description }), ...(dimensions === undefined ? {} : { dimensions }) }
+        })
+        const operation: DraftOperation = { operation: 'add_udt', name: requiredString(args, 'name'), description: optionalString(args, 'description') ?? '', members }
         return appended(drafts.append(exec, project.id, operation, maxOperations), operation)
       },
     }),

@@ -173,14 +173,15 @@ test("an observer template subscribes in Start and unsubscribes in Stop", () => 
 	assert.doesNotMatch(code, /PeriodicTask/u);
 });
 
-test("the nav template drives the owner PanelLoader through a project-relative screen path", () => {
+test("the nav template drives the owner PanelLoader from the NodeId the handler passes", () => {
 	const code = templateCode({ name: "NavLogic", kind: "runtime", template: "nav" });
 	assert.match(code, /using FTOptix\.UI;/u);
 	assert.match(code, /public class NavLogic : BaseNetLogic/u);
 	assert.match(code, /loader = Owner as PanelLoader;/u);
 	assert.match(code, /\[ExportMethod\]/u);
-	assert.match(code, /public void Open\(string screenPath\)/u);
-	assert.match(code, /Project\.Current\.Get<ScreenType>\(screenPath\)/u);
+	assert.match(code, /public void Open\(UAManagedCore\.NodeId screenId\)/u);
+	assert.match(code, /InformationModel\.GetObject\(screenId\)/u);
+	assert.match(code, /var screen = node as ScreenType;/u);
 	assert.match(code, /loader\.ChangePanel\(screen\);/u);
 	assert.match(code, /loader = null;/u);
 	assert.doesNotMatch(code, /"\/Objects\//u);

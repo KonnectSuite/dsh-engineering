@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="3860" viewBox="0 0 800 3860">
+<rect x="0" y="0" width="800" height="3860" fill="#0B1220"/>
+<text x="12" y="27" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#7FA8C9">MAIN</text>
+<image x="0" y="36" width="800" height="600" href="data:image/svg+xml;base64,QzpcVXNlcnNcS05QaHVcQXJ5YUNvZGVcS29ubmVjdFN1aXRlXGRzaC1lbmdpbmVlcmluZ1xldmlkZW5jZVxBcnlhTWFjaGluZS1CdWlsZDNccmVuZGVycy9NQUlOLnN2Zw=="/>
+<text x="12" y="663" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#7FA8C9">CONTROL</text>
+<image x="0" y="672" width="800" height="600" href="data:image/svg+xml;base64,QzpcVXNlcnNcS05QaHVcQXJ5YUNvZGVcS29ubmVjdFN1aXRlXGRzaC1lbmdpbmVlcmluZ1xldmlkZW5jZVxBcnlhTWFjaGluZS1CdWlsZDNccmVuZGVycy9DT05UUk9MLnN2Zw=="/>
+<text x="12" y="1299" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#7FA8C9">ALARMS</text>
+<image x="0" y="1308" width="800" height="600" href="data:image/svg+xml;base64,QzpcVXNlcnNcS05QaHVcQXJ5YUNvZGVcS29ubmVjdFN1aXRlXGRzaC1lbmdpbmVlcmluZ1xldmlkZW5jZVxBcnlhTWFjaGluZS1CdWlsZDNccmVuZGVycy9BTEFSTVMuc3Zn"/>
+<text x="12" y="1935" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#7FA8C9">OEE</text>
+<image x="0" y="1944" width="800" height="600" href="data:image/svg+xml;base64,QzpcVXNlcnNcS05QaHVcQXJ5YUNvZGVcS29ubmVjdFN1aXRlXGRzaC1lbmdpbmVlcmluZ1xldmlkZW5jZVxBcnlhTWFjaGluZS1CdWlsZDNccmVuZGVycy9PRUUuc3Zn"/>
+<text x="12" y="2571" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#7FA8C9">TREND</text>
+<image x="0" y="2580" width="800" height="600" href="data:image/svg+xml;base64,QzpcVXNlcnNcS05QaHVcQXJ5YUNvZGVcS29ubmVjdFN1aXRlXGRzaC1lbmdpbmVlcmluZ1xldmlkZW5jZVxBcnlhTWFjaGluZS1CdWlsZDNccmVuZGVycy9UUkVORC5zdmc="/>
+<text x="12" y="3207" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#7FA8C9">LOGIN</text>
+<image x="0" y="3216" width="800" height="600" href="data:image/svg+xml;base64,QzpcVXNlcnNcS05QaHVcQXJ5YUNvZGVcS29ubmVjdFN1aXRlXGRzaC1lbmdpbmVlcmluZ1xldmlkZW5jZVxBcnlhTWFjaGluZS1CdWlsZDNccmVuZGVycy9MT0dJTi5zdmc="/>
+<rect x="0" y="3826" width="800" height="34" fill="#13232F"/>
+<text x="12" y="3848" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#9FB6CC">6 display(s) from the export; no layout problems</text>
+</svg>
