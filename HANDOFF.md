@@ -64,7 +64,8 @@ self-contained Optix project authored this pass: blank `arya-optix-ipc` starter,
 Line, Recipe, Alarms, Trends, Diagnostics), a vendor `NavigationPanel`, one shared stylesheet, and one C#
 `LineLogic` NetLogic (500 ms task) driving every value — counts, speed, temperature, OEE, uptime, scans,
 alarm states with raise timestamps, and a 32-bar rolling strip chart. It is the fixture for every Optix claim
-above. Its authoring scripts are in `.tmp-ftx-review/` (scratch, uncommitted): `build.mjs`, `trend.mjs`,
+above. Its authoring scripts live outside the checkout, in
+`C:\Users\KNPhu\AryaCode\KonnectSuite\optix-scratch\.tmp-ftx-review\` (scratch, uncommitted): `build.mjs`, `trend.mjs`,
 `wire.mjs`, `navbind.mjs`, `polish*.mjs`, `tour3.mjs`.
 
 ## What the demo proved the tools still cannot do
@@ -117,10 +118,10 @@ above. Its authoring scripts are in `.tmp-ftx-review/` (scratch, uncommitted): `
    (601,114 B, 1.0.9) has root-session crash guards, `created_optional_child`, design-time NetLogic and event
    guards that our fork (`packages/optix/bridge/StudioMCPBridge.cs`, 438,383 B) lacks, while our fork has
    `set-structured`, `set-link` and library import that upstream lacks. The ordered cherry-pick list is in
-   `.tmp-ftx-review/GAP-ANALYSIS.md` §0–§7.
+   `C:\Users\KNPhu\AryaCode\KonnectSuite\optix-scratch\.tmp-ftx-review\GAP-ANALYSIS.md` §0–§7.
 4. **Consider shipping the showcase app** as a packaged example (`packages/optix/examples/` plus a manifest)
    — it is a better advert than any starter, and it is already proved end to end.
-5. `.tmp-ftx-review/` is scratch (probe scripts, MCP helpers, screenshots, the gap analysis). Promote what is
+5. `C:\Users\KNPhu\AryaCode\KonnectSuite\optix-scratch\.tmp-ftx-review\` is scratch (probe scripts, MCP helpers, screenshots, the gap analysis). Promote what is
    worth keeping into `scripts/` or `docs/port/`, then delete the folder.
 6. Ship only on the owner's request: bump once, `pnpm test`, `pnpm -r build`, `pnpm assemble`, `pnpm publish`,
    tag `vX.Y.Z`, market step. Versions are immutable; the registry lags minutes.
