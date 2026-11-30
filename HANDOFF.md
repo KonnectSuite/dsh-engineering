@@ -1,64 +1,62 @@
 # Handoff
 
-Current state of this tree on 2026-11-30, with one unreleased batch on top of the **0.106.0** release. History belongs to
+Current state of this tree on 2026-11-30, at the **0.107.0** release. History belongs to
 [CHANGELOG.md](CHANGELOG.md), not here.
 
 ## Right now
 
 | | |
 | --- | --- |
-| Branch | `main`, HEAD `2761970` ("Record the proved Studio ME import round-trip for the AryaMachine HMI"); the 0.106.0 release commit sits on top of it, tagged `v0.106.0`. |
-| Version | **0.106.0**, published 2026-11-30 to npm (`@aryacode/dsh-engineering@0.106.0`, 5.2 MB / 24.2 MB unpacked / 1042 files, shasum `b58b08c7b0c29e16647317c85419b3a6742f4871`). |
-| Release state | **Released.** The three staged batches (Studio 5000 session review, Optix design loop, FactoryTalk View ME mastery) plus the starter retirement shipped as one version. The market catalogue entry is the only step that may still be pending — see below. |
+| Branch | `main`, HEAD `14945f5` ("Release 0.107.0: the dependency page and the service that starts on use"), tagged `v0.107.0`. |
+| Version | **0.107.0**, published 2026-11-30 to npm (`@aryacode/dsh-engineering@0.107.0`, 5.3 MB / 24.3 MB unpacked / 1044 files, shasum `3d4fcced8a1e536801bb026cbe095da7ed0693f9`). The catalogue records the registry copy's sha256 `59842cd55e04`. |
+| Release state | **Released, both steps.** npm serves 0.107.0 (about nine minutes of registry lag, no second publish), the `v*` tag workflow created the GitHub release with the 0.107.0 changelog section, and `release-plugin.mjs --skip-build --skip-tests` recorded the catalogue entry. `HANDOFF.md` itself landed in the follow-up commit below. |
 | Surface | **205 declared tools** (l5x 59, ftview 53, mwi 24, optix 34, migration 8, plc5 15, slc 10, engineering-resources 2), **180 default-on**. 9 rows. |
 | Generated reference | `docs/reference/tools.md` + `tools.json`: **171 tools** in 23 groups (the 34 vendored Optix tools are not generated). |
 | Context budget | `defaultOnTools` **180** (raised 2026-11-30 with `optix_service` and `optix_toolchain`); `defaultOnSchemaCharacters` ceiling **146,870**. |
 | Skill budget | `packages/l5x/SKILL.md` body **15,938 / 16,000** characters. |
-| Starters | `optix_template` offers **two** starters, `arya-optix-ipc` and `arya-optix-panel`, both blank. The branded `arya-optix-app` starter was retired in this release. |
-| Optix toolchain on this host | ftx-mcp **1.0.9** installed at `C:\Users\KNPhu\ftx-mcp` (venv + two scheduled tasks with no triggers), service on `:8765`/`:8766`, CDP Chrome on `:9222`, bridge on `:8768`. The AryaAI-managed 1.0.7 install was removed. The plugin now starts the service on the first bridge call (unreleased batch below). |
+| Starters | `optix_template` offers **two** starters, `arya-optix-ipc` and `arya-optix-panel`, both blank. The branded `arya-optix-app` starter was retired in 0.106.0. |
+| Optix toolchain on this host | ftx-mcp **1.0.9** installed at `C:\Users\KNPhu\ftx-mcp` (venv + two scheduled tasks with no triggers), service on `:8765`/`:8766`, CDP Chrome on `:9222`, bridge on `:8768`. The AryaAI-managed 1.0.7 install was removed. The plugin starts the service on the first bridge call. |
 
-## Unreleased — the companion service starts on use, and the dependency page knows what is missing
+## 0.107.0 — what shipped
 
-`optix_service` (the 33rd Optix tool) plus a start-on-use hook in `OptixBridgeGateway.select`
-(`packages/optix/lib/index.js`): every bridge call first asks `packages/optix/lib/service.js` whether the
-`ftx-mcp` task is serving, and when it is registered and silent the plugin runs `Start-ScheduledTask` and
-waits for `/health` (45 s ceiling, 60 s verdict cache, 5 min backoff after a failed start). Nothing starts
-at boot; `optix_status`, `optix_template` and every file-only tool never start it; a failed start never
-fails the call it rode in on. `optix_status` now reports `service`, the preview chain carries a `service`
-link and the setup checklist a `service` step, so a silent bridge names the service as a suspect instead of
-leaving it invisible. New configuration: `serviceOnUse` (default on), `allowServiceStop` (default off),
-`serviceUrl`, `serviceTask`, `serviceRoot`, `serviceStartTimeoutMs`. The task is started, never rewritten:
-no trigger edits, no autostart, no install.
+**`optix_service` and start-on-use (`packages/optix/lib/service.js`)** — the 33rd Optix tool plus a hook in
+`OptixBridgeGateway.select`: every bridge call first asks whether the `ftx-mcp` task is serving, and when it is
+registered and silent the plugin runs `Start-ScheduledTask` and waits for `/health` (45 s ceiling, 60 s verdict
+cache, 5 min backoff after a failed start). Nothing starts at boot; `optix_status`, `optix_template` and every
+file-only tool never start it; a failed start never fails the call it rode in on. `optix_status` reports
+`service`, the preview chain carries a `service` link and the setup checklist a `service` step, so a silent
+bridge names the service as a suspect instead of leaving it invisible. New configuration: `serviceOnUse`
+(default on), `allowServiceStop` (default off), `serviceUrl`, `serviceTask`, `serviceRoot`,
+`serviceStartTimeoutMs`. The task is started, never rewritten: no trigger edits, no autostart, no install.
 
 Proved live on this host on 2026-11-30: with both tasks stopped, `optix_service status` and `optix_status`
 reported `up: false, installed: true` and left `/health` down; the next bridge call (`optix_read` map)
 started `ftx-mcp` and `ftx-mcp-chrome-cdp`, `/health` answered `1.0.9`, CDP answered `Chrome/158.0.8127.37`,
 and the call then failed only for its real reason (`No loaded bridge for project AryaShowcase`).
-`test/optix-service.spec.mjs` (12 specs) pins the contract with a fake scheduler, and the suite is 88 files
-green with the new spec attached.
+`test/optix-service.spec.mjs` (12 specs) pins the contract with a fake scheduler.
 
-## Unreleased — the dependency surface
-
-The question "does installing the plugin install Python and Tesseract?" had no answer in the product, so
-`packages/optix/lib/toolchain.js` now answers it three ways: `optix_toolchain` (the 34th Optix tool) reports
+**The dependency surface (`packages/optix/lib/toolchain.js`)** — "does installing the plugin install Python
+and Tesseract?" now has an answer in the product, three ways: `optix_toolchain` (the 34th Optix tool) reports
 Studio (required), the .NET 8 SDK, Tesseract and the companion service with state, version, what each enables
 and the one fixed command that installs it; the Optix row's settings page shows the same report as a
-**Status** panel with Install / Start / Stop / Recheck; and `package.spec.mjs` fails if `package.json` ever
+**Toolchain** panel with Install / Start / Stop / Recheck; and `package.spec.mjs` fails if `package.json` ever
 grows a lifecycle install script, so the payload cannot start installing things behind the engineer. Install
 runs only `winget install --id Microsoft.DotNet.SDK.8` or `--id UB-Mannheim.TesseractOCR`, only when `winget`
 exists (it does not on this bench, so the panel shows the manual step), and only when the new
 `toolchainInstall` switch is on. Studio and the companion service are never installed here and say so. The
 page talks to the host over `GET/POST /engineering/optix/toolchain` with a single-use token per page load, a
 same-origin check and a 405 guard, so a browser cannot start an install by itself.
+`test/optix-toolchain.spec.mjs` (11 specs) pins the report, the allowed commands, the refusals and the token
+gate. The suite is **89 files** green, `defaultOnTools` is 180 and the declared surface 205.
 
-`test/optix-toolchain.spec.mjs` (11 specs) pins the report, the allowed commands, the refusals and the route's
-token gate. `defaultOnTools` is 180 and the declared surface 205.
-
-Proved on this host on 2026-11-30 against the real probes: the report answered `ready: true` with Studio
-`1.8.1.27`, .NET `11.0.100`, Tesseract present and the service row `ready` at `1.0.9` (CDP `Chrome/158.0.8127.37`),
-and `winget` correctly reported absent — so both install buttons would show the manual step here rather than a
-button that fails. **Not proved: the panel itself has not been seen in a running host** (the installed payload
-is still 0.106.0 and the change policy keeps this tree off the live product), and no install was run.
+Proved on this host on 2026-11-30 against the real probes and in a running host: the report answered
+`ready: true` with Studio `1.8.1.27`, .NET `11.0.100`, Tesseract present and the service row `ready` at
+`1.0.9` (CDP `Chrome/158.0.8127.37`), and `winget` correctly reported absent — so both install buttons show
+the manual step here rather than a button that fails. The panel was then read in a live GUI (the packed
+0.107.0 payload installed into a copy of the dev profile, served on `127.0.0.1:53417`): four rows, all
+`Ready`, the correct `1.8.1.27` / `11.0.100` / `1.0.9` versions and the `·` separators intact — the live
+installed profile was not touched. **Not proved: an install was never run**, because nothing was missing on
+this bench.
 ## 0.106.0 — what shipped
 
 **Studio 5000 session review (`l5x`)** — `l5x_controller_identity` (CIP identity, no project, no ACD, no
@@ -90,10 +88,10 @@ checks. Edit surface 52 → 53 tools.
 
 | What | How | Result |
 | --- | --- | --- |
-| Whole suite | `pnpm test` on this host | **88 files, 0 failures**, 49.1 s (0.106.0: 87 files, 54.8 s) |
-| Packaging contract | `node scripts/check-package.mjs` | conforming, 23.1 MiB in 1040 files (0.106.0: 1039) |
+| Whole suite | `pnpm test` on this host | **89 files, 0 failures**, 50.9 s (0.106.0: 87 files, 54.8 s) |
+| Packaging contract | `node scripts/check-package.mjs` | conforming, 23.1 MiB in 1041 files (0.106.0: 1039) |
 | Payload assembly | `pnpm -r build` then `pnpm assemble` | 8 components + 1 viewer payload into `vendor/` |
-| Publish | `npm publish` | `0.106.0` accepted; the registry lagged a few minutes as usual |
+| Publish | `npm publish` | `0.107.0` accepted (5.3 MB, 1044 files, shasum `3d4fcce…`); the registry answered 404 for about nine minutes, then served it |
 | L5X suite | `packages/l5x/node_modules/.bin/vitest run --pool=threads` | 48 files, 605 tests pass |
 | Declaration tools against the real SDK | `prepareChangeSet` + `verifyOfflineL5x` on the session's `OeeController-upload.L5X` (5069-L320ER, 37.05) | offline build passed, `import_errors: 0`, `import_warnings: 0`; re-export read back the UDT, program, schedule and rung |
 | Optix surface | `node --import tsx test/optix-*.spec.mjs` (all 30) + `test/skill-engagement.spec.mjs` | all pass |
@@ -149,9 +147,10 @@ above. Its authoring scripts live outside the checkout, in
 
 ## Picking it up
 
-1. **Market catalogue.** If `node ../dsh-arya-market/scripts/release-plugin.mjs --skip-build --skip-tests` has
-   not been run yet, run it once `npm view @aryacode/dsh-engineering@0.106.0 version` answers; it records the
-   registry copy's sha256. Never hand-edit `data/arya-plugins.json`.
+1. **Market catalogue — done for 0.107.0.** `release-plugin.mjs --skip-build --skip-tests` recorded the
+   registry copy's sha256 and updated the catalogue branch. For the next batch, run it once
+   `npm view @aryacode/dsh-engineering@<version> version` answers. Never hand-edit
+   `data/arya-plugins.json`.
 2. **Fix the five bridge/tool defects above** in the bundle before the next Optix pass: the `bind` `raw_path`
    path should refuse instead of silently no-op'ing, `wire_event` should accept the documented field names (or
    the docs should change), `optix_bridge_edit` should surface `failed_op` in `report.errors`, and a screen
@@ -165,6 +164,10 @@ above. Its authoring scripts live outside the checkout, in
    — it is a better advert than any starter, and it is already proved end to end.
 5. `C:\Users\KNPhu\AryaCode\KonnectSuite\optix-scratch\.tmp-ftx-review\` is scratch (probe scripts, MCP helpers, screenshots, the gap analysis). Promote what is
    worth keeping into `scripts/` or `docs/port/`, then delete the folder.
-6. **The start-on-use batch is unreleased.** When the owner says ship: bump once (its entry sits under
-   `## [Unreleased]`), `pnpm test`, `pnpm -r build`, `pnpm assemble`, `pnpm publish`, tag `vX.Y.Z`, then the
-   market step. Versions are immutable; the registry lags minutes.
+6. **The next batch is empty.** 0.107.0 shipped the start-on-use service and the dependency surface; stage new
+   work under `## [Unreleased]`, and release in one batch when the owner says ship: bump once, `pnpm test`,
+   `pnpm -r build`, `pnpm assemble`, `pnpm publish`, tag `vX.Y.Z`, then the market step. Versions are
+   immutable; the registry lags minutes.
+7. **The board still carries repo-wide mojibake** — `CHANGELOG.md` has 1,242 `â€` sequences against 572 real
+   em dashes, and `packages/optix/SKILL.md` has 132 affected lines including its front matter. It predates
+   this work and wants its own cleanup commit.
