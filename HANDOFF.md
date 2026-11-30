@@ -1,16 +1,16 @@
 # Handoff
 
-Current state of this tree on 2026-11-30, at the **0.107.0** release. History belongs to
+Current state of this tree on 2026-11-30, at the **0.108.0** release. History belongs to
 [CHANGELOG.md](CHANGELOG.md), not here.
 
 ## Right now
 
 | | |
 | --- | --- |
-| Branch | `main`, HEAD `14945f5` ("Release 0.107.0: the dependency page and the service that starts on use"), tagged `v0.107.0`. |
-| Version | **0.107.0**, published 2026-11-30 to npm (`@aryacode/dsh-engineering@0.107.0`, 5.3 MB / 24.3 MB unpacked / 1044 files, shasum `3d4fcced8a1e536801bb026cbe095da7ed0693f9`). The catalogue records the registry copy's sha256 `59842cd55e04`. |
-| Release state | **Released, both steps.** npm serves 0.107.0 (about nine minutes of registry lag, no second publish), the `v*` tag workflow created the GitHub release with the 0.107.0 changelog section, and `release-plugin.mjs --skip-build --skip-tests` recorded the catalogue entry. `HANDOFF.md` itself landed in the follow-up commit below. |
-| Unreleased work | The three bundled installers, the service uninstall and the "stopped is not missing" copy — see below. Staged under `## [Unreleased]`; nothing bumped, tagged or published. |
+| Branch | `main`, HEAD `95a71e8` ("Release 0.108.0: installers for every Optix dependency"), tagged `v0.108.0`. |
+| Version | **0.108.0**, published 2026-11-30 to npm (`@aryacode/dsh-engineering@0.108.0`, 5.3 MB / 24.3 MB unpacked / 1048 files, shasum `a6fc434ec29344a922ae54512647c77a5f4e984b`). |
+| Release state | **Released, both steps.** npm serves 0.108.0, the `v0.108.0` tag workflow created the GitHub release, and `release-plugin.mjs --skip-build --skip-tests` recorded the catalogue entry. |
+| Unreleased work | None. Everything committed for 0.108.0 is released. |
 | Surface | **205 declared tools** (l5x 59, ftview 53, mwi 24, optix 34, migration 8, plc5 15, slc 10, engineering-resources 2), **180 default-on**. 9 rows. |
 | Generated reference | `docs/reference/tools.md` + `tools.json`: **171 tools** in 23 groups (the 34 vendored Optix tools are not generated). |
 | Context budget | `defaultOnTools` **180** (raised 2026-11-30 with `optix_service` and `optix_toolchain`); `defaultOnSchemaCharacters` ceiling **146,870**. |
@@ -18,7 +18,7 @@ Current state of this tree on 2026-11-30, at the **0.107.0** release. History be
 | Starters | `optix_template` offers **two** starters, `arya-optix-ipc` and `arya-optix-panel`, both blank. The branded `arya-optix-app` starter was retired in 0.106.0. |
 | Optix toolchain on this host | ftx-mcp **1.0.9** installed at `C:\Users\KNPhu\ftx-mcp` (venv + two scheduled tasks with no triggers), service on `:8765`/`:8766`, CDP Chrome on `:9222`, bridge on `:8768`. The AryaAI-managed 1.0.7 install was removed. The plugin starts the service on the first bridge call. |
 
-## Unreleased — every missing dependency has a button
+## 0.108.0 — every missing dependency has a button
 
 **The three installers (`packages/optix/toolchain/`)** — 0.107.0 could only install a dependency when the machine
 had `winget`, and it could never install the companion service at all. A box without App Installer (this one) got
