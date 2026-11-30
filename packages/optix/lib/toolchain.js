@@ -57,7 +57,7 @@ function stripAnsi(text) {
 /** The last part of an installer log, which is where the failure lives. */
 function tail(text) {
 	const clean = stripAnsi(text).trim();
-	return clean.length <= OUTPUT_TAIL ? clean : `â€¦${clean.slice(-OUTPUT_TAIL)}`;
+	return clean.length <= OUTPUT_TAIL ? clean : `…${clean.slice(-OUTPUT_TAIL)}`;
 }
 
 /**
@@ -240,7 +240,7 @@ export async function toolchainReport(settings, { signal, refresh = false, servi
 		action: "none",
 		detail: newestStudio === undefined
 			? "Not installed here. Install FactoryTalk Optix 1.8.1 from Rockwell with the account that owns the licence, then press Recheck."
-			: `${newestStudio.studio_exe} Â· ${studio.length === 1 ? "one install" : `${studio.length} installs`} found`,
+			: `${newestStudio.studio_exe} · ${studio.length === 1 ? "one install" : `${studio.length} installs`} found`,
 	}));
 	needs.push(row("dotnet", {
 		title: ".NET 8 SDK",
@@ -262,7 +262,7 @@ export async function toolchainReport(settings, { signal, refresh = false, servi
 		installable: !tesseractPresent && tesseractPlan.command.length > 0,
 		action: tesseractPresent || tesseractPlan.command.length === 0 ? "none" : "install",
 		detail: tesseractPresent
-			? `${ocr.installed === true ? ocr.executable : ocr.discovered}${ocr.traineddata === true ? "" : ` Â· ${String(ocr.language ?? "eng")}.traineddata missing in ${String(ocr.tessdata ?? "")}`}`
+			? `${ocr.installed === true ? ocr.executable : ocr.discovered}${ocr.traineddata === true ? "" : ` · ${String(ocr.language ?? "eng")}.traineddata missing in ${String(ocr.tessdata ?? "")}`}`
 			: "Not installed here.",
 		caveat: tesseractPresent || tesseractPlan.command.length > 0 ? "" : tesseractPlan.caveat,
 	}));
@@ -279,7 +279,7 @@ export async function toolchainReport(settings, { signal, refresh = false, servi
 		installable: false,
 		action: serviceInstalled && !serviceUp ? "start" : "none",
 		detail: serviceUp
-			? `Answering ${String(serviceState?.url ?? settings.serviceUrl)} Â· started on use by the first bridge call`
+			? `Answering ${String(serviceState?.url ?? settings.serviceUrl)} · started on use by the first bridge call`
 			: serviceInstalled
 				? `Installed at ${String(serviceState?.root ?? "")}, stopped. Start it here or let the next bridge call start it.`
 				: `Not installed. Optional: the upstream installer at ${SERVICE_UPSTREAM} sets up Python, the venv and the two scheduled tasks.`,
