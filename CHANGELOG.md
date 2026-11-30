@@ -1,5 +1,19 @@
 ## [Unreleased]
 
+### Fixed
+
+- **A .NET SDK installed for the current user is seen without restarting, and a failed install no longer looks
+  like a fresh one.** The owner installed the SDK from the panel on a machine with no winget, the installer
+  written by this bundle reported success, and the panel still showed **Missing** with an Install button,
+  because the check asked only the `dotnet` on `PATH` and a PATH change reaches only new processes. `dotnetSdk`
+  now tries `DOTNET_ROOT`, `%LOCALAPPDATA%\Microsoft\dotnet`, `%ProgramFiles%\dotnet` and then `PATH`, in that
+  order, and reports the executable it found so `optix_build` compiles with the same one. The service row had
+  the same shape from a 60 s verdict cache: it could still offer Install right after a successful install, so
+  an action now re-probes (`service.state(signal, { refresh: true })`) and the panel re-renders the fresh
+  verdict. A failed install says so in the row instead of inviting a second attempt, `install-dotnet.ps1`
+  prints nothing about a download it will not make, and `install-ftx-mcp.ps1` reuses a venv already at the
+  pinned version rather than downloading again. No tool count changes.
+
 ## 0.108.0 — 2026-11-30
 
 ### Added

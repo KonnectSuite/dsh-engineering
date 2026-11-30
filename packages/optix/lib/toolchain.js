@@ -319,7 +319,10 @@ export async function toolchainReport(settings, { signal, refresh = false, servi
 		studio: probe.studio ?? (() => studioInstalls()),
 		dotnet: probe.dotnet ?? (() => dotnetSdk({ refresh })),
 		tesseract: probe.tesseract ?? (() => ocrProbe(settings.ocr)),
-		service: probe.service ?? (() => (service === undefined ? Promise.resolve({ installed: false, up: false, reason: "no_service_handle" }) : service.state(signal))),
+		// A refresh must reach the service verdict too: its probe is cached for a
+		// minute, and a cached "not installed" right after an install leaves the
+		// Install button on screen for a service that is already running.
+		service: probe.service ?? (() => (service === undefined ? Promise.resolve({ installed: false, up: false, reason: "no_service_handle" }) : service.state(signal, { refresh }))),
 	};
 	const [installs, sdk, ocr, serviceState] = await Promise.all([
 		look.studio(),
@@ -463,6 +466,8 @@ export async function toolchainAction(settings, { action = "recheck", need = "",
 			: await runScript(plan.script, [], signal);
 		const report = await toolchainReport(settings, { signal, refresh: true, service, probe });
 		const state = report.needs.find((entry) => entry.id === need)?.state ?? "missing";
+		// An installer that finished is not a failure just because this process
+		// cannot see the result yet: a PATH change reaches new processes only.
 		return {
 			action,
 			need,
@@ -470,7 +475,11 @@ export async function toolchainAction(settings, { action = "recheck", need = "",
 			state,
 			command: plan.display,
 			output_tail: tail(result.output),
-			caveat: state === "ready" ? "" : `${plan.caveat} The installer exited ${result.code === 0 ? "successfully but the need is still missing" : `with ${result.code}`}.`,
+			caveat: state === "ready"
+				? ""
+				: result.code !== 0
+					? `${plan.caveat} The installer exited with ${result.code}; read the output above.`
+					: `${plan.caveat} The installer finished, but this process still reports the need as missing. A PATH change reaches only new processes: restart AryaCode and press Recheck.`,
 			report,
 		};
 	}

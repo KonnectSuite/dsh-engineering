@@ -619,10 +619,11 @@ export function createService(settings, options = {}) {
 		/**
 		 * The cached verdict, or a fresh detection when nothing has run yet. Never starts.
 		 * @param signal - Caller cancellation.
+		 * @param options - `refresh` ignores the cache, for a caller that just changed the service.
 		 * @returns The report.
 		 */
-		async report(signal) {
-			if (last !== null && now() - last.at < cacheMs) return last.verdict;
+		async report(signal, { refresh = false } = {}) {
+			if (!refresh && last !== null && now() - last.at < cacheMs) return last.verdict;
 			const verdict = await detect(signal).catch((error) => ({
 				url,
 				up: false,
@@ -750,10 +751,11 @@ export function createService(settings, options = {}) {
 		/**
 		 * The state the diagnostics tools read: never starts, never throws.
 		 * @param signal - Caller cancellation.
+		 * @param options - `refresh` ignores the cached verdict.
 		 * @returns The cached or freshly detected report plus the CDP endpoint.
 		 */
-		async state(signal) {
-			const report = await this.report(signal);
+		async state(signal, options = {}) {
+			const report = await this.report(signal, options);
 			return {
 				...report,
 				cdp: await cdpState()

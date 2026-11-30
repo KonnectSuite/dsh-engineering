@@ -268,3 +268,21 @@ test('a token is single use, and an unknown need is refused after it is spent', 
   await route.handler(requestFor('POST', { action: 'recheck' }, { 'x-engineering-token': token }), replay)
   assert.equal(replay.status, 403, 'the token was consumed by the first post')
 })
+
+test('a post-install recheck asks the service for a fresh verdict, not the cached one', async () => {
+  // The owner's second report: an install landed, the panel kept showing Install, and pressing
+  // it started the service instead. The report a POST returns must bypass the verdict cache.
+  const seen = []
+  const service = {
+    state: async (_signal, options) => {
+      seen.push(options ?? {})
+      return { installed: true, up: true, version: '1.0.9', url: 'http://127.0.0.1:8765', root: 'C:\\ftx-mcp' }
+    }
+  }
+  const stale = await toolchainReport(settingsFor(), { service, probe: { ...allReady, service: undefined } })
+  assert.equal(stale.needs.find(need => need.id === 'service').state, 'ready')
+  assert.equal(seen.length, 1)
+  assert.equal(seen[0].refresh, false, 'a plain report may use the cache')
+  await toolchainReport(settingsFor(), { service, refresh: true, probe: { ...allReady, service: undefined } })
+  assert.equal(seen[1].refresh, true, 'a report that follows an action asks for a fresh verdict')
+})

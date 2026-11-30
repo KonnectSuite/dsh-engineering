@@ -84,29 +84,64 @@ export async function studioInstall() {
 }
 
 /**
+ * Where a .NET SDK lands on Windows, in the order the installer writes them.
+ *
+ * `dotnet` on PATH is the first place to ask, but it is not the only one: the
+ * installer this bundle ships writes a per-user SDK under
+ * `%LOCALAPPDATA%\Microsoft\dotnet`, and a host process that was already running
+ * when that PATH entry was appended never sees it. Measured 2026-11-30: an
+ * install reported `8.0.428` in `C:\Users\<user>\AppData\Local\Microsoft\dotnet`
+ * while the panel still read "No SDK answered `dotnet --list-sdks`".
+ * @returns The absolute `dotnet.exe` candidates, outermost first.
+ */
+export function dotnetCandidates(env = process.env) {
+	const candidates = [];
+	if (String(env.DOTNET_ROOT ?? "") !== "") candidates.push(join(env.DOTNET_ROOT, "dotnet.exe"));
+	if (String(env.LOCALAPPDATA ?? "") !== "") candidates.push(join(env.LOCALAPPDATA, "Microsoft", "dotnet", "dotnet.exe"));
+	if (String(env.ProgramFiles ?? "") !== "") candidates.push(join(env.ProgramFiles, "dotnet", "dotnet.exe"));
+	// `dotnet` alone last, so a PATH entry wins only when no known root answers.
+	candidates.push("dotnet");
+	return candidates;
+}
+
+/**
  * The .NET SDK a compile check runs with.
  *
  * `dotnet --list-sdks` is the honest probe: the runtime alone cannot build. The answer is
- * cached for the life of the process because an install does not change mid-session.
+ * cached for the life of the process because an install does not change mid-session -
+ * except after an install, which passes `refresh`.
  */
 let sdkCache;
 export function dotnetSdk({ refresh = false } = {}) {
 	if (sdkCache !== undefined && !refresh) return Promise.resolve(sdkCache);
-	return new Promise((resolve) => {
-		execFile("dotnet", ["--list-sdks"], { timeout: 20_000, windowsHide: true }, (error, stdout) => {
+	const candidates = dotnetCandidates();
+	const attempt = (index) => new Promise((resolve) => {
+		const command = candidates[index];
+		execFile(command, ["--list-sdks"], { timeout: 20_000, windowsHide: true }, (error, stdout) => {
 			const sdks = String(stdout ?? "")
 				.split("\n")
 				.map((line) => line.trim())
 				.filter((line) => /^\d+\.\d+\.\d+/u.test(line))
 				.map((line) => line.split(/\s+/u)[0]);
-			sdkCache = {
-				available: error === null && sdks.length > 0,
-				sdks,
-				error: error === null ? "" : String(error.message ?? error)
-			};
-			resolve(sdkCache);
+			if (error === null && sdks.length > 0) {
+				sdkCache = { available: true, sdks, error: "", executable: command };
+				resolve(sdkCache);
+				return;
+			}
+			if (index + 1 >= candidates.length) {
+				sdkCache = {
+					available: false,
+					sdks: [],
+					error: error === null ? "" : String(error.message ?? error),
+					executable: ""
+				};
+				resolve(sdkCache);
+				return;
+			}
+			resolve(attempt(index + 1));
 		});
 	});
+	return attempt(0);
 }
 
 /** Every assembly file in one module directory, newest version of each module. */
@@ -367,12 +402,13 @@ export async function initNetSolution(root, { dryRun = false, force = false, ins
  * One `dotnet build` of a copied solution.
  * @param target - `.sln` or `.csproj` inside the scratch copy.
  * @param scratch - Folder the copy lives in, for reporting a relative path.
+ * @param executable - The `dotnet` the probe found, so a per-user SDK builds too.
  */
-function runDotnet(target, scratch) {
+function runDotnet(target, scratch, executable = "dotnet") {
 	return new Promise((resolveBuild) => {
 		const started = Date.now();
 		execFile(
-			"dotnet",
+			executable,
 			["build", target, "-v", "m", "--nologo"],
 			{ timeout: BUILD_TIMEOUT_MS, windowsHide: true, cwd: dirname(target), maxBuffer: 16 * 1024 * 1024 },
 			(error, stdout, stderr) => {
@@ -474,7 +510,7 @@ export async function checkBuild(root, { keep = false, refreshSdk = false } = {}
 	try {
 		await copySolution(source, copied);
 		const relativeTarget = join(copied, relative(dirname(csproj), target));
-		const result = await runDotnet(relativeTarget, scratch);
+		const result = await runDotnet(relativeTarget, scratch, sdk.executable === "" ? "dotnet" : sdk.executable);
 		const collisions = await generatedTypeCollisions(root);
 		const shadowing = collisions.collisions.length > 0 || collisions.duplicates.length > 0;
 		return {

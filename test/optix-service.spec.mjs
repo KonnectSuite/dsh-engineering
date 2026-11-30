@@ -277,6 +277,29 @@ test('ensure never throws when the probe and the scheduler both fail', async () 
   }
 })
 
+test('a fresh report ignores the cached verdict, so an install stops showing as missing', async () => {
+  // The owner's report: the panel said Not installed with an Install button right after a
+  // successful install. The verdict cache was 60 s wide, so the row kept the verdict from
+  // before the install. A caller that just changed the service asks for `refresh`.
+  const home = await emptyHome()
+  try {
+    let up = false
+    const service = createService(settingsFor(), {
+      run: fakeRun({ registered: true, state: 'Running' }),
+      probe: async () => (up ? { up: true, health: { ok: true, version: '1.0.9' } } : { up: false }),
+      env: {},
+      home
+    })
+    assert.equal((await service.report()).up, false)
+    up = true
+    assert.equal((await service.report()).up, false, 'the cache still answers from before the install')
+    assert.equal((await service.report(undefined, { refresh: true })).up, true, 'refresh sees the install that just happened')
+    assert.equal((await service.state(undefined, { refresh: true })).up, true, 'state forwards the option')
+  } finally {
+    await rm(home, { recursive: true, force: true })
+  }
+})
+
 test('start-on-use runs the task and never rewrites it', async () => {
   const home = await emptyHome()
   try {

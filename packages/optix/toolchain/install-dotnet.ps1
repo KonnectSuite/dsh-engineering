@@ -43,11 +43,24 @@ function Test-Sdk8OnPath {
     }
 }
 
-Write-Line "Installing the .NET SDK $Channel for the current user."
-Write-Line "  source:  $source"
-Write-Line "  target:  $InstallDir"
-Write-Line "  writes:  the SDK tree, and a user-scope PATH entry pointing at it"
-Write-Line "  needs:   network access to dot.net and the Microsoft download CDN"
+# A machine-wide SDK (Program Files\dotnet) or one this script installed earlier
+# counts too: asking PATH alone re-installs a second copy, which is what happened
+# on 2026-11-30 when a host process had no dotnet on PATH.
+function Find-Sdk8Here {
+    $roots = @()
+    if ($env:ProgramFiles) { $roots += (Join-Path $env:ProgramFiles 'dotnet') }
+    if (${env:ProgramFiles(x86)}) { $roots += (Join-Path ${env:ProgramFiles(x86)} 'dotnet') }
+    if ($env:DOTNET_ROOT) { $roots += $env:DOTNET_ROOT }
+    foreach ($root in $roots) {
+        $exe = Join-Path $root 'dotnet.exe'
+        if (-not (Test-Path $exe)) { continue }
+        try {
+            $sdks = & $exe --list-sdks 2>$null
+            if ($sdks | Where-Object { $_ -match '^8\.' }) { return $exe }
+        } catch { }
+    }
+    return ''
+}
 
 if (Test-Path $dotnetExe) {
     Write-Line "OK: an SDK is already installed at $dotnetExe; nothing to do."
@@ -61,6 +74,21 @@ if (Test-Sdk8OnPath) {
     try { Write-Line (& $dotnet.Source --list-sdks 2>$null) } catch { }
     exit 0
 }
+
+$existing = Find-Sdk8Here
+if ($existing -ne '') {
+    Write-Line "OK: SDK 8 is already installed at $existing; nothing to do."
+    try { Write-Line (& $existing --list-sdks 2>$null) } catch { }
+    exit 0
+}
+
+# Only print the plan when there is something to do: a run that finds an SDK
+# should say so first, not describe a download it will not make.
+Write-Line "Installing the .NET SDK $Channel for the current user."
+Write-Line "  source:  $source"
+Write-Line "  target:  $InstallDir"
+Write-Line "  writes:  the SDK tree, and a user-scope PATH entry pointing at it"
+Write-Line "  needs:   network access to dot.net and the Microsoft download CDN"
 
 if ($DryRun) {
     Write-Line "DRY RUN: would download $source, then run it with -Channel $Channel -InstallDir $InstallDir -NoPath."

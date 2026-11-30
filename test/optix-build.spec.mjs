@@ -14,6 +14,7 @@ import test from 'node:test'
 import {
   buildState,
   checkBuild,
+  dotnetCandidates,
   dotnetSdk,
   initNetSolution,
   readReferences,
@@ -219,6 +220,28 @@ test('buildState answers never_built, built and stale from the DLL against the n
   const stale = await buildState(folder)
   assert.equal(stale.state, 'stale')
   assert.match(stale.next, /save and build in Studio|optix_build action build/u)
+})
+
+test('the SDK probe looks where a per-user install lands, not only on PATH', () => {
+  // Measured 2026-11-30: the panel's .NET installer wrote the SDK to
+  // %LOCALAPPDATA%\Microsoft\dotnet, the installer reported success, and the row still said
+  // "Missing" because the probe ran `dotnet` from PATH - which a running process does not
+  // gain. The known roots are tried before PATH, and DOTNET_ROOT wins over every guess.
+  assert.deepEqual(
+    dotnetCandidates({ DOTNET_ROOT: 'D:\\root', LOCALAPPDATA: 'C:\\Users\\probe\\AppData\\Local', ProgramFiles: 'C:\\Program Files' }),
+    [
+      'D:\\root\\dotnet.exe',
+      'C:\\Users\\probe\\AppData\\Local\\Microsoft\\dotnet\\dotnet.exe',
+      'C:\\Program Files\\dotnet\\dotnet.exe',
+      'dotnet',
+    ]
+  )
+  assert.deepEqual(dotnetCandidates({}), ['dotnet'], 'a bare environment still asks PATH and nothing else')
+  assert.deepEqual(
+    dotnetCandidates({ ProgramFiles: 'C:\\Program Files' }),
+    ['C:\\Program Files\\dotnet\\dotnet.exe', 'dotnet'],
+    'a missing variable contributes no candidate'
+  )
 })
 
 test('checkBuild compiles a copy and leaves the project untouched', async (t) => {

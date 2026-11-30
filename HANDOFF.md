@@ -10,13 +10,41 @@ Current state of this tree on 2026-11-30, at the **0.108.0** release. History be
 | Branch | `main`, HEAD `95a71e8` ("Release 0.108.0: installers for every Optix dependency"), tagged `v0.108.0`. |
 | Version | **0.108.0**, published 2026-11-30 to npm (`@aryacode/dsh-engineering@0.108.0`, 5.3 MB / 24.3 MB unpacked / 1048 files, shasum `a6fc434ec29344a922ae54512647c77a5f4e984b`). |
 | Release state | **Released, both steps.** npm serves 0.108.0 (shasum `a6fc434e`; the registry took **29 minutes** to answer after `npm publish` printed the version, against nine for 0.107.0), the `v0.108.0` tag workflow created the GitHub release, and `release-plugin.mjs --skip-build --skip-tests` recorded the catalogue entry with the registry copy's sha256 `d9ad96aa180d`. |
-| Unreleased work | None. Everything committed for 0.108.0 is released. |
+| Unreleased work | **The two defects the owner found in 0.108.0**, fixed and tested under `## [Unreleased]`: a per-user .NET SDK the installer wrote was invisible to a running host, and a service row could keep offering Install after its install landed. Not committed, not published. |
 | Surface | **205 declared tools** (l5x 59, ftview 53, mwi 24, optix 34, migration 8, plc5 15, slc 10, engineering-resources 2), **180 default-on**. 9 rows. |
 | Generated reference | `docs/reference/tools.md` + `tools.json`: **171 tools** in 23 groups (the 34 vendored Optix tools are not generated). |
 | Context budget | `defaultOnTools` **180** (raised 2026-11-30 with `optix_service` and `optix_toolchain`); `defaultOnSchemaCharacters` ceiling **146,870**. |
 | Skill budget | `packages/l5x/SKILL.md` body **15,938 / 16,000** characters. |
 | Starters | `optix_template` offers **two** starters, `arya-optix-ipc` and `arya-optix-panel`, both blank. The branded `arya-optix-app` starter was retired in 0.106.0. |
 | Optix toolchain on this host | ftx-mcp **1.0.9** installed at `C:\Users\KNPhu\ftx-mcp` (venv + two scheduled tasks with no triggers), service on `:8765`/`:8766`, CDP Chrome on `:9222`, bridge on `:8768`. The AryaAI-managed 1.0.7 install was removed. The plugin starts the service on the first bridge call. |
+
+## Unreleased — the two defects the owner found in 0.108.0
+
+Both came from a real session on a second machine (user `kphung`) minutes after 0.108.0 was published:
+
+| Report | `Current` | Target |
+| --- | --- | --- |
+| "'i get this message attempting to install the .net sdk" — the row said **Missing** with an Install button, and the installer answered `OK: SDK 8 is already installed at C:\Users\kphung\AppData\Local\Microsoft\dotnet\dotnet.exe` | `/fail` | `/pass` |
+| "the companion service is installed. the install button still shows. when i press it, it starts the service" | `/fail` | `/pass` |
+
+- **Per-user SDK:** `dotnetSdk()` asked only the `dotnet` on `PATH`; the installer writes
+  `%LOCALAPPDATA%\Microsoft\dotnet`, and a PATH change reaches only new processes. It now walks
+  `dotnetCandidates()` — `DOTNET_ROOT`, `%LOCALAPPDATA%\Microsoft\dotnet`, `%ProgramFiles%\dotnet`, then
+  `PATH` — returns the `executable` it found, and `checkBuild` compiles with that one.
+- **Stale verdict:** the service row was served from a 60 s verdict cache, so a successful install could still
+  render `not_installed` with an Install button, and pressing it started the service instead. Every action now
+  re-probes (`service.state(signal, { refresh: true })`), and the panel re-renders the fresh verdict.
+- **Copy:** a failed install no longer reads as an invitation to try again ("The installer finished, but this
+  process still reports the need as missing. A PATH change reaches only new processes: restart AryaCode and
+  press Recheck"), `install-dotnet.ps1` prints nothing about a download it will not make, and
+  `install-ftx-mcp.ps1` reuses a venv already at the pinned version instead of downloading again.
+
+Verified: `test/optix-build.spec.mjs` ("the SDK probe looks where a per-user install lands, not only on
+PATH"), `test/optix-service.spec.mjs` ("a fresh report ignores the cached verdict, so an install stops
+showing as missing"), `test/optix-toolchain.spec.mjs` ("a post-install recheck asks the service for a fresh
+verdict, not the cached one"), and live on the Dev AryaCode host: the service row was `Stopped`, pressing
+**Start** flipped it to `Ready / 1.0.9` without a manual Recheck, and the summary line became "Every
+dependency is present. Nothing to install."
 
 ## 0.108.0 — every missing dependency has a button
 

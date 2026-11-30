@@ -122,12 +122,18 @@ if (-not (Test-Path $venvDir)) {
     Write-Line "Reusing the virtual environment at $venvDir."
 }
 
-Write-Line "Installing $package ..."
-& $venvPython -m pip install --disable-pip-version-check --upgrade $package
-if ($LASTEXITCODE -ne 0) { throw "pip install exited with $LASTEXITCODE" }
-
+# Already at the pinned version? Then this run is a repair, not an install: skip
+# the network entirely and go straight to the task and the start.
 $reported = (& $venvPython -c "import service;print(getattr(service, '__version__', 'unknown'))" 2>$null | Select-Object -First 1)
-Write-Line "Installed service version: $reported"
+if ([string]$reported -eq [string]$Version) {
+    Write-Line "ftx-mcp $reported is already installed in $venvDir; not downloading again."
+} else {
+    Write-Line "Installing $package ..."
+    & $venvPython -m pip install --disable-pip-version-check --upgrade $package
+    if ($LASTEXITCODE -ne 0) { throw "pip install exited with $LASTEXITCODE" }
+    $reported = (& $venvPython -c "import service;print(getattr(service, '__version__', 'unknown'))" 2>$null | Select-Object -First 1)
+    Write-Line "Installed service version: $reported"
+}
 
 # Register the task the same way upstream does: interactivity is required (the
 # service drives the desktop session for capture and save automation), and the
