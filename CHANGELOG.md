@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## 0.108.0 — 2026-11-30
+
 ### Added
 
 - **Every missing Optix dependency can be installed from the plugin now, including the companion service.**
