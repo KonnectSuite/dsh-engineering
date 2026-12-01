@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## 0.109.0 — 2026-11-30
+
 ### Added
 
 - **Two real Rockwell applications ship as reference, and `optix_reference` searches them beside the NetLogic
