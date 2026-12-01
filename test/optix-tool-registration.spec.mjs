@@ -43,6 +43,7 @@ const EXPECTED_TOOLS = [
   'optix_svg',
   'optix_template',
   'optix_toolchain',
+  'optix_reference',
   'optix_ui',
   'optix_validate_expression',
 ]

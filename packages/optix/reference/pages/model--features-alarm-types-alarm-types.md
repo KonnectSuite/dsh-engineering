@@ -1,0 +1,143 @@
+# Nodes/AlarmTypes/AlarmTypes.yaml (subsystem)
+
+- Demo: `FeaturesDemo2` (FactoryTalk-Optix/FeaturesDemo2@main, MIT)
+- Source: `Nodes/AlarmTypes/AlarmTypes.yaml`
+- Archive sha256 `b77694d76a629ed0...`
+
+
+- Root: `(file)` (FolderType)
+- Nodes: 39
+- Most common types: PropertyType 23, HasTrueSubState 4, ConditionVariableType 3, TwoStateVariableType 3, BaseDataVariableType 1, OffNormalAlarmType 1
+
+```yaml
+Name: AlarmTypes
+Type: FolderType
+Children:
+- Name: AlarmType_DigitalAlarmWithAreaType
+  Supertype: OffNormalAlarmType
+  DisplayName: {"NamespaceIndex":8,"TextId":"DigitalAlarmWithAreaType"}
+  Children:
+  - Name: NormalState
+    Type: PropertyType
+    DataType: NodeId
+  - Name: ActiveState
+    Type: TwoStateVariableType
+    DataType: LocalizedText
+    Children:
+    - Name: Id
+      Type: PropertyType
+      DataType: Boolean
+  - Name: InputNode
+    Type: PropertyType
+    DataType: NodeId
+  - Name: SuppressedOrShelved
+    Type: PropertyType
+    DataType: Boolean
+  - Name: AckedState
+    Type: TwoStateVariableType
+    DataType: LocalizedText
+    Children:
+    - Name: Id
+      Type: PropertyType
+      DataType: Boolean
+  - Class: Reference
+    Target: ns=0;i=9111
+    Direction: Forward
+  - Name: ConditionClassId
+    Type: PropertyType
+    DataType: NodeId
+  - Name: ConditionClassName
+    Type: PropertyType
+    DataType: LocalizedText
+  - Name: ConditionName
+    Type: PropertyType
+    DataType: String
+  - Name: BranchId
+    Type: PropertyType
+    DataType: NodeId
+  - Name: Retain
+    Type: PropertyType
+    DataType: Boolean
+  - Name: EnabledState
+    Type: TwoStateVariableType
+    DataType: LocalizedText
+    Children:
+    - Name: Id
+      Type: PropertyType
+      DataType: Boolean
+    - Class: Reference
+      Type: HasTrueSubState
+      Target: ns=0;i=9160
+    - Class: Reference
+      Type: HasTrueSubState
+      Target: ns=0;i=9093
+    - Class: Reference
+      Type: HasTrueSubState
+      Target: ns=0;i=9160
+    - Class: Reference
+      Type: HasTrueSubState
+      Target: ns=0;i=9093
+  - Name: Quality
+    Type: ConditionVariableType
+    DataType: StatusCode
+    Children:
+    - Name: SourceTimestamp
+      Type: PropertyType
+      DataType: UtcTime
+  - Name: LastSeverity
+    Type: ConditionVariableType
+    DataType: UInt16
+    Children:
+    - Name: SourceTimestamp
+      Type: PropertyType
+      DataType: UtcTime
+  - Name: Comment
+    Type: ConditionVariableType
+    DataType: LocalizedText
+    Children:
+    - Name: SourceTimestamp
+      Type: PropertyType
+      DataType: UtcTime
+  - Name: ClientUserId
+    Type: PropertyType
+    DataType: String
+    ReferenceType: HasComponent
+  - Class: Reference
+    Target: ns=0;i=9027
+    Direction: Forward
+  - Class: Reference
+    Target: ns=0;i=9028
+    Direction: Forward
+  - Class: Reference
+    Target: ns=0;i=9029
+    Direction: Forward
+  - Name: EventId
+    Type: PropertyType
+    DataType: ByteString
+  - Name: EventType
+    Type: PropertyType
+    DataType: NodeId
+  - Name: SourceNode
+    Type: PropertyType
+    DataType: NodeId
+  - Name: SourceName
+    Type: PropertyType
+    DataType: String
+  - Name: Time
+    Type: PropertyType
+    DataType: UtcTime
+  - Name: ReceiveTime
+    Type: PropertyType
+    DataType: UtcTime
+  - Name: Message
+    Type: PropertyType
+    DataType: LocalizedText
+  - Name: Severity
+    Type: PropertyType
+    DataType: UInt16
+  - Name: Area
+    Type: BaseDataVariableType
+    DataType: String
+    Value: "0"
+```
+

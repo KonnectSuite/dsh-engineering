@@ -804,6 +804,35 @@
       "sha256": "955873619b3edf19c03104013a7e6d7b34bcd37cf6f047a56341663b9f0a79ef"
     },
     {
+      "id": "optix-alarm-banner-and-grid",
+      "title": "An alarm banner and an alarm grid, as the demo wires them",
+      "domain": "optix",
+      "level": "practitioner",
+      "basis": [
+        "read from FeaturesDemo2 AlarmBannerLogic.cs and the Alarms screens",
+        "2026-11-30"
+      ],
+      "tags": [
+        "alarms",
+        "banner",
+        "grid",
+        "acknowledgement",
+        "alarm-types",
+        "netlogic"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-BAN-01",
+        "OPTIX-BAN-02",
+        "OPTIX-BAN-03"
+      ],
+      "words": 359,
+      "bytes": 2637,
+      "sha256": "ae5984bfb52bd4ac8690d3148692adc32783bb768d0eef35dc39f9f3e79fed7b"
+    },
+    {
       "id": "optix-alarm-object-model",
       "title": "An alarm is a model object, not a red lamp",
       "domain": "optix",
@@ -964,6 +993,40 @@
       "sha256": "a91e8e7127dcd139ec63c112b87752e7b651b31f6e5e61bf13f02084342de186"
     },
     {
+      "id": "optix-demo-reference-map",
+      "title": "Read the vendored demo applications before inventing a pattern",
+      "domain": "optix",
+      "level": "practitioner",
+      "basis": [
+        "generated from FactoryTalk-Optix/SMT_Demo@main and FactoryTalk-Optix/FeaturesDemo2@main",
+        "2026-11-30"
+      ],
+      "tags": [
+        "reference",
+        "demos",
+        "netlogic",
+        "screens",
+        "style",
+        "alarms",
+        "recipes",
+        "mqtt",
+        "users"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-DEMO-01",
+        "OPTIX-DEMO-02",
+        "OPTIX-DEMO-03",
+        "OPTIX-DEMO-04",
+        "OPTIX-DEMO-05"
+      ],
+      "words": 602,
+      "bytes": 4345,
+      "sha256": "a30d6f75694c35b266cf7b1ddf766a2998f80b4e90e47d0ed1b1bc9021fdc230"
+    },
+    {
       "id": "optix-design-resources",
       "title": "The official sample projects as a design reference",
       "domain": "optix",
@@ -990,6 +1053,36 @@
       "words": 577,
       "bytes": 4819,
       "sha256": "9e78e4a945bda841241c5822e341c3a74179cf60277c1e84d534c1db6693fdba"
+    },
+    {
+      "id": "optix-equipment-types-and-behaviors",
+      "title": "Equipment types, behaviour classes and instances, as the demo builds them",
+      "domain": "optix",
+      "level": "specialist",
+      "basis": [
+        "read from FeaturesDemo2 Types/ObjectTypes and ProjectFiles/NetSolution",
+        "2026-11-30"
+      ],
+      "tags": [
+        "object-oriented",
+        "types",
+        "behaviours",
+        "instances",
+        "model",
+        "netlogic"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-EQP-01",
+        "OPTIX-EQP-02",
+        "OPTIX-EQP-03",
+        "OPTIX-EQP-04"
+      ],
+      "words": 430,
+      "bytes": 3502,
+      "sha256": "a914ea5feee7252f1116e3fb4df31531da97ee9ba7a19d0f8d69244ef09d2cd7"
     },
     {
       "id": "optix-images-and-svg",
@@ -1076,6 +1169,35 @@
       "words": 880,
       "bytes": 7139,
       "sha256": "f9e0878561149a469834a1a8bb270b7300fe654e122bf23dced3a545385af482"
+    },
+    {
+      "id": "optix-mqtt-and-simulators",
+      "title": "MQTT publisher, subscriber and the simulation switch the demos use",
+      "domain": "optix",
+      "level": "specialist",
+      "basis": [
+        "read from SMT_Demo MQTT classes and EnableSimulations",
+        "2026-11-30"
+      ],
+      "tags": [
+        "mqtt",
+        "broker",
+        "publisher",
+        "subscriber",
+        "simulation",
+        "demo"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-MQT-01",
+        "OPTIX-MQT-02",
+        "OPTIX-MQT-03"
+      ],
+      "words": 319,
+      "bytes": 2425,
+      "sha256": "87edb78defb6301c8b6180f27ff3643885f2324b32e773f29bb93121f779e574"
     },
     {
       "id": "optix-navigation-patterns",
@@ -1272,6 +1394,36 @@
       "words": 882,
       "bytes": 6856,
       "sha256": "8f43676aaaf3269f6705109238424d097c669e0b8f725a970eb5040e318d815f"
+    },
+    {
+      "id": "optix-recipe-controller-shape",
+      "title": "A recipe controller against a store, in the shape the demo uses",
+      "domain": "optix",
+      "level": "specialist",
+      "basis": [
+        "read from FeaturesDemo2 RecipeController.cs and DataStores",
+        "2026-11-30"
+      ],
+      "tags": [
+        "recipe",
+        "store",
+        "database",
+        "netlogic",
+        "datagrid",
+        "forms"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-RCS-01",
+        "OPTIX-RCS-02",
+        "OPTIX-RCS-03",
+        "OPTIX-RCS-04"
+      ],
+      "words": 432,
+      "bytes": 3151,
+      "sha256": "aa28d876289e51baef1d891cce2f48592fcff8ad5fc2b2342b81ee0c0ee3e4ba"
     },
     {
       "id": "optix-recipes-and-retentivity",

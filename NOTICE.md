@@ -35,6 +35,21 @@ repository at commit `5e65254104bbbc49c1f4f7adde4c6f1e3e2b470f` (53 pages, taken
 `vendor/optix/netlogic/SOURCE.json` records the commit, the page count and the upstream README
 digest. The upstream repository's own terms apply to that material.
 
+### Demo applications - upstream source
+
+`vendor/optix/reference/` is generated from two FactoryTalk Optix applications that
+Rockwell publishes under the `FactoryTalk-Optix` organisation:
+
+- [FactoryTalk-Optix/SMT_Demo](https://github.com/FactoryTalk-Optix/SMT_Demo) at `main`,
+  archive sha256 `465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6`.
+- [FactoryTalk-Optix/FeaturesDemo2](https://github.com/FactoryTalk-Optix/FeaturesDemo2) at
+  `main`, archive sha256 `b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a`.
+
+Both are MIT licensed, Copyright (c) 2026 Rockwell Automation; the upstream notices are
+shipped as `vendor/optix/reference/LICENSE-SMT_Demo.md` and
+`vendor/optix/reference/LICENSE-FeaturesDemo2.md`. The generated pages carry the source
+path and archive digest they came from; `vendor/optix/reference/SOURCE.json` records both
+pins, and `scripts/gen-optix-reference.mjs --check` fails when a pin drifts.
 ### FactoryTalk Optix Studio help index
 
 `vendor/optix/help/index.json` is an index built from the FactoryTalk Optix Studio help installed on

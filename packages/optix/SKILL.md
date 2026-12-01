@@ -613,7 +613,7 @@ A NetLogic is two writes that must agree: a node whose BrowseName equals the cla
 
 Three practices the rules encode, and why they matter: a periodic tick that throws stops ticking for the session while the screen keeps its last value (the "looks right, frozen" failure); a node resolved inside the tick walks the model on the timer thread; an observer that is not unsubscribed keeps firing after the page is gone. Prove the class at runtime - a bound value changing on screen is the only evidence it is loaded and running.
 
-Read `engineering_reference` page `netlogic-cheatsheet` when you need a Studio API you have not used. Say plainly that the class is only live after Studio builds it - `dotnet build` proves the C# compiles, not that Studio loaded it.
+Read `optix_reference` when you need a Studio API you have not used: `action="search" query="Session.ChangeUser"` reaches the pinned NetLogic cheat sheet (`cheatsheet/...` pages, 53 of them) as well as the two demo applications, and `optix_docs` reaches the installed help. Say plainly that the class is only live after Studio builds it - `dotnet build` proves the C# compiles, not that Studio loaded it.
 
 ### Where runtime code goes, and the loop that proves it runs
 
@@ -662,7 +662,7 @@ with `library_items` takes that further in one call: it imports each named compo
 under the screen and places it in a card slot. A bare `Rectangle`/`Label`/`Panel` composition is the
 fallback, not the first answer.
 
-Before hand-building a pattern the product already demonstrates, read the corpus: `engineering_reference`
+Before hand-building a pattern the product already demonstrates, read the demos: `optix_reference action="search" query="recipe controller"` (then `action="read" slug=...`) returns Rockwell source from SMT_Demo and FeaturesDemo2 - the class, the model YAML and a screen census - and the corpus holds the judgement: `engineering_reference`
 searches `optix-navigation-patterns` (the window's loader owns navigation, not each screen),
 `optix-widget-patterns` (composite before primitives) and `optix-design-resources` (which official sample
 project to open for a nav shell, gauge, alarm grid, style sheet or NetLogic snippet), and cite the page.

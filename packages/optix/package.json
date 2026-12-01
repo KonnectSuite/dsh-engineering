@@ -12,6 +12,7 @@
     "netlogic/**/*",
     "schema/**/*",
     "help/**/*",
+    "reference/**/*",
     "skills/**/*",
     "locale/**/*",
     "icon.svg"

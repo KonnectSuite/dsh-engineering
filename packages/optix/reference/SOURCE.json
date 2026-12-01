@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "generated_by": "scripts/gen-optix-reference.mjs",
+  "digest": "98b13ef61333e4aafdad02059222e61d82ab4abb391b9b2e99d48fb6c10c8222",
+  "pages": 229,
+  "pages_bytes": 1059757,
+  "sections": {
+    "manifest": 2,
+    "model": 117,
+    "netlogic": 89,
+    "screens": 21
+  },
+  "demos": [
+    {
+      "id": "smt",
+      "name": "SMT_Demo",
+      "repository": "FactoryTalk-Optix/SMT_Demo",
+      "branch": "main",
+      "archive": "SMT_Demo-main.zip",
+      "bytes": 2682054,
+      "sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6",
+      "pages": 71
+    },
+    {
+      "id": "features",
+      "name": "FeaturesDemo2",
+      "repository": "FactoryTalk-Optix/FeaturesDemo2",
+      "branch": "main",
+      "archive": "FeaturesDemo2-main.zip",
+      "bytes": 5948489,
+      "sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a",
+      "pages": 158
+    }
+  ]
+}

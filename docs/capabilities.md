@@ -184,7 +184,8 @@ gap is the machine, and the page says so.
 | DXF/DWG drawing preview | 11 headless pane captures of the read-only drawing pane | [Drawing preview](products/ecad/README.md) |
 | Migration | the fixtures the comparison and resolver run against; no customer project | [Migration](products/migration.md) |
 | PLC-5 | read-only headless opens of the fixtures through the RSLogix 5 automation server | [RSLogix 5](products/plc5.md) |
-| Standards corpus | 70 pages, indexed and searched; the rule IDs cited across these pages | [Standards](products/resources.md) |
+| Standards corpus | 75 pages, indexed and searched; the rule IDs cited across these pages | [Standards](products/resources.md) |
+| Optix demo reference | 282 pages generated from two MIT Rockwell archives plus the pinned cheat sheet; `test/optix-reference.spec.mjs` and `scripts/gen-optix-reference.mjs --check` | [Optix](products/optix/README.md) |
 
 ## How each figure was produced
 

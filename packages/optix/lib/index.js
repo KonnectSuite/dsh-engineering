@@ -29,6 +29,7 @@ import { describeScreen, rubricCatalogue, scoreScreen } from "./rubric.js";
 import { diskState, emulatorLogs, emulatorStatus, restartEmulator, saveReachedDisk, startEmulator, stopEmulator, studioProcesses } from "./emulator.js";
 import { saveProject, saveStamp, studioWindow } from "./save.js";
 import { listSkills, readSkill } from "./skills.js";
+import { listReference, loadReference, readReference, searchReference } from "./reference.js";
 import { bridgeLog, runtimeLog } from "./logs.js";
 import { SERVICE_MIN_VERSION, createService, serviceUrlFromEnv } from "./service.js";
 import { applyToolchain } from "./toolchain.js";
@@ -2180,6 +2181,95 @@ function applySkills(ctx) {
 	})));
 }
 /**
+ * The vendored applications: two Rockwell demos, read as source rather than as advice.
+ *
+ * `optix_list_skills` answers "what does this plugin know how to do", `optix_docs` answers "what does
+ * Rockwell's own help say", and this answers "how did Rockwell actually build that". The pages are
+ * generated from `SMT_Demo` and `FeaturesDemo2` (MIT): every NetLogic class verbatim, the subsystem YAML
+ * with the ids stripped, and a census of each screen. Read one before inventing a recipe controller, an
+ * alarm banner or an OOP equipment type; the authored judgement around them is a corpus page, read with
+ * `engineering_reference`.
+ * @param ctx - Cordis context with the harness tool runtime.
+ */
+function applyReference(ctx) {
+	ctx.effect(() => ctx.tools.register(jsonTool({
+		name: "optix_reference",
+		description: "Read the two vendored FactoryTalk Optix application demos - SMT_Demo (an Asem line: screens for four resolutions, MQTT, alarms, FFT) and FeaturesDemo2 (recipes, data logger and CSV export, alarm banner and grid, users, translations, reports, converters, object-oriented equipment types, MQTT chat). action=\"list\" says what is there; action=\"search\" ranks pages for a query; action=\"read\" returns one page in full, split across parts when the source is long. Pages are verbatim Rockwell source (MIT) plus generated censuses, so they show the exact API calls, property names and screen structure rather than a summary of them. Read-only, offline, no Studio needed.",
+		parameters: {
+			action: {
+				type: "string",
+				required: true,
+				description: "list, search or read."
+			},
+			query: {
+				type: "string",
+				description: "For search: words that name what you are building, for example \"recipe controller\", \"alarm banner\" or \"PeriodicTask\"."
+			},
+			slug: {
+				type: "string",
+				description: "For read: the slug a list or search answered, for example \"netlogic/features-recipe-controller\"."
+			},
+			section: {
+				type: "string",
+				description: "Optional filter: manifest, netlogic, model or screens."
+			},
+			demo: {
+				type: "string",
+				description: "Optional filter: smt or features."
+			},
+			offset: {
+				type: "integer",
+				description: "For read: characters to skip, from a previous answer's next_offset."
+			},
+			limit: {
+				type: "integer",
+				description: "For read: characters to return, default 8000, maximum 20000. For search: most hits, default 8, maximum 20."
+			}
+		},
+		output: {
+			schema: { type: "json" },
+			render: (_args, value) => [{
+				type: "text",
+				text: JSON.stringify(value, null, 2)
+			}]
+		},
+		presentCall: () => ({
+			card: "generic",
+			title: "Read the Optix application reference",
+			kind: "read"
+		}),
+		async execute(args, exec) {
+			exec.signal.throwIfAborted();
+			const action = typeof args.action === "string" ? args.action.trim().toLowerCase() : "";
+			if (action === "list") return await listReference();
+			if (action === "search") {
+				const query = typeof args.query === "string" ? args.query.trim() : "";
+				if (query === "") throw new Error("optix_reference search needs a query, for example query=\"alarm banner\"");
+				const { pages } = await loadReference();
+				const hits = searchReference(pages, query, {
+					section: args.section,
+					demo: args.demo,
+					limit: args.limit
+				});
+				return {
+					query,
+					hits,
+					next: hits.length > 0 ? `optix_reference action="read" slug="${hits[0].slug}" for the page` : "No page matched. Try fewer words, or action=\"list\" to see the sections."
+				};
+			}
+			if (action === "read") {
+				const slug = typeof args.slug === "string" ? args.slug.trim() : "";
+				if (slug === "") throw new Error("optix_reference read needs a slug, from action=\"list\" or action=\"search\"");
+				return await readReference(slug, {
+					offset: args.offset,
+					limit: args.limit
+				});
+			}
+			throw new Error("optix_reference action must be list, search or read");
+		}
+	})));
+}
+/**
  * Call a method on a node that owns behaviour - the one thing a model write cannot do.
  *
  * Acknowledge an alarm, Confirm it, close a dialog, run a logger's `Log`, or execute a NetLogic's
@@ -2484,6 +2574,7 @@ function apply(ctx, config = {}) {
 	applyEmulator(ctx, settings);
 	applySave(ctx, settings);
 	applySkills(ctx);
+	applyReference(ctx);
 	applyLogs(ctx);
 	applyInvoke(ctx, settings, bridge);
 	applyOcrSetup(ctx, settings);

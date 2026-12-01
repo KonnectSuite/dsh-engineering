@@ -68,6 +68,7 @@ export const PAYLOAD = [
   'cip-worker.mjs',
   'templates',
   'toolchain',
+  'reference',
   'skills',
   'locale',
   'icon.svg',

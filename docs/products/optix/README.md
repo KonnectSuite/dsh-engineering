@@ -1,6 +1,6 @@
 # FactoryTalk Optix
 
-`@aryacode/dsh-engineering` ships 34 tools that read and author a loaded FactoryTalk Optix Studio
+`@aryacode/dsh-engineering` ships 35 tools that read and author a loaded FactoryTalk Optix Studio
 project through a bridge NetLogic class inside Studio, design operator screens from a blueprint, write
 and compile NetLogic C#, draw driveable SVG artwork, and run the emulator so a change can be looked at.
 The component is a beta product: the tool set is real and measured against Studio 1.8.1.27, and it
@@ -17,7 +17,7 @@ by this bundle's `optix` row, which is on by default. They are vendored, not bui
 | Component id | `optix` — *FactoryTalk Optix* |
 | Capability class | `live-ide` (it reads and writes a running IDE, not an exported file) |
 | Stability | beta, since `v0.3.0` |
-| Tools | 34 in the `optix_` namespace; an authoring call is gated on `optix_read` |
+| Tools | 35 in the `optix_` namespace; an authoring call is gated on `optix_read` |
 | Package / entry | `packages/optix` → `entries/optix.js` |
 | Skill | `factorytalk-optix` (`packages/optix/SKILL.md`) |
 | Probe | `optix_status` |
@@ -204,6 +204,39 @@ Tools answer with JSON, and most answers end with a `next` line naming the step 
 answer carries `coverage`, read it before claiming completeness: it names what the call cannot establish
 — rendering, runtime behaviour, the installed Optix version, anything outside the loaded project.
 
+## Reference: two real applications, read as source
+
+`packages/optix/reference/` ships two FactoryTalk Optix projects that Rockwell
+publishes (both MIT, both under the `FactoryTalk-Optix` organisation) as source,
+plus the NetLogic cheat sheet the package already carried:
+
+| Source | Repository | Pin | Pages |
+|---|---|---|---|
+| SMT line | `FactoryTalk-Optix/SMT_Demo` | archive sha256 `465bcd09...` | 71 |
+| Feature catalogue | `FactoryTalk-Optix/FeaturesDemo2` | archive sha256 `b77694d7...` | 158 |
+| NetLogic cheat sheet | `FactoryTalk-Optix/NetLogic_CheatSheet` | commit `5e652541` | 53 |
+
+`optix_reference` reads them without Studio, without a bridge and without the
+network: `action="list"` reports the sections and the pins, `action="search"` ranks
+pages for words you would use in the task, and `action="read"` returns one page,
+split into parts when the source is long.
+
+- **`netlogic/*`** - every C# class verbatim. `RecipeController`, `AlarmBannerLogic`,
+  `DataLoggerExporter`, `MQTT_Publisher`, the login and user-editor classes, the
+  behaviour classes behind the object types.
+- **`model/*`** - each subsystem YAML with the node ids stripped: model, alarms and
+  alarm types, loggers, data stores, recipes, MQTT, security, translations,
+  retentivity, OPC-UA.
+- **`screens/*`** - a generated census per screen: widget types and counts, layout
+  bands, and the bindings with their source paths.
+- **`cheatsheet/*`** - the pinned NetLogic cheat sheet, 53 pages of Studio API.
+
+The pages are evidence, not advice: they show what one team shipped, not what your
+Studio version accepts. The authored judgement lives in the standards corpus under
+`packages/resources/corpus/optix/` and is read through `engineering_reference`.
+
+Regenerate with `node scripts/gen-optix-reference.mjs` (reads the two archives) and
+verify the committed tree with `--check`, which also fails when a pin drifts.
 ## Limits
 
 - **Nothing in this bundle creates an empty `.optix`.** A house template is a standard document applied
