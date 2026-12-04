@@ -11,6 +11,9 @@
 - **CI proves the committed payload is reproducible.** After `pnpm assemble` it requires `vendor/`
   to be tracked and `git diff --exit-code -- vendor lib` to be clean, so a source change that was
   never rebuilt cannot ship the previous payload.
+- **No install lifecycle runs on a `github:` fetch.** `prepack` is renamed `build:release`; pnpm
+  otherwise runs it while fetching the dependency and refuses the install until the package is
+  allowlisted. The release script and that command are the only rebuild paths.
 - **The docs describe the tag-only release and the remove+reinstall update path.** `README`,
   `AGENTS.md`, `docs/architecture.md`, `docs/development/packaging.md`, `CONTRIBUTING.md` and
   `HANDOFF.md` no longer route installs or releases through npm.

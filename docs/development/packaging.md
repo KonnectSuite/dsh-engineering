@@ -41,9 +41,11 @@ pnpm test              # patch, docs agreement, packaging, tool reference, depen
 pnpm check:package     # what npm would receive, and how big it is
 ```
 
-`prepack` runs the build, the client bundle and the assemble step, so a tarball cannot carry a stale
-client bundle or a missing vendor tree. `scripts/assemble.mjs` refuses a component whose `lib/` is older
-than its `src/` and names a copy that fails instead of skipping it silently.
+`pnpm build:release` runs the component build, the client bundle and the assemble step. There is no
+`prepack` or `prepare` lifecycle: pnpm would execute it while fetching a `github:` dependency and refuse
+the install until the package is allowlisted, so the release script and this command are the only paths
+that rebuild. `scripts/assemble.mjs` refuses a component whose `lib/` is older than its `src/` and names
+a copy that fails instead of skipping it silently.
 
 `vendor/` and the root `lib/` are committed, because `main` is what a `github:` install mounts. CI
 assembles and then fails unless `git diff --exit-code -- vendor lib` is clean, so a source change that

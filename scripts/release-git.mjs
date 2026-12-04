@@ -111,8 +111,8 @@ let packDir = '';
 try {
   run('npm', ['version', version, '--no-git-tag-version', '--ignore-scripts'], { stdio: 'inherit' });
 
-  // `prepack` is not enough: it rebuilds components, the client and vendor but
-  // skips docs:check and the suite, and a release must not commit a stale tree.
+  // No `prepack`/`prepare`: pnpm would run it while fetching a `github:`
+  // dependency and refuse the install. The release rebuild is explicit.
   run('pnpm', ['-r', 'build'], { stdio: 'inherit' });
   pnpmRun('build:client');
   pnpmRun('assemble');
