@@ -1,0 +1,6038 @@
+[
+  {
+    "slug": "manifest/features",
+    "title": "Features demo - what is in the archive",
+    "section": "manifest",
+    "demo": "features",
+    "file": "manifest--features.md",
+    "bytes": 3987,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "demo",
+      "overview",
+      "manifest"
+    ],
+    "symbols": [
+      "FeaturesDemo2"
+    ],
+    "source": "FeaturesDemo2/",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "manifest/smt",
+    "title": "SMT line demo (Asem) - what is in the archive",
+    "section": "manifest",
+    "demo": "smt",
+    "file": "manifest--smt.md",
+    "bytes": 2684,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "demo",
+      "overview",
+      "manifest"
+    ],
+    "symbols": [
+      "SMT_Demo"
+    ],
+    "source": "SMT_Demo/",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/features-alarm-types-alarm-types",
+    "title": "Nodes/AlarmTypes/AlarmTypes.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-alarm-types-alarm-types.md",
+    "bytes": 3420,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "alarm",
+      "types"
+    ],
+    "symbols": [
+      "PropertyType",
+      "HasTrueSubState",
+      "ConditionVariableType",
+      "TwoStateVariableType",
+      "BaseDataVariableType",
+      "OffNormalAlarmType"
+    ],
+    "source": "Nodes/AlarmTypes/AlarmTypes.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-alarms-alarms",
+    "title": "Nodes/Alarms/Alarms.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-alarms-alarms.md",
+    "bytes": 5290,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "alarms"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseVariableType",
+      "DynamicLink",
+      "OffNormalAlarmController",
+      "ExclusiveLevelAlarmController"
+    ],
+    "source": "Nodes/Alarms/Alarms.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-alarms-alarms-with-area-alarms-with-area",
+    "title": "Nodes/Alarms/AlarmsWithArea/AlarmsWithArea.yaml (part 1 of 2)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-alarms-alarms-with-area-alarms-with-area.md",
+    "bytes": 9489,
+    "part": 1,
+    "parts": 2,
+    "topics": [
+      "features",
+      "model",
+      "alarms",
+      "with",
+      "area"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseVariableType",
+      "DigitalAlarmWithAreaType",
+      "DynamicLink",
+      "GeneratesEvent",
+      "OffNormalAlarmController"
+    ],
+    "source": "Nodes/Alarms/AlarmsWithArea/AlarmsWithArea.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-alarms-alarms-with-area-alarms-with-area-part2",
+    "title": "Nodes/Alarms/AlarmsWithArea/AlarmsWithArea.yaml (part 2 of 2)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-alarms-alarms-with-area-alarms-with-area-part2.md",
+    "bytes": 2783,
+    "part": 2,
+    "parts": 2,
+    "topics": [
+      "features",
+      "model",
+      "alarms",
+      "with",
+      "area"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseVariableType",
+      "DigitalAlarmWithAreaType",
+      "DynamicLink",
+      "GeneratesEvent",
+      "OffNormalAlarmController"
+    ],
+    "source": "Nodes/Alarms/AlarmsWithArea/AlarmsWithArea.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-alarms-runtime-alarms-runtime-alarms",
+    "title": "Nodes/Alarms/RuntimeAlarms/RuntimeAlarms.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-alarms-runtime-alarms-runtime-alarms.md",
+    "bytes": 342,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "runtime",
+      "alarms"
+    ],
+    "symbols": [],
+    "source": "Nodes/Alarms/RuntimeAlarms/RuntimeAlarms.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-comm-drivers-comm-drivers",
+    "title": "Nodes/CommDrivers/CommDrivers.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-comm-drivers-comm-drivers.md",
+    "bytes": 348,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "comm",
+      "drivers"
+    ],
+    "symbols": [],
+    "source": "Nodes/CommDrivers/CommDrivers.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-converters-converters",
+    "title": "Nodes/Converters/Converters.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-converters-converters.md",
+    "bytes": 341,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "converters"
+    ],
+    "symbols": [],
+    "source": "Nodes/Converters/Converters.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-data-stores-data-stores",
+    "title": "Nodes/DataStores/DataStores.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-data-stores-data-stores.md",
+    "bytes": 9177,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "data",
+      "stores"
+    ],
+    "symbols": [
+      "StoreColumn",
+      "BaseDataVariableType",
+      "BaseObjectType",
+      "SQLiteStoreTable",
+      "NetLogic",
+      "PropertyType",
+      "SQLiteStore"
+    ],
+    "source": "Nodes/DataStores/DataStores.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-features-demo2",
+    "title": "Nodes/FeaturesDemo2.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-features-demo2.md",
+    "bytes": 2587,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "features",
+      "demo2"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "PropertyGroup",
+      "PropertyType",
+      "Alias",
+      "NodePointer",
+      "PasswordPolicy"
+    ],
+    "source": "Nodes/FeaturesDemo2.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-loggers-loggers",
+    "title": "Nodes/Loggers/Loggers.yaml (part 1 of 3)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-loggers-loggers.md",
+    "bytes": 9473,
+    "part": 1,
+    "parts": 3,
+    "topics": [
+      "features",
+      "model",
+      "loggers"
+    ],
+    "symbols": [
+      "PropertyType",
+      "BaseDataVariableType",
+      "DynamicLink",
+      "EventFieldPath",
+      "EventFieldToLog",
+      "BaseVariableType",
+      "BaseObjectType",
+      "NodePointer"
+    ],
+    "source": "Nodes/Loggers/Loggers.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-loggers-loggers-part2",
+    "title": "Nodes/Loggers/Loggers.yaml (part 2 of 3)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-loggers-loggers-part2.md",
+    "bytes": 9483,
+    "part": 2,
+    "parts": 3,
+    "topics": [
+      "features",
+      "model",
+      "loggers"
+    ],
+    "symbols": [
+      "PropertyType",
+      "BaseDataVariableType",
+      "DynamicLink",
+      "EventFieldPath",
+      "EventFieldToLog",
+      "BaseVariableType",
+      "BaseObjectType",
+      "NodePointer"
+    ],
+    "source": "Nodes/Loggers/Loggers.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-loggers-loggers-part3",
+    "title": "Nodes/Loggers/Loggers.yaml (part 3 of 3)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-loggers-loggers-part3.md",
+    "bytes": 8816,
+    "part": 3,
+    "parts": 3,
+    "topics": [
+      "features",
+      "model",
+      "loggers"
+    ],
+    "symbols": [
+      "PropertyType",
+      "BaseDataVariableType",
+      "DynamicLink",
+      "EventFieldPath",
+      "EventFieldToLog",
+      "BaseVariableType",
+      "BaseObjectType",
+      "NodePointer"
+    ],
+    "source": "Nodes/Loggers/Loggers.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-alarms-alarms",
+    "title": "Nodes/Model/Alarms/Alarms.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-alarms-alarms.md",
+    "bytes": 3757,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "alarms"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "AnalogItemType",
+      "Enumeration",
+      "EUInformationType",
+      "RangeType"
+    ],
+    "source": "Nodes/Model/Alarms/Alarms.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-alarms-area-area",
+    "title": "Nodes/Model/Alarms/Area/Area.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-alarms-area-area.md",
+    "bytes": 748,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "area"
+    ],
+    "symbols": [
+      "BaseDataVariableType"
+    ],
+    "source": "Nodes/Model/Alarms/Area/Area.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-alarms-area-zone-zone",
+    "title": "Nodes/Model/Alarms/Area/Zone/Zone.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-alarms-area-zone-zone.md",
+    "bytes": 534,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "zone"
+    ],
+    "symbols": [
+      "BaseDataVariableType"
+    ],
+    "source": "Nodes/Model/Alarms/Area/Zone/Zone.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-alarms-runtime-runtime",
+    "title": "Nodes/Model/Alarms/Runtime/Runtime.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-alarms-runtime-runtime.md",
+    "bytes": 628,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "runtime"
+    ],
+    "symbols": [
+      "BaseDataVariableType"
+    ],
+    "source": "Nodes/Model/Alarms/Runtime/Runtime.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-auditing-auditing",
+    "title": "Nodes/Model/Auditing/Auditing.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-auditing-auditing.md",
+    "bytes": 558,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "auditing"
+    ],
+    "symbols": [
+      "BaseDataVariableType"
+    ],
+    "source": "Nodes/Model/Auditing/Auditing.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-data-data",
+    "title": "Nodes/Model/Data/Data.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-data-data.md",
+    "bytes": 526,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "data"
+    ],
+    "symbols": [],
+    "source": "Nodes/Model/Data/Data.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-data-data-logger-data-logger",
+    "title": "Nodes/Model/Data/DataLogger/DataLogger.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-data-data-logger-data-logger.md",
+    "bytes": 1851,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "data",
+      "logger"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseVariableType",
+      "DynamicLink",
+      "RangeType"
+    ],
+    "source": "Nodes/Model/Data/DataLogger/DataLogger.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-data-histogram-histogram",
+    "title": "Nodes/Model/Data/Histogram/Histogram.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-data-histogram-histogram.md",
+    "bytes": 747,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "histogram"
+    ],
+    "symbols": [
+      "BaseDataVariableType"
+    ],
+    "source": "Nodes/Model/Data/Histogram/Histogram.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-data-mqtt-mqtt",
+    "title": "Nodes/Model/Data/MQTT/MQTT.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-data-mqtt-mqtt.md",
+    "bytes": 599,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "mqtt"
+    ],
+    "symbols": [
+      "BaseDataVariableType"
+    ],
+    "source": "Nodes/Model/Data/MQTT/MQTT.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-data-mqtt-publisher-publisher",
+    "title": "Nodes/Model/Data/MQTT/Publisher/Publisher.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-data-mqtt-publisher-publisher.md",
+    "bytes": 1342,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "publisher"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseVariableType",
+      "DynamicLink"
+    ],
+    "source": "Nodes/Model/Data/MQTT/Publisher/Publisher.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-data-mqtt-subscriber-subscriber",
+    "title": "Nodes/Model/Data/MQTT/Subscriber/Subscriber.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-data-mqtt-subscriber-subscriber.md",
+    "bytes": 555,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "subscriber"
+    ],
+    "symbols": [
+      "BaseDataVariableType"
+    ],
+    "source": "Nodes/Model/Data/MQTT/Subscriber/Subscriber.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-data-query-query",
+    "title": "Nodes/Model/Data/Query/Query.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-data-query-query.md",
+    "bytes": 1311,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "query"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseObjectType"
+    ],
+    "source": "Nodes/Model/Data/Query/Query.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-data-recipes-recipes",
+    "title": "Nodes/Model/Data/Recipes/Recipes.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-data-recipes-recipes.md",
+    "bytes": 601,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "recipes"
+    ],
+    "symbols": [
+      "BaseDataVariableType"
+    ],
+    "source": "Nodes/Model/Data/Recipes/Recipes.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-data-transitioned-events-transitioned-events",
+    "title": "Nodes/Model/Data/TransitionedEvents/TransitionedEvents.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-data-transitioned-events-transitioned-events.md",
+    "bytes": 7898,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "transitioned",
+      "events"
+    ],
+    "symbols": [
+      "PropertyType",
+      "BaseVariableType",
+      "BaseDataVariableType",
+      "BaseObjectType",
+      "DynamicLink",
+      "EventHandler",
+      "NodePointer",
+      "VariableChangedEventDispatcher"
+    ],
+    "source": "Nodes/Model/Data/TransitionedEvents/TransitionedEvents.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-data-trend-trend",
+    "title": "Nodes/Model/Data/Trend/Trend.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-data-trend-trend.md",
+    "bytes": 1637,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "trend"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseVariableType",
+      "DynamicLink"
+    ],
+    "source": "Nodes/Model/Data/Trend/Trend.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-favorites-favorites",
+    "title": "Nodes/Model/Favorites/Favorites.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-favorites-favorites.md",
+    "bytes": 890,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "favorites"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseObjectType"
+    ],
+    "source": "Nodes/Model/Favorites/Favorites.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-margins-for-retentivity-margins-for-retentivity",
+    "title": "Nodes/Model/MarginsForRetentivity/MarginsForRetentivity.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-margins-for-retentivity-margins-for-retentivity.md",
+    "bytes": 748,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "margins",
+      "for",
+      "retentivity"
+    ],
+    "symbols": [
+      "BaseDataVariableType"
+    ],
+    "source": "Nodes/Model/MarginsForRetentivity/MarginsForRetentivity.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-model",
+    "title": "Nodes/Model/Model.yaml (part 1 of 2)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-model.md",
+    "bytes": 9379,
+    "part": 1,
+    "parts": 2,
+    "topics": [
+      "features",
+      "model",
+      "model"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "Enumeration",
+      "DynamicLink",
+      "ExpressionEvaluator"
+    ],
+    "source": "Nodes/Model/Model.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-model-part2",
+    "title": "Nodes/Model/Model.yaml (part 2 of 2)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-model-part2.md",
+    "bytes": 5546,
+    "part": 2,
+    "parts": 2,
+    "topics": [
+      "features",
+      "model",
+      "model"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "Enumeration",
+      "DynamicLink",
+      "ExpressionEvaluator"
+    ],
+    "source": "Nodes/Model/Model.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-object-oriented-programming-instances-instances",
+    "title": "Nodes/Model/ObjectOrientedProgramming/Instances/Instances.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-object-oriented-programming-instances-instances.md",
+    "bytes": 1220,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "instances"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "CustomMotor"
+    ],
+    "source": "Nodes/Model/ObjectOrientedProgramming/Instances/Instances.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-object-oriented-programming-object-oriented-programming",
+    "title": "Nodes/Model/ObjectOrientedProgramming/ObjectOrientedProgramming.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-object-oriented-programming-object-oriented-programming.md",
+    "bytes": 682,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "object",
+      "oriented",
+      "programming"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseObjectType"
+    ],
+    "source": "Nodes/Model/ObjectOrientedProgramming/ObjectOrientedProgramming.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-opcua-call-methods-from-opc-call-methods-from-opc",
+    "title": "Nodes/Model/OPCUA/CallMethodsFromOPC/CallMethodsFromOPC.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-opcua-call-methods-from-opc-call-methods-from-opc.md",
+    "bytes": 443,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "call",
+      "methods",
+      "from",
+      "opc"
+    ],
+    "symbols": [],
+    "source": "Nodes/Model/OPCUA/CallMethodsFromOPC/CallMethodsFromOPC.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-opcua-call-methods-from-opc-instances-instances",
+    "title": "Nodes/Model/OPCUA/CallMethodsFromOPC/Instances/Instances.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-opcua-call-methods-from-opc-instances-instances.md",
+    "bytes": 1378,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "instances"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "MotorWithBehavior"
+    ],
+    "source": "Nodes/Model/OPCUA/CallMethodsFromOPC/Instances/Instances.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-opcua-call-methods-from-opc-type-type",
+    "title": "Nodes/Model/OPCUA/CallMethodsFromOPC/Type/Type.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-opcua-call-methods-from-opc-type-type.md",
+    "bytes": 609,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "type"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseObjectType"
+    ],
+    "source": "Nodes/Model/OPCUA/CallMethodsFromOPC/Type/Type.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-opcua-machine-to-machine-machine-to-machine",
+    "title": "Nodes/Model/OPCUA/MachineToMachine/MachineToMachine.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-opcua-machine-to-machine-machine-to-machine.md",
+    "bytes": 529,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "machine",
+      "to",
+      "machine"
+    ],
+    "symbols": [
+      "BaseDataVariableType"
+    ],
+    "source": "Nodes/Model/OPCUA/MachineToMachine/MachineToMachine.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-opcua-opcua",
+    "title": "Nodes/Model/OPCUA/OPCUA.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-opcua-opcua.md",
+    "bytes": 408,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "opcua"
+    ],
+    "symbols": [],
+    "source": "Nodes/Model/OPCUA/OPCUA.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-reports-reports",
+    "title": "Nodes/Model/Reports/Reports.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-reports-reports.md",
+    "bytes": 537,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "reports"
+    ],
+    "symbols": [
+      "BaseDataVariableType"
+    ],
+    "source": "Nodes/Model/Reports/Reports.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-uidesign-instances-instances",
+    "title": "Nodes/Model/UIDesign/Instances/Instances.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-uidesign-instances-instances.md",
+    "bytes": 2520,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "instances"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "MyMotorType",
+      "MyValveType"
+    ],
+    "source": "Nodes/Model/UIDesign/Instances/Instances.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-uidesign-types-types",
+    "title": "Nodes/Model/UIDesign/Types/Types.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-uidesign-types-types.md",
+    "bytes": 908,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "types"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseObjectType"
+    ],
+    "source": "Nodes/Model/UIDesign/Types/Types.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-model-uidesign-uidesign",
+    "title": "Nodes/Model/UIDesign/UIDesign.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-model-uidesign-uidesign.md",
+    "bytes": 383,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "uidesign"
+    ],
+    "symbols": [],
+    "source": "Nodes/Model/UIDesign/UIDesign.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-mqtt-mqtt",
+    "title": "Nodes/MQTT/MQTT.yaml (part 1 of 2)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-mqtt-mqtt.md",
+    "bytes": 9445,
+    "part": 1,
+    "parts": 2,
+    "topics": [
+      "features",
+      "model",
+      "mqtt"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "PropertyType",
+      "NodePointer",
+      "BaseVariableType",
+      "DynamicLink",
+      "Alias",
+      "BaseObjectType",
+      "MQTTClient"
+    ],
+    "source": "Nodes/MQTT/MQTT.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-mqtt-mqtt-part2",
+    "title": "Nodes/MQTT/MQTT.yaml (part 2 of 2)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-mqtt-mqtt-part2.md",
+    "bytes": 3134,
+    "part": 2,
+    "parts": 2,
+    "topics": [
+      "features",
+      "model",
+      "mqtt"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "PropertyType",
+      "NodePointer",
+      "BaseVariableType",
+      "DynamicLink",
+      "Alias",
+      "BaseObjectType",
+      "MQTTClient"
+    ],
+    "source": "Nodes/MQTT/MQTT.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-net-logic-net-logic",
+    "title": "Nodes/NetLogic/NetLogic.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-net-logic-net-logic.md",
+    "bytes": 3525,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "net",
+      "logic"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "NetLogic",
+      "DynamicLink",
+      "NodePointer",
+      "PropertyType",
+      "StringFormatter"
+    ],
+    "source": "Nodes/NetLogic/NetLogic.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-opc-ua-opc-ua",
+    "title": "Nodes/OPC-UA/OPC-UA.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-opc-ua-opc-ua.md",
+    "bytes": 2140,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "opc",
+      "ua"
+    ],
+    "symbols": [
+      "PropertyType",
+      "BaseDataVariableType",
+      "BaseObjectType",
+      "NodePointer",
+      "NodesToPublishConfigurationEntry",
+      "OPCUAServer"
+    ],
+    "source": "Nodes/OPC-UA/OPC-UA.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-recipes-recipes",
+    "title": "Nodes/Recipes/Recipes.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-recipes-recipes.md",
+    "bytes": 2523,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "recipes"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseObjectType",
+      "NodePointer",
+      "PropertyType",
+      "RecipeSchema"
+    ],
+    "source": "Nodes/Recipes/Recipes.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-reports-reports",
+    "title": "Nodes/Reports/Reports.yaml (part 1 of 9)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-reports-reports.md",
+    "bytes": 9459,
+    "part": 1,
+    "parts": 9,
+    "topics": [
+      "features",
+      "model",
+      "reports"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "EUInformationType",
+      "BaseVariableType",
+      "BaseObjectType",
+      "DynamicLink",
+      "PropertyType",
+      "ButtonStyle",
+      "ReportLabel"
+    ],
+    "source": "Nodes/Reports/Reports.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-reports-reports-part2",
+    "title": "Nodes/Reports/Reports.yaml (part 2 of 9)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-reports-reports-part2.md",
+    "bytes": 9475,
+    "part": 2,
+    "parts": 9,
+    "topics": [
+      "features",
+      "model",
+      "reports"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "EUInformationType",
+      "BaseVariableType",
+      "BaseObjectType",
+      "DynamicLink",
+      "PropertyType",
+      "ButtonStyle",
+      "ReportLabel"
+    ],
+    "source": "Nodes/Reports/Reports.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-reports-reports-part3",
+    "title": "Nodes/Reports/Reports.yaml (part 3 of 9)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-reports-reports-part3.md",
+    "bytes": 9447,
+    "part": 3,
+    "parts": 9,
+    "topics": [
+      "features",
+      "model",
+      "reports"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "EUInformationType",
+      "BaseVariableType",
+      "BaseObjectType",
+      "DynamicLink",
+      "PropertyType",
+      "ButtonStyle",
+      "ReportLabel"
+    ],
+    "source": "Nodes/Reports/Reports.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-reports-reports-part4",
+    "title": "Nodes/Reports/Reports.yaml (part 4 of 9)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-reports-reports-part4.md",
+    "bytes": 9475,
+    "part": 4,
+    "parts": 9,
+    "topics": [
+      "features",
+      "model",
+      "reports"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "EUInformationType",
+      "BaseVariableType",
+      "BaseObjectType",
+      "DynamicLink",
+      "PropertyType",
+      "ButtonStyle",
+      "ReportLabel"
+    ],
+    "source": "Nodes/Reports/Reports.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-reports-reports-part5",
+    "title": "Nodes/Reports/Reports.yaml (part 5 of 9)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-reports-reports-part5.md",
+    "bytes": 9482,
+    "part": 5,
+    "parts": 9,
+    "topics": [
+      "features",
+      "model",
+      "reports"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "EUInformationType",
+      "BaseVariableType",
+      "BaseObjectType",
+      "DynamicLink",
+      "PropertyType",
+      "ButtonStyle",
+      "ReportLabel"
+    ],
+    "source": "Nodes/Reports/Reports.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-reports-reports-part6",
+    "title": "Nodes/Reports/Reports.yaml (part 6 of 9)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-reports-reports-part6.md",
+    "bytes": 9467,
+    "part": 6,
+    "parts": 9,
+    "topics": [
+      "features",
+      "model",
+      "reports"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "EUInformationType",
+      "BaseVariableType",
+      "BaseObjectType",
+      "DynamicLink",
+      "PropertyType",
+      "ButtonStyle",
+      "ReportLabel"
+    ],
+    "source": "Nodes/Reports/Reports.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-reports-reports-part7",
+    "title": "Nodes/Reports/Reports.yaml (part 7 of 9)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-reports-reports-part7.md",
+    "bytes": 9455,
+    "part": 7,
+    "parts": 9,
+    "topics": [
+      "features",
+      "model",
+      "reports"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "EUInformationType",
+      "BaseVariableType",
+      "BaseObjectType",
+      "DynamicLink",
+      "PropertyType",
+      "ButtonStyle",
+      "ReportLabel"
+    ],
+    "source": "Nodes/Reports/Reports.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-reports-reports-part8",
+    "title": "Nodes/Reports/Reports.yaml (part 8 of 9)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-reports-reports-part8.md",
+    "bytes": 9477,
+    "part": 8,
+    "parts": 9,
+    "topics": [
+      "features",
+      "model",
+      "reports"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "EUInformationType",
+      "BaseVariableType",
+      "BaseObjectType",
+      "DynamicLink",
+      "PropertyType",
+      "ButtonStyle",
+      "ReportLabel"
+    ],
+    "source": "Nodes/Reports/Reports.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-reports-reports-part9",
+    "title": "Nodes/Reports/Reports.yaml (part 9 of 9)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-reports-reports-part9.md",
+    "bytes": 8809,
+    "part": 9,
+    "parts": 9,
+    "topics": [
+      "features",
+      "model",
+      "reports"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "EUInformationType",
+      "BaseVariableType",
+      "BaseObjectType",
+      "DynamicLink",
+      "PropertyType",
+      "ButtonStyle",
+      "ReportLabel"
+    ],
+    "source": "Nodes/Reports/Reports.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-retentivity-retentivity",
+    "title": "Nodes/Retentivity/Retentivity.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-retentivity-retentivity.md",
+    "bytes": 5582,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "retentivity"
+    ],
+    "symbols": [
+      "PropertyType",
+      "NodePointer",
+      "BaseDataVariableType",
+      "BaseObjectType",
+      "RetentivityStorage"
+    ],
+    "source": "Nodes/Retentivity/Retentivity.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-security-groups-groups",
+    "title": "Nodes/Security/Groups/Groups.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-security-groups-groups.md",
+    "bytes": 455,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "groups"
+    ],
+    "symbols": [
+      "GroupType"
+    ],
+    "source": "Nodes/Security/Groups/Groups.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-security-security",
+    "title": "Nodes/Security/Security.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-security-security.md",
+    "bytes": 389,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "security"
+    ],
+    "symbols": [],
+    "source": "Nodes/Security/Security.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-security-users-users",
+    "title": "Nodes/Security/Users/Users.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-security-users-users.md",
+    "bytes": 1636,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "users"
+    ],
+    "symbols": [
+      "BaseVariableType",
+      "HasGroup",
+      "UserType"
+    ],
+    "source": "Nodes/Security/Users/Users.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-system-system",
+    "title": "Nodes/System/System.yaml (part 1 of 2)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-system-system.md",
+    "bytes": 9452,
+    "part": 1,
+    "parts": 2,
+    "topics": [
+      "features",
+      "model",
+      "system"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "PropertyType",
+      "BaseObjectType",
+      "NodePointer",
+      "PropertyGroup",
+      "BaseVariableType",
+      "DynamicLink",
+      "EventHandler"
+    ],
+    "source": "Nodes/System/System.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-system-system-part2",
+    "title": "Nodes/System/System.yaml (part 2 of 2)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-system-system-part2.md",
+    "bytes": 4303,
+    "part": 2,
+    "parts": 2,
+    "topics": [
+      "features",
+      "model",
+      "system"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "PropertyType",
+      "BaseObjectType",
+      "NodePointer",
+      "PropertyGroup",
+      "BaseVariableType",
+      "DynamicLink",
+      "EventHandler"
+    ],
+    "source": "Nodes/System/System.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-translations-translations",
+    "title": "Nodes/Translations/Translations.yaml (part 1 of 9)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-translations-translations.md",
+    "bytes": 9402,
+    "part": 1,
+    "parts": 9,
+    "topics": [
+      "features",
+      "model",
+      "translations"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BehaviourStartPriorityVariableType",
+      "LocalizationDictionary",
+      "NetLogic",
+      "NodePointer",
+      "PropertyType"
+    ],
+    "source": "Nodes/Translations/Translations.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-translations-translations-part2",
+    "title": "Nodes/Translations/Translations.yaml (part 2 of 9)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-translations-translations-part2.md",
+    "bytes": 9481,
+    "part": 2,
+    "parts": 9,
+    "topics": [
+      "features",
+      "model",
+      "translations"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BehaviourStartPriorityVariableType",
+      "LocalizationDictionary",
+      "NetLogic",
+      "NodePointer",
+      "PropertyType"
+    ],
+    "source": "Nodes/Translations/Translations.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-translations-translations-part3",
+    "title": "Nodes/Translations/Translations.yaml (part 3 of 9)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-translations-translations-part3.md",
+    "bytes": 9425,
+    "part": 3,
+    "parts": 9,
+    "topics": [
+      "features",
+      "model",
+      "translations"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BehaviourStartPriorityVariableType",
+      "LocalizationDictionary",
+      "NetLogic",
+      "NodePointer",
+      "PropertyType"
+    ],
+    "source": "Nodes/Translations/Translations.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-translations-translations-part4",
+    "title": "Nodes/Translations/Translations.yaml (part 4 of 9)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-translations-translations-part4.md",
+    "bytes": 9394,
+    "part": 4,
+    "parts": 9,
+    "topics": [
+      "features",
+      "model",
+      "translations"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BehaviourStartPriorityVariableType",
+      "LocalizationDictionary",
+      "NetLogic",
+      "NodePointer",
+      "PropertyType"
+    ],
+    "source": "Nodes/Translations/Translations.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-translations-translations-part5",
+    "title": "Nodes/Translations/Translations.yaml (part 5 of 9)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-translations-translations-part5.md",
+    "bytes": 9371,
+    "part": 5,
+    "parts": 9,
+    "topics": [
+      "features",
+      "model",
+      "translations"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BehaviourStartPriorityVariableType",
+      "LocalizationDictionary",
+      "NetLogic",
+      "NodePointer",
+      "PropertyType"
+    ],
+    "source": "Nodes/Translations/Translations.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-translations-translations-part6",
+    "title": "Nodes/Translations/Translations.yaml (part 6 of 9)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-translations-translations-part6.md",
+    "bytes": 8933,
+    "part": 6,
+    "parts": 9,
+    "topics": [
+      "features",
+      "model",
+      "translations"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BehaviourStartPriorityVariableType",
+      "LocalizationDictionary",
+      "NetLogic",
+      "NodePointer",
+      "PropertyType"
+    ],
+    "source": "Nodes/Translations/Translations.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-translations-translations-part7",
+    "title": "Nodes/Translations/Translations.yaml (part 7 of 9)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-translations-translations-part7.md",
+    "bytes": 9481,
+    "part": 7,
+    "parts": 9,
+    "topics": [
+      "features",
+      "model",
+      "translations"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BehaviourStartPriorityVariableType",
+      "LocalizationDictionary",
+      "NetLogic",
+      "NodePointer",
+      "PropertyType"
+    ],
+    "source": "Nodes/Translations/Translations.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-translations-translations-part8",
+    "title": "Nodes/Translations/Translations.yaml (part 8 of 9)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-translations-translations-part8.md",
+    "bytes": 9463,
+    "part": 8,
+    "parts": 9,
+    "topics": [
+      "features",
+      "model",
+      "translations"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BehaviourStartPriorityVariableType",
+      "LocalizationDictionary",
+      "NetLogic",
+      "NodePointer",
+      "PropertyType"
+    ],
+    "source": "Nodes/Translations/Translations.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-translations-translations-part9",
+    "title": "Nodes/Translations/Translations.yaml (part 9 of 9)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-translations-translations-part9.md",
+    "bytes": 1949,
+    "part": 9,
+    "parts": 9,
+    "topics": [
+      "features",
+      "model",
+      "translations"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BehaviourStartPriorityVariableType",
+      "LocalizationDictionary",
+      "NetLogic",
+      "NodePointer",
+      "PropertyType"
+    ],
+    "source": "Nodes/Translations/Translations.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-ui-keyboards-keyboards",
+    "title": "Nodes/UI/Keyboards/Keyboards.yaml",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-ui-keyboards-keyboards.md",
+    "bytes": 345,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "model",
+      "keyboards"
+    ],
+    "symbols": [],
+    "source": "Nodes/UI/Keyboards/Keyboards.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-ui-style-sheets-style-sheets",
+    "title": "Nodes/UI/StyleSheets/StyleSheets.yaml (part 1 of 7)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-ui-style-sheets-style-sheets.md",
+    "bytes": 9464,
+    "part": 1,
+    "parts": 7,
+    "topics": [
+      "features",
+      "model",
+      "style",
+      "sheets"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseObjectType",
+      "ButtonStyle",
+      "AccordionStyle",
+      "ChartStyle",
+      "CheckBoxStyle",
+      "DataListStyle",
+      "GaugeStyle"
+    ],
+    "source": "Nodes/UI/StyleSheets/StyleSheets.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-ui-style-sheets-style-sheets-part2",
+    "title": "Nodes/UI/StyleSheets/StyleSheets.yaml (part 2 of 7)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-ui-style-sheets-style-sheets-part2.md",
+    "bytes": 9468,
+    "part": 2,
+    "parts": 7,
+    "topics": [
+      "features",
+      "model",
+      "style",
+      "sheets"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseObjectType",
+      "ButtonStyle",
+      "AccordionStyle",
+      "ChartStyle",
+      "CheckBoxStyle",
+      "DataListStyle",
+      "GaugeStyle"
+    ],
+    "source": "Nodes/UI/StyleSheets/StyleSheets.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-ui-style-sheets-style-sheets-part3",
+    "title": "Nodes/UI/StyleSheets/StyleSheets.yaml (part 3 of 7)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-ui-style-sheets-style-sheets-part3.md",
+    "bytes": 9472,
+    "part": 3,
+    "parts": 7,
+    "topics": [
+      "features",
+      "model",
+      "style",
+      "sheets"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseObjectType",
+      "ButtonStyle",
+      "AccordionStyle",
+      "ChartStyle",
+      "CheckBoxStyle",
+      "DataListStyle",
+      "GaugeStyle"
+    ],
+    "source": "Nodes/UI/StyleSheets/StyleSheets.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-ui-style-sheets-style-sheets-part4",
+    "title": "Nodes/UI/StyleSheets/StyleSheets.yaml (part 4 of 7)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-ui-style-sheets-style-sheets-part4.md",
+    "bytes": 9479,
+    "part": 4,
+    "parts": 7,
+    "topics": [
+      "features",
+      "model",
+      "style",
+      "sheets"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseObjectType",
+      "ButtonStyle",
+      "AccordionStyle",
+      "ChartStyle",
+      "CheckBoxStyle",
+      "DataListStyle",
+      "GaugeStyle"
+    ],
+    "source": "Nodes/UI/StyleSheets/StyleSheets.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-ui-style-sheets-style-sheets-part5",
+    "title": "Nodes/UI/StyleSheets/StyleSheets.yaml (part 5 of 7)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-ui-style-sheets-style-sheets-part5.md",
+    "bytes": 9471,
+    "part": 5,
+    "parts": 7,
+    "topics": [
+      "features",
+      "model",
+      "style",
+      "sheets"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseObjectType",
+      "ButtonStyle",
+      "AccordionStyle",
+      "ChartStyle",
+      "CheckBoxStyle",
+      "DataListStyle",
+      "GaugeStyle"
+    ],
+    "source": "Nodes/UI/StyleSheets/StyleSheets.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-ui-style-sheets-style-sheets-part6",
+    "title": "Nodes/UI/StyleSheets/StyleSheets.yaml (part 6 of 7)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-ui-style-sheets-style-sheets-part6.md",
+    "bytes": 9470,
+    "part": 6,
+    "parts": 7,
+    "topics": [
+      "features",
+      "model",
+      "style",
+      "sheets"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseObjectType",
+      "ButtonStyle",
+      "AccordionStyle",
+      "ChartStyle",
+      "CheckBoxStyle",
+      "DataListStyle",
+      "GaugeStyle"
+    ],
+    "source": "Nodes/UI/StyleSheets/StyleSheets.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/features-ui-style-sheets-style-sheets-part7",
+    "title": "Nodes/UI/StyleSheets/StyleSheets.yaml (part 7 of 7)",
+    "section": "model",
+    "demo": "features",
+    "file": "model--features-ui-style-sheets-style-sheets-part7.md",
+    "bytes": 2577,
+    "part": 7,
+    "parts": 7,
+    "topics": [
+      "features",
+      "model",
+      "style",
+      "sheets"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseObjectType",
+      "ButtonStyle",
+      "AccordionStyle",
+      "ChartStyle",
+      "CheckBoxStyle",
+      "DataListStyle",
+      "GaugeStyle"
+    ],
+    "source": "Nodes/UI/StyleSheets/StyleSheets.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "model/smt-alarms-alarms",
+    "title": "Nodes/Alarms/Alarms.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-alarms-alarms.md",
+    "bytes": 397,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "alarms"
+    ],
+    "symbols": [],
+    "source": "Nodes/Alarms/Alarms.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-alarms-line-overview-line-overview",
+    "title": "Nodes/Alarms/LineOverview/LineOverview.yaml (part 1 of 2)",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-alarms-line-overview-line-overview.md",
+    "bytes": 9429,
+    "part": 1,
+    "parts": 2,
+    "topics": [
+      "smt",
+      "model",
+      "line",
+      "overview"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseVariableType",
+      "DynamicLink",
+      "OffNormalAlarmController"
+    ],
+    "source": "Nodes/Alarms/LineOverview/LineOverview.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-alarms-line-overview-line-overview-part2",
+    "title": "Nodes/Alarms/LineOverview/LineOverview.yaml (part 2 of 2)",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-alarms-line-overview-line-overview-part2.md",
+    "bytes": 6170,
+    "part": 2,
+    "parts": 2,
+    "topics": [
+      "smt",
+      "model",
+      "line",
+      "overview"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseVariableType",
+      "DynamicLink",
+      "OffNormalAlarmController"
+    ],
+    "source": "Nodes/Alarms/LineOverview/LineOverview.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-alarms-pick-place-alarms-pick-place-alarms",
+    "title": "Nodes/Alarms/PickPlaceAlarms/PickPlaceAlarms.yaml (part 1 of 2)",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-alarms-pick-place-alarms-pick-place-alarms.md",
+    "bytes": 9420,
+    "part": 1,
+    "parts": 2,
+    "topics": [
+      "smt",
+      "model",
+      "pick",
+      "place",
+      "alarms"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseVariableType",
+      "DynamicLink",
+      "OffNormalAlarmController"
+    ],
+    "source": "Nodes/Alarms/PickPlaceAlarms/PickPlaceAlarms.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-alarms-pick-place-alarms-pick-place-alarms-part2",
+    "title": "Nodes/Alarms/PickPlaceAlarms/PickPlaceAlarms.yaml (part 2 of 2)",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-alarms-pick-place-alarms-pick-place-alarms-part2.md",
+    "bytes": 4923,
+    "part": 2,
+    "parts": 2,
+    "topics": [
+      "smt",
+      "model",
+      "pick",
+      "place",
+      "alarms"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseVariableType",
+      "DynamicLink",
+      "OffNormalAlarmController"
+    ],
+    "source": "Nodes/Alarms/PickPlaceAlarms/PickPlaceAlarms.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-comm-drivers-comm-drivers",
+    "title": "Nodes/CommDrivers/CommDrivers.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-comm-drivers-comm-drivers.md",
+    "bytes": 338,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "comm",
+      "drivers"
+    ],
+    "symbols": [],
+    "source": "Nodes/CommDrivers/CommDrivers.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-converters-converters",
+    "title": "Nodes/Converters/Converters.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-converters-converters.md",
+    "bytes": 331,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "converters"
+    ],
+    "symbols": [],
+    "source": "Nodes/Converters/Converters.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-data-stores-data-stores",
+    "title": "Nodes/DataStores/DataStores.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-data-stores-data-stores.md",
+    "bytes": 4385,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "data",
+      "stores"
+    ],
+    "symbols": [
+      "StoreColumn",
+      "BaseDataVariableType",
+      "BaseObjectType",
+      "SQLiteStoreTable",
+      "PropertyType",
+      "SQLiteStore"
+    ],
+    "source": "Nodes/DataStores/DataStores.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-loggers-loggers",
+    "title": "Nodes/Loggers/Loggers.yaml (part 1 of 2)",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-loggers-loggers.md",
+    "bytes": 9462,
+    "part": 1,
+    "parts": 2,
+    "topics": [
+      "smt",
+      "model",
+      "loggers"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "DynamicLink",
+      "EventFieldPath",
+      "EventFieldToLog",
+      "BaseVariableType",
+      "PropertyType",
+      "BaseObjectType",
+      "NodePointer"
+    ],
+    "source": "Nodes/Loggers/Loggers.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-loggers-loggers-part2",
+    "title": "Nodes/Loggers/Loggers.yaml (part 2 of 2)",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-loggers-loggers-part2.md",
+    "bytes": 1819,
+    "part": 2,
+    "parts": 2,
+    "topics": [
+      "smt",
+      "model",
+      "loggers"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "DynamicLink",
+      "EventFieldPath",
+      "EventFieldToLog",
+      "BaseVariableType",
+      "PropertyType",
+      "BaseObjectType",
+      "NodePointer"
+    ],
+    "source": "Nodes/Loggers/Loggers.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-model-alarms-alarms",
+    "title": "Nodes/Model/Alarms/Alarms.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-model-alarms-alarms.md",
+    "bytes": 888,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "alarms"
+    ],
+    "symbols": [
+      "BaseDataVariableType"
+    ],
+    "source": "Nodes/Model/Alarms/Alarms.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-model-alarms-demo-a-demo-a",
+    "title": "Nodes/Model/Alarms/DemoA/DemoA.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-model-alarms-demo-a-demo-a.md",
+    "bytes": 939,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "demo",
+      "a"
+    ],
+    "symbols": [
+      "BaseDataVariableType"
+    ],
+    "source": "Nodes/Model/Alarms/DemoA/DemoA.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-model-cycle-cycle",
+    "title": "Nodes/Model/Cycle/Cycle.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-model-cycle-cycle.md",
+    "bytes": 8959,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "cycle"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "PropertyType",
+      "BaseVariableType",
+      "BaseObjectType",
+      "DynamicLink",
+      "NodePointer",
+      "EventHandler",
+      "VariableTransitionEvent"
+    ],
+    "source": "Nodes/Model/Cycle/Cycle.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-model-cycle-live-data-live-data",
+    "title": "Nodes/Model/Cycle/LiveData/LiveData.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-model-cycle-live-data-live-data.md",
+    "bytes": 2821,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "live",
+      "data"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "RangeType"
+    ],
+    "source": "Nodes/Model/Cycle/LiveData/LiveData.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-model-model",
+    "title": "Nodes/Model/Model.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-model-model.md",
+    "bytes": 2146,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "model"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseObjectType",
+      "ConditionalConverter",
+      "DynamicLink"
+    ],
+    "source": "Nodes/Model/Model.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-model-pcb-data-pcb-data",
+    "title": "Nodes/Model/PCB_Data/PCB_Data.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-model-pcb-data-pcb-data.md",
+    "bytes": 6356,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "pcb",
+      "data"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseObjectType"
+    ],
+    "source": "Nodes/Model/PCB_Data/PCB_Data.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-model-settings-settings",
+    "title": "Nodes/Model/Settings/Settings.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-model-settings-settings.md",
+    "bytes": 2650,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "settings"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "AnalogItemType",
+      "EUInformationType",
+      "RangeType"
+    ],
+    "source": "Nodes/Model/Settings/Settings.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-model-statistics-statistics",
+    "title": "Nodes/Model/Statistics/Statistics.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-model-statistics-statistics.md",
+    "bytes": 9207,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "statistics"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseObjectType",
+      "BaseVariableType",
+      "DynamicLink"
+    ],
+    "source": "Nodes/Model/Statistics/Statistics.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-net-logic-net-logic",
+    "title": "Nodes/NetLogic/NetLogic.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-net-logic-net-logic.md",
+    "bytes": 2180,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "net",
+      "logic"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "NetLogic",
+      "BaseVariableType",
+      "DynamicLink"
+    ],
+    "source": "Nodes/NetLogic/NetLogic.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-opc-ua-opc-ua",
+    "title": "Nodes/OPC-UA/OPC-UA.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-opc-ua-opc-ua.md",
+    "bytes": 980,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "opc",
+      "ua"
+    ],
+    "symbols": [
+      "PropertyType",
+      "BaseDataVariableType",
+      "BaseObjectType",
+      "OPCUAServer"
+    ],
+    "source": "Nodes/OPC-UA/OPC-UA.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-recipes-recipes",
+    "title": "Nodes/Recipes/Recipes.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-recipes-recipes.md",
+    "bytes": 310,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "recipes"
+    ],
+    "symbols": [],
+    "source": "Nodes/Recipes/Recipes.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-reports-reports",
+    "title": "Nodes/Reports/Reports.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-reports-reports.md",
+    "bytes": 310,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "reports"
+    ],
+    "symbols": [],
+    "source": "Nodes/Reports/Reports.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-retentivity-retentivity",
+    "title": "Nodes/Retentivity/Retentivity.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-retentivity-retentivity.md",
+    "bytes": 3837,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "retentivity"
+    ],
+    "symbols": [
+      "PropertyType",
+      "NodePointer",
+      "BaseDataVariableType",
+      "BaseObjectType",
+      "RetentivityStorage"
+    ],
+    "source": "Nodes/Retentivity/Retentivity.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-security-groups-groups",
+    "title": "Nodes/Security/Groups/Groups.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-security-groups-groups.md",
+    "bytes": 409,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "groups"
+    ],
+    "symbols": [
+      "GroupType"
+    ],
+    "source": "Nodes/Security/Groups/Groups.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-security-security",
+    "title": "Nodes/Security/Security.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-security-security.md",
+    "bytes": 379,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "security"
+    ],
+    "symbols": [],
+    "source": "Nodes/Security/Security.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-security-users-users",
+    "title": "Nodes/Security/Users/Users.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-security-users-users.md",
+    "bytes": 841,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "users"
+    ],
+    "symbols": [
+      "HasGroup",
+      "UserType",
+      "BaseVariableType"
+    ],
+    "source": "Nodes/Security/Users/Users.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-smt-demo",
+    "title": "Nodes/SMT_Demo.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-smt-demo.md",
+    "bytes": 2697,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "smt",
+      "demo"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "PropertyGroup",
+      "PasswordPolicy"
+    ],
+    "source": "Nodes/SMT_Demo.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-system-system",
+    "title": "Nodes/System/System.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-system-system.md",
+    "bytes": 303,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "system"
+    ],
+    "symbols": [],
+    "source": "Nodes/System/System.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-translations-translations",
+    "title": "Nodes/Translations/Translations.yaml (part 1 of 2)",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-translations-translations.md",
+    "bytes": 9358,
+    "part": 1,
+    "parts": 2,
+    "topics": [
+      "smt",
+      "model",
+      "translations"
+    ],
+    "symbols": [
+      "LocalizationDictionary"
+    ],
+    "source": "Nodes/Translations/Translations.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-translations-translations-part2",
+    "title": "Nodes/Translations/Translations.yaml (part 2 of 2)",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-translations-translations-part2.md",
+    "bytes": 2592,
+    "part": 2,
+    "parts": 2,
+    "topics": [
+      "smt",
+      "model",
+      "translations"
+    ],
+    "symbols": [
+      "LocalizationDictionary"
+    ],
+    "source": "Nodes/Translations/Translations.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-ui-keyboards-keyboards",
+    "title": "Nodes/UI/Keyboards/Keyboards.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-ui-keyboards-keyboards.md",
+    "bytes": 335,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "keyboards"
+    ],
+    "symbols": [],
+    "source": "Nodes/UI/Keyboards/Keyboards.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-ui-login-form-login-form",
+    "title": "Nodes/UI/LoginForm/LoginForm.yaml",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-ui-login-form-login-form.md",
+    "bytes": 2536,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "model",
+      "login",
+      "form"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "NodePointer",
+      "PropertyType",
+      "BaseVariableType",
+      "DynamicLink",
+      "ConditionalConverter",
+      "PanelLoader"
+    ],
+    "source": "Nodes/UI/LoginForm/LoginForm.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-ui-login-form-login-form-components-login-form-components",
+    "title": "Nodes/UI/LoginForm/LoginFormComponents/LoginFormComponents.yaml (part 1 of 6)",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-ui-login-form-login-form-components-login-form-components.md",
+    "bytes": 9523,
+    "part": 1,
+    "parts": 6,
+    "topics": [
+      "smt",
+      "model",
+      "login",
+      "form",
+      "components"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseVariableType",
+      "PropertyType",
+      "DynamicLink",
+      "ValueMapPair",
+      "BaseObjectType",
+      "Label",
+      "NodePointer"
+    ],
+    "source": "Nodes/UI/LoginForm/LoginFormComponents/LoginFormComponents.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-ui-login-form-login-form-components-login-form-components-part2",
+    "title": "Nodes/UI/LoginForm/LoginFormComponents/LoginFormComponents.yaml (part 2 of 6)",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-ui-login-form-login-form-components-login-form-components-part2.md",
+    "bytes": 9504,
+    "part": 2,
+    "parts": 6,
+    "topics": [
+      "smt",
+      "model",
+      "login",
+      "form",
+      "components"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseVariableType",
+      "PropertyType",
+      "DynamicLink",
+      "ValueMapPair",
+      "BaseObjectType",
+      "Label",
+      "NodePointer"
+    ],
+    "source": "Nodes/UI/LoginForm/LoginFormComponents/LoginFormComponents.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-ui-login-form-login-form-components-login-form-components-part3",
+    "title": "Nodes/UI/LoginForm/LoginFormComponents/LoginFormComponents.yaml (part 3 of 6)",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-ui-login-form-login-form-components-login-form-components-part3.md",
+    "bytes": 9501,
+    "part": 3,
+    "parts": 6,
+    "topics": [
+      "smt",
+      "model",
+      "login",
+      "form",
+      "components"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseVariableType",
+      "PropertyType",
+      "DynamicLink",
+      "ValueMapPair",
+      "BaseObjectType",
+      "Label",
+      "NodePointer"
+    ],
+    "source": "Nodes/UI/LoginForm/LoginFormComponents/LoginFormComponents.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-ui-login-form-login-form-components-login-form-components-part4",
+    "title": "Nodes/UI/LoginForm/LoginFormComponents/LoginFormComponents.yaml (part 4 of 6)",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-ui-login-form-login-form-components-login-form-components-part4.md",
+    "bytes": 9481,
+    "part": 4,
+    "parts": 6,
+    "topics": [
+      "smt",
+      "model",
+      "login",
+      "form",
+      "components"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseVariableType",
+      "PropertyType",
+      "DynamicLink",
+      "ValueMapPair",
+      "BaseObjectType",
+      "Label",
+      "NodePointer"
+    ],
+    "source": "Nodes/UI/LoginForm/LoginFormComponents/LoginFormComponents.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-ui-login-form-login-form-components-login-form-components-part5",
+    "title": "Nodes/UI/LoginForm/LoginFormComponents/LoginFormComponents.yaml (part 5 of 6)",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-ui-login-form-login-form-components-login-form-components-part5.md",
+    "bytes": 9518,
+    "part": 5,
+    "parts": 6,
+    "topics": [
+      "smt",
+      "model",
+      "login",
+      "form",
+      "components"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseVariableType",
+      "PropertyType",
+      "DynamicLink",
+      "ValueMapPair",
+      "BaseObjectType",
+      "Label",
+      "NodePointer"
+    ],
+    "source": "Nodes/UI/LoginForm/LoginFormComponents/LoginFormComponents.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "model/smt-ui-login-form-login-form-components-login-form-components-part6",
+    "title": "Nodes/UI/LoginForm/LoginFormComponents/LoginFormComponents.yaml (part 6 of 6)",
+    "section": "model",
+    "demo": "smt",
+    "file": "model--smt-ui-login-form-login-form-components-login-form-components-part6.md",
+    "bytes": 6244,
+    "part": 6,
+    "parts": 6,
+    "topics": [
+      "smt",
+      "model",
+      "login",
+      "form",
+      "components"
+    ],
+    "symbols": [
+      "BaseDataVariableType",
+      "BaseVariableType",
+      "PropertyType",
+      "DynamicLink",
+      "ValueMapPair",
+      "BaseObjectType",
+      "Label",
+      "NodePointer"
+    ],
+    "source": "Nodes/UI/LoginForm/LoginFormComponents/LoginFormComponents.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "netlogic/features-advaced-svg-rotation-logic",
+    "title": "AdvacedSvgRotationLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-advaced-svg-rotation-logic.md",
+    "bytes": 4470,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "advaced",
+      "svg",
+      "rotation",
+      "logic"
+    ],
+    "symbols": [
+      "Alarm",
+      "DataLogger",
+      "Event",
+      "ExportMethod",
+      "LogicObject",
+      "OpcUa",
+      "Owner",
+      "Store"
+    ],
+    "source": "ProjectFiles/NetSolution/AdvacedSvgRotationLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-alarm-banner-logic",
+    "title": "AlarmBannerLogic (part 1 of 2)",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-alarm-banner-logic.md",
+    "bytes": 9302,
+    "part": 1,
+    "parts": 2,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "alarm",
+      "banner",
+      "logic"
+    ],
+    "symbols": [
+      "Alarm",
+      "Event",
+      "ExportMethod",
+      "Log.Error",
+      "LogicObject",
+      "PeriodicTask",
+      "Session"
+    ],
+    "source": "ProjectFiles/NetSolution/AlarmBannerLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-alarm-banner-logic-part2",
+    "title": "AlarmBannerLogic (part 2 of 2)",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-alarm-banner-logic-part2.md",
+    "bytes": 2331,
+    "part": 2,
+    "parts": 2,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "alarm",
+      "banner",
+      "logic"
+    ],
+    "symbols": [
+      "Alarm",
+      "Event",
+      "ExportMethod",
+      "Log.Error",
+      "LogicObject",
+      "PeriodicTask",
+      "Session"
+    ],
+    "source": "ProjectFiles/NetSolution/AlarmBannerLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-alarm-grid-logic",
+    "title": "AlarmGridLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-alarm-grid-logic.md",
+    "bytes": 1563,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "alarm",
+      "grid",
+      "logic"
+    ],
+    "symbols": [
+      "Alarm",
+      "DynamicLink",
+      "Event",
+      "LogicObject",
+      "Owner",
+      "Session"
+    ],
+    "source": "ProjectFiles/NetSolution/AlarmGridLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-application-name-logic",
+    "title": "ApplicationNameLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-application-name-logic.md",
+    "bytes": 759,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "application",
+      "name",
+      "logic"
+    ],
+    "symbols": [
+      "Owner",
+      "Project.Current"
+    ],
+    "source": "ProjectFiles/NetSolution/ApplicationNameLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-check-favorite-tab",
+    "title": "CheckFavoriteTab",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-check-favorite-tab.md",
+    "bytes": 1274,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "check",
+      "favorite",
+      "tab"
+    ],
+    "symbols": [
+      "Log.Info",
+      "NavigationPanel",
+      "Owner",
+      "Session"
+    ],
+    "source": "ProjectFiles/NetSolution/CheckFavoriteTab.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-children-counter",
+    "title": "ChildrenCounter",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-children-counter.md",
+    "bytes": 3440,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "children",
+      "counter"
+    ],
+    "symbols": [
+      "Event",
+      "Log.Error",
+      "LogicObject",
+      "OpcUa"
+    ],
+    "source": "ProjectFiles/NetSolution/ChildrenCounter.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-clock-logic",
+    "title": "ClockLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-clock-logic.md",
+    "bytes": 957,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "clock",
+      "logic"
+    ],
+    "symbols": [
+      "LogicObject",
+      "PeriodicTask"
+    ],
+    "source": "ProjectFiles/NetSolution/ClockLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-connection-switch-logic",
+    "title": "ConnectionSwitchLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-connection-switch-logic.md",
+    "bytes": 3049,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "connection",
+      "switch",
+      "logic"
+    ],
+    "symbols": [
+      "Event",
+      "ExportMethod",
+      "GetAlias",
+      "Log.Error",
+      "LogicObject",
+      "Owner"
+    ],
+    "source": "ProjectFiles/NetSolution/ConnectionSwitchLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-create-user-panel-logic",
+    "title": "CreateUserPanelLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-create-user-panel-logic.md",
+    "bytes": 5729,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "create",
+      "user",
+      "panel",
+      "logic"
+    ],
+    "symbols": [
+      "ExportMethod",
+      "GetAlias",
+      "Log.Error",
+      "LogicObject",
+      "OpcUa",
+      "Owner",
+      "Session"
+    ],
+    "source": "ProjectFiles/NetSolution/CreateUserPanelLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-data-logger-exporter",
+    "title": "DataLoggerExporter",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-data-logger-exporter.md",
+    "bytes": 9017,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "data",
+      "logger",
+      "exporter"
+    ],
+    "symbols": [
+      "DataLogger",
+      "ExportMethod",
+      "Log.Error",
+      "Log.Info",
+      "LogicObject",
+      "OpcUa",
+      "Owner",
+      "Query",
+      "Store"
+    ],
+    "source": "ProjectFiles/NetSolution/DataLoggerExporter.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-datalogger-variables-simulator",
+    "title": "DataloggerVariablesSimulator",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-datalogger-variables-simulator.md",
+    "bytes": 1559,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "datalogger",
+      "variables",
+      "simulator"
+    ],
+    "symbols": [
+      "LogicObject",
+      "PeriodicTask"
+    ],
+    "source": "ProjectFiles/NetSolution/DataloggerVariablesSimulator.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-delete-user-button-logic",
+    "title": "DeleteUserButtonLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-delete-user-button-logic.md",
+    "bytes": 1774,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "delete",
+      "user",
+      "button",
+      "logic"
+    ],
+    "symbols": [
+      "ExportMethod",
+      "Log.Error",
+      "Owner"
+    ],
+    "source": "ProjectFiles/NetSolution/DeleteUserButtonLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-device-settings-widget-logic",
+    "title": "DeviceSettingsWidgetLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-device-settings-widget-logic.md",
+    "bytes": 1381,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "device",
+      "settings",
+      "widget",
+      "logic"
+    ],
+    "symbols": [
+      "Log.Error",
+      "Owner"
+    ],
+    "source": "ProjectFiles/NetSolution/DeviceSettingsWidgetLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-edit-favorite-tiles-logic",
+    "title": "EditFavoriteTilesLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-edit-favorite-tiles-logic.md",
+    "bytes": 2562,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "edit",
+      "favorite",
+      "tiles",
+      "logic"
+    ],
+    "symbols": [
+      "ExportMethod",
+      "Owner",
+      "Session"
+    ],
+    "source": "ProjectFiles/NetSolution/EditFavoriteTilesLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-edit-user-detail-panel-logic",
+    "title": "EditUserDetailPanelLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-edit-user-detail-panel-logic.md",
+    "bytes": 6547,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "edit",
+      "user",
+      "detail",
+      "panel",
+      "logic"
+    ],
+    "symbols": [
+      "ExportMethod",
+      "GetAlias",
+      "Log.Error",
+      "LogicObject",
+      "OpcUa",
+      "Owner",
+      "Session"
+    ],
+    "source": "ProjectFiles/NetSolution/EditUserDetailPanelLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-export-csv-file-dates",
+    "title": "ExportCsvFileDates",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-export-csv-file-dates.md",
+    "bytes": 991,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "export",
+      "csv",
+      "file",
+      "dates"
+    ],
+    "symbols": [
+      "DataLogger",
+      "Project.Current"
+    ],
+    "source": "ProjectFiles/NetSolution/ExportCsvFileDates.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-favorites-logic",
+    "title": "FavoritesLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-favorites-logic.md",
+    "bytes": 5673,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "favorites",
+      "logic"
+    ],
+    "symbols": [
+      "Log.Info",
+      "Owner",
+      "Project.Current",
+      "Session"
+    ],
+    "source": "ProjectFiles/NetSolution/FavoritesLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-filesystem-browser-datagrid-logic",
+    "title": "FilesystemBrowserDatagridLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-filesystem-browser-datagrid-logic.md",
+    "bytes": 4959,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "filesystem",
+      "browser",
+      "datagrid",
+      "logic"
+    ],
+    "symbols": [
+      "Event",
+      "Log.Error",
+      "LogicObject",
+      "Owner"
+    ],
+    "source": "ProjectFiles/NetSolution/FilesystemBrowserDatagridLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-filesystem-browser-logic",
+    "title": "FilesystemBrowserLogic (part 1 of 3)",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-filesystem-browser-logic.md",
+    "bytes": 9337,
+    "part": 1,
+    "parts": 3,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "filesystem",
+      "browser",
+      "logic"
+    ],
+    "symbols": [
+      "Event",
+      "Log.Error",
+      "LogicObject",
+      "Owner"
+    ],
+    "source": "ProjectFiles/NetSolution/FilesystemBrowserLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-filesystem-browser-logic-part2",
+    "title": "FilesystemBrowserLogic (part 2 of 3)",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-filesystem-browser-logic-part2.md",
+    "bytes": 9315,
+    "part": 2,
+    "parts": 3,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "filesystem",
+      "browser",
+      "logic"
+    ],
+    "symbols": [
+      "Event",
+      "Log.Error",
+      "LogicObject",
+      "Owner"
+    ],
+    "source": "ProjectFiles/NetSolution/FilesystemBrowserLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-filesystem-browser-logic-part3",
+    "title": "FilesystemBrowserLogic (part 3 of 3)",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-filesystem-browser-logic-part3.md",
+    "bytes": 2592,
+    "part": 3,
+    "parts": 3,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "filesystem",
+      "browser",
+      "logic"
+    ],
+    "symbols": [
+      "Event",
+      "Log.Error",
+      "LogicObject",
+      "Owner"
+    ],
+    "source": "ProjectFiles/NetSolution/FilesystemBrowserLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-filtered-alarm-history-grid-logic",
+    "title": "FilteredAlarmHistoryGridLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-filtered-alarm-history-grid-logic.md",
+    "bytes": 1733,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "filtered",
+      "alarm",
+      "history",
+      "grid",
+      "logic"
+    ],
+    "symbols": [
+      "Alarm",
+      "Event",
+      "Log.Error",
+      "OpcUa",
+      "Owner",
+      "Store"
+    ],
+    "source": "ProjectFiles/NetSolution/FilteredAlarmHistoryGridLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-folder-bar-logic",
+    "title": "FolderBarLogic (part 1 of 2)",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-folder-bar-logic.md",
+    "bytes": 9158,
+    "part": 1,
+    "parts": 2,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "folder",
+      "bar",
+      "logic"
+    ],
+    "symbols": [
+      "Event",
+      "Log.Error",
+      "Log.Info",
+      "LogicObject",
+      "Owner",
+      "PeriodicTask",
+      "Session"
+    ],
+    "source": "ProjectFiles/NetSolution/FolderBarLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-folder-bar-logic-part2",
+    "title": "FolderBarLogic (part 2 of 2)",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-folder-bar-logic-part2.md",
+    "bytes": 8024,
+    "part": 2,
+    "parts": 2,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "folder",
+      "bar",
+      "logic"
+    ],
+    "symbols": [
+      "Event",
+      "Log.Error",
+      "Log.Info",
+      "LogicObject",
+      "Owner",
+      "PeriodicTask",
+      "Session"
+    ],
+    "source": "ProjectFiles/NetSolution/FolderBarLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-ftoptix-studio-version-logic",
+    "title": "FTOptixStudioVersionLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-ftoptix-studio-version-logic.md",
+    "bytes": 1900,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "ftoptix",
+      "studio",
+      "version",
+      "logic"
+    ],
+    "symbols": [
+      "Owner"
+    ],
+    "source": "ProjectFiles/NetSolution/FTOptixStudioVersionLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-ftremote-access-widget-setup-logic",
+    "title": "FTRemoteAccessWidgetSetupLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-ftremote-access-widget-setup-logic.md",
+    "bytes": 7306,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "ftremote",
+      "access",
+      "widget",
+      "setup",
+      "logic"
+    ],
+    "symbols": [
+      "DynamicLink",
+      "Event",
+      "ExportMethod",
+      "Log.Error",
+      "Log.Info",
+      "OpcUa",
+      "Owner"
+    ],
+    "source": "ProjectFiles/NetSolution/FTRemoteAccessWidgetSetupLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-import-and-export-translations",
+    "title": "ImportAndExportTranslations (part 1 of 3)",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-import-and-export-translations.md",
+    "bytes": 9331,
+    "part": 1,
+    "parts": 3,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "import",
+      "and",
+      "export",
+      "translations"
+    ],
+    "symbols": [
+      "ExportMethod",
+      "Log.Error",
+      "Log.Info",
+      "LogicObject",
+      "OpcUa",
+      "Project.Current"
+    ],
+    "source": "ProjectFiles/NetSolution/ImportAndExportTranslations.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-import-and-export-translations-part2",
+    "title": "ImportAndExportTranslations (part 2 of 3)",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-import-and-export-translations-part2.md",
+    "bytes": 9312,
+    "part": 2,
+    "parts": 3,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "import",
+      "and",
+      "export",
+      "translations"
+    ],
+    "symbols": [
+      "ExportMethod",
+      "Log.Error",
+      "Log.Info",
+      "LogicObject",
+      "OpcUa",
+      "Project.Current"
+    ],
+    "source": "ProjectFiles/NetSolution/ImportAndExportTranslations.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-import-and-export-translations-part3",
+    "title": "ImportAndExportTranslations (part 3 of 3)",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-import-and-export-translations-part3.md",
+    "bytes": 2302,
+    "part": 3,
+    "parts": 3,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "import",
+      "and",
+      "export",
+      "translations"
+    ],
+    "symbols": [
+      "ExportMethod",
+      "Log.Error",
+      "Log.Info",
+      "LogicObject",
+      "OpcUa",
+      "Project.Current"
+    ],
+    "source": "ProjectFiles/NetSolution/ImportAndExportTranslations.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-incoming-connection-approval-logic",
+    "title": "IncomingConnectionApprovalLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-incoming-connection-approval-logic.md",
+    "bytes": 4692,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "incoming",
+      "connection",
+      "approval",
+      "logic"
+    ],
+    "symbols": [
+      "ExportMethod",
+      "GetAlias",
+      "Log.Error",
+      "Log.Info",
+      "LogicObject"
+    ],
+    "source": "ProjectFiles/NetSolution/IncomingConnectionApprovalLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-incoming-connection-receiver-logic",
+    "title": "IncomingConnectionReceiverLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-incoming-connection-receiver-logic.md",
+    "bytes": 6564,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "incoming",
+      "connection",
+      "receiver",
+      "logic"
+    ],
+    "symbols": [
+      "Event",
+      "Log.Error",
+      "Owner"
+    ],
+    "source": "ProjectFiles/NetSolution/IncomingConnectionReceiverLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-insert-values",
+    "title": "InsertValues",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-insert-values.md",
+    "bytes": 2053,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "insert",
+      "values"
+    ],
+    "symbols": [
+      "DataLogger",
+      "ExportMethod",
+      "LogicObject",
+      "Owner",
+      "Project.Current",
+      "Query",
+      "Store"
+    ],
+    "source": "ProjectFiles/NetSolution/InsertValues.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-locale-combo-box-logic",
+    "title": "LocaleComboBoxLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-locale-combo-box-logic.md",
+    "bytes": 1178,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "locale",
+      "combo",
+      "box",
+      "logic"
+    ],
+    "symbols": [
+      "LogicObject",
+      "OpcUa",
+      "Owner",
+      "Project.Current"
+    ],
+    "source": "ProjectFiles/NetSolution/LocaleComboBoxLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-login-button-logic",
+    "title": "LoginButtonLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-login-button-logic.md",
+    "bytes": 2907,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "login",
+      "button",
+      "logic"
+    ],
+    "symbols": [
+      "AuthenticationMode",
+      "ChangeUserResultCode",
+      "DialogType",
+      "ExecuteMethod",
+      "ExportMethod",
+      "GetAlias",
+      "Log.Error",
+      "LogicObject",
+      "OpenDialog",
+      "Owner",
+      "Project.Current",
+      "Session"
+    ],
+    "source": "ProjectFiles/NetSolution/LoginButtonLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-login-change-password-button-logic",
+    "title": "LoginChangePasswordButtonLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-login-change-password-button-logic.md",
+    "bytes": 1916,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "login",
+      "change",
+      "password",
+      "button",
+      "logic"
+    ],
+    "symbols": [
+      "ExecuteMethod",
+      "ExportMethod",
+      "GetAlias",
+      "Owner",
+      "Session"
+    ],
+    "source": "ProjectFiles/NetSolution/LoginChangePasswordButtonLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-login-change-password-form-output-message-logic",
+    "title": "LoginChangePasswordFormOutputMessageLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-login-change-password-form-output-message-logic.md",
+    "bytes": 1955,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "login",
+      "change",
+      "password",
+      "form",
+      "output",
+      "message",
+      "logic"
+    ],
+    "symbols": [
+      "ExportMethod",
+      "Log.Error",
+      "LogicObject",
+      "Owner"
+    ],
+    "source": "ProjectFiles/NetSolution/LoginChangePasswordFormOutputMessageLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-login-form-output-message-logic",
+    "title": "LoginFormOutputMessageLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-login-form-output-message-logic.md",
+    "bytes": 1827,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "login",
+      "form",
+      "output",
+      "message",
+      "logic"
+    ],
+    "symbols": [
+      "ExportMethod",
+      "Log.Error",
+      "LogicObject",
+      "Owner"
+    ],
+    "source": "ProjectFiles/NetSolution/LoginFormOutputMessageLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-matrix-editor-updater",
+    "title": "MatrixEditorUpdater",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-matrix-editor-updater.md",
+    "bytes": 8834,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "matrix",
+      "editor",
+      "updater"
+    ],
+    "symbols": [
+      "Event",
+      "LogicObject",
+      "Owner"
+    ],
+    "source": "ProjectFiles/NetSolution/MatrixEditorUpdater.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-motor-with-behavior-behavior",
+    "title": "MotorWithBehaviorBehavior",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-motor-with-behavior-behavior.md",
+    "bytes": 1091,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "motor",
+      "with",
+      "behavior"
+    ],
+    "symbols": [
+      "ExportMethod"
+    ],
+    "source": "ProjectFiles/NetSolution/MotorWithBehaviorBehavior.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-mqtt-chat-display-logic",
+    "title": "MqttChatDisplayLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-mqtt-chat-display-logic.md",
+    "bytes": 5355,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "mqtt",
+      "chat",
+      "display",
+      "logic"
+    ],
+    "symbols": [
+      "Alarm",
+      "DataLogger",
+      "Event",
+      "ExportMethod",
+      "OpcUa",
+      "Owner",
+      "Project.Current",
+      "Store"
+    ],
+    "source": "ProjectFiles/NetSolution/MqttChatDisplayLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-mqtt-chat-logic",
+    "title": "MqttChatLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-mqtt-chat-logic.md",
+    "bytes": 3974,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "mqtt",
+      "chat",
+      "logic"
+    ],
+    "symbols": [
+      "Alarm",
+      "DataLogger",
+      "Event",
+      "OpcUa",
+      "Project.Current",
+      "Store"
+    ],
+    "source": "ProjectFiles/NetSolution/MqttChatLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-mqtt-client-id-generator-logic",
+    "title": "MqttClientIdGeneratorLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-mqtt-client-id-generator-logic.md",
+    "bytes": 1937,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "mqtt",
+      "client",
+      "generator",
+      "logic"
+    ],
+    "symbols": [
+      "Alarm",
+      "DataLogger",
+      "Event",
+      "Log.Info",
+      "LogicObject",
+      "MqttClient",
+      "OpcUa",
+      "Project.Current",
+      "Store"
+    ],
+    "source": "ProjectFiles/NetSolution/MqttClientIdGeneratorLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-multi-state-selector-status-updater",
+    "title": "MultiStateSelectorStatusUpdater",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-multi-state-selector-status-updater.md",
+    "bytes": 7636,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "multi",
+      "state",
+      "selector",
+      "status",
+      "updater"
+    ],
+    "symbols": [
+      "Event",
+      "ExportMethod",
+      "Log.Error",
+      "LogicObject",
+      "Owner",
+      "Project.Current"
+    ],
+    "source": "ProjectFiles/NetSolution/MultiStateSelectorStatusUpdater.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-my-motor-type-behavior",
+    "title": "MyMotorTypeBehavior",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-my-motor-type-behavior.md",
+    "bytes": 1543,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "motor",
+      "type",
+      "behavior"
+    ],
+    "symbols": [
+      "Alarm",
+      "DataLogger",
+      "Event",
+      "ExportMethod",
+      "OpcUa",
+      "Store"
+    ],
+    "source": "ProjectFiles/NetSolution/MyMotorTypeBehavior.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-my-valve-type-behavior",
+    "title": "MyValveTypeBehavior",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-my-valve-type-behavior.md",
+    "bytes": 1547,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "valve",
+      "type",
+      "behavior"
+    ],
+    "symbols": [
+      "Alarm",
+      "DataLogger",
+      "Event",
+      "ExportMethod",
+      "OpcUa",
+      "Store"
+    ],
+    "source": "ProjectFiles/NetSolution/MyValveTypeBehavior.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-network-configurator-edit-models-logic",
+    "title": "NetworkConfiguratorEditModelsLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-network-configurator-edit-models-logic.md",
+    "bytes": 2517,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "network",
+      "configurator",
+      "edit",
+      "models",
+      "logic"
+    ],
+    "symbols": [],
+    "source": "ProjectFiles/NetSolution/NetworkConfiguratorEditModelsLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-network-interface-logic",
+    "title": "NetworkInterfaceLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-network-interface-logic.md",
+    "bytes": 5973,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "network",
+      "interface",
+      "logic"
+    ],
+    "symbols": [
+      "DynamicLink",
+      "Event"
+    ],
+    "source": "ProjectFiles/NetSolution/NetworkInterfaceLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-network-interfaces-edit-model-reader-logic",
+    "title": "NetworkInterfacesEditModelReaderLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-network-interfaces-edit-model-reader-logic.md",
+    "bytes": 3513,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "network",
+      "interfaces",
+      "edit",
+      "model",
+      "reader",
+      "logic"
+    ],
+    "symbols": [],
+    "source": "ProjectFiles/NetSolution/NetworkInterfacesEditModelReaderLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-network-interfaces-edit-model-to-system-writer-logic",
+    "title": "NetworkInterfacesEditModelToSystemWriterLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-network-interfaces-edit-model-to-system-writer-logic.md",
+    "bytes": 6456,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "network",
+      "interfaces",
+      "edit",
+      "model",
+      "system",
+      "writer",
+      "logic"
+    ],
+    "symbols": [
+      "Log.Error",
+      "Log.Info"
+    ],
+    "source": "ProjectFiles/NetSolution/NetworkInterfacesEditModelToSystemWriterLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-network-settings-logic",
+    "title": "NetworkSettingsLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-network-settings-logic.md",
+    "bytes": 6166,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "network",
+      "settings",
+      "logic"
+    ],
+    "symbols": [
+      "Event",
+      "ExportMethod",
+      "Log.Error",
+      "NavigationPanel",
+      "Owner"
+    ],
+    "source": "ProjectFiles/NetSolution/NetworkSettingsLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-recipe-controller",
+    "title": "RecipeController (part 1 of 4)",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-recipe-controller.md",
+    "bytes": 9332,
+    "part": 1,
+    "parts": 4,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "recipe",
+      "controller"
+    ],
+    "symbols": [
+      "ExportMethod",
+      "Log.Error",
+      "LogicObject",
+      "OpcUa",
+      "Owner",
+      "Query",
+      "RecipeSchema",
+      "RemoteVariableSynchronizer",
+      "Store"
+    ],
+    "source": "ProjectFiles/NetSolution/RecipeController.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-recipe-controller-part2",
+    "title": "RecipeController (part 2 of 4)",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-recipe-controller-part2.md",
+    "bytes": 9392,
+    "part": 2,
+    "parts": 4,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "recipe",
+      "controller"
+    ],
+    "symbols": [
+      "ExportMethod",
+      "Log.Error",
+      "LogicObject",
+      "OpcUa",
+      "Owner",
+      "Query",
+      "RecipeSchema",
+      "RemoteVariableSynchronizer",
+      "Store"
+    ],
+    "source": "ProjectFiles/NetSolution/RecipeController.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-recipe-controller-part3",
+    "title": "RecipeController (part 3 of 4)",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-recipe-controller-part3.md",
+    "bytes": 9362,
+    "part": 3,
+    "parts": 4,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "recipe",
+      "controller"
+    ],
+    "symbols": [
+      "ExportMethod",
+      "Log.Error",
+      "LogicObject",
+      "OpcUa",
+      "Owner",
+      "Query",
+      "RecipeSchema",
+      "RemoteVariableSynchronizer",
+      "Store"
+    ],
+    "source": "ProjectFiles/NetSolution/RecipeController.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-recipe-controller-part4",
+    "title": "RecipeController (part 4 of 4)",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-recipe-controller-part4.md",
+    "bytes": 6871,
+    "part": 4,
+    "parts": 4,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "recipe",
+      "controller"
+    ],
+    "symbols": [
+      "ExportMethod",
+      "Log.Error",
+      "LogicObject",
+      "OpcUa",
+      "Owner",
+      "Query",
+      "RecipeSchema",
+      "RemoteVariableSynchronizer",
+      "Store"
+    ],
+    "source": "ProjectFiles/NetSolution/RecipeController.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-recipes-creation",
+    "title": "RecipesCreation",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-recipes-creation.md",
+    "bytes": 2410,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "recipes",
+      "creation"
+    ],
+    "symbols": [
+      "DataStore",
+      "LogicObject",
+      "Project.Current",
+      "Query",
+      "Store"
+    ],
+    "source": "ProjectFiles/NetSolution/RecipesCreation.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-recipes-editor-combo-box-logic",
+    "title": "RecipesEditorComboBoxLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-recipes-editor-combo-box-logic.md",
+    "bytes": 1979,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "recipes",
+      "editor",
+      "combo",
+      "box",
+      "logic"
+    ],
+    "symbols": [
+      "Event",
+      "Owner",
+      "RecipeSchema",
+      "Store"
+    ],
+    "source": "ProjectFiles/NetSolution/RecipesEditorComboBoxLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-recipes-editor-uisetup",
+    "title": "RecipesEditorUISetup (part 1 of 2)",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-recipes-editor-uisetup.md",
+    "bytes": 9278,
+    "part": 1,
+    "parts": 2,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "recipes",
+      "editor",
+      "uisetup"
+    ],
+    "symbols": [
+      "DynamicLink",
+      "ExportMethod",
+      "Log.Error",
+      "OpcUa",
+      "Owner",
+      "Query",
+      "RecipeSchema",
+      "Store"
+    ],
+    "source": "ProjectFiles/NetSolution/RecipesEditorUISetup.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-recipes-editor-uisetup-part2",
+    "title": "RecipesEditorUISetup (part 2 of 2)",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-recipes-editor-uisetup-part2.md",
+    "bytes": 6930,
+    "part": 2,
+    "parts": 2,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "recipes",
+      "editor",
+      "uisetup"
+    ],
+    "symbols": [
+      "DynamicLink",
+      "ExportMethod",
+      "Log.Error",
+      "OpcUa",
+      "Owner",
+      "Query",
+      "RecipeSchema",
+      "Store"
+    ],
+    "source": "ProjectFiles/NetSolution/RecipesEditorUISetup.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-request-assistance-switch-logic",
+    "title": "RequestAssistanceSwitchLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-request-assistance-switch-logic.md",
+    "bytes": 4264,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "request",
+      "assistance",
+      "switch",
+      "logic"
+    ],
+    "symbols": [
+      "Event",
+      "ExportMethod",
+      "GetAlias",
+      "Log.Error",
+      "LogicObject",
+      "Owner"
+    ],
+    "source": "ProjectFiles/NetSolution/RequestAssistanceSwitchLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-reset-default-style",
+    "title": "ResetDefaultStyle",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-reset-default-style.md",
+    "bytes": 1106,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "reset",
+      "default",
+      "style"
+    ],
+    "symbols": [
+      "LogicObject"
+    ],
+    "source": "ProjectFiles/NetSolution/ResetDefaultStyle.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-runtime-alarms-logic",
+    "title": "RuntimeAlarmsLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-runtime-alarms-logic.md",
+    "bytes": 3397,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "runtime",
+      "alarms",
+      "logic"
+    ],
+    "symbols": [
+      "Alarm",
+      "DynamicLink",
+      "ExportMethod",
+      "OpcUa",
+      "Owner",
+      "Project.Current"
+    ],
+    "source": "ProjectFiles/NetSolution/RuntimeAlarmsLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-runtime-generation-logic",
+    "title": "RuntimeGenerationLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-runtime-generation-logic.md",
+    "bytes": 5321,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "runtime",
+      "generation",
+      "logic"
+    ],
+    "symbols": [
+      "ExportMethod",
+      "Owner"
+    ],
+    "source": "ProjectFiles/NetSolution/RuntimeGenerationLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-system-to-network-interfaces-edit-model-writer-logic",
+    "title": "SystemToNetworkInterfacesEditModelWriterLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-system-to-network-interfaces-edit-model-writer-logic.md",
+    "bytes": 3951,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "system",
+      "network",
+      "interfaces",
+      "edit",
+      "model",
+      "writer",
+      "logic"
+    ],
+    "symbols": [
+      "OpcUa"
+    ],
+    "source": "ProjectFiles/NetSolution/SystemToNetworkInterfacesEditModelWriterLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-trend-variables-simulator",
+    "title": "TrendVariablesSimulator",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-trend-variables-simulator.md",
+    "bytes": 1538,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "trend",
+      "variables",
+      "simulator"
+    ],
+    "symbols": [
+      "LogicObject",
+      "PeriodicTask"
+    ],
+    "source": "ProjectFiles/NetSolution/TrendVariablesSimulator.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-user-editor-groups-panel-logic",
+    "title": "UserEditorGroupsPanelLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-user-editor-groups-panel-logic.md",
+    "bytes": 4044,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "user",
+      "editor",
+      "groups",
+      "panel",
+      "logic"
+    ],
+    "symbols": [
+      "DynamicLink",
+      "Event",
+      "GetAlias",
+      "LogicObject",
+      "OpcUa",
+      "Owner"
+    ],
+    "source": "ProjectFiles/NetSolution/UserEditorGroupsPanelLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/features-user-editor-panel-loader-logic",
+    "title": "UserEditorPanelLoaderLogic",
+    "section": "netlogic",
+    "demo": "features",
+    "file": "netlogic--features-user-editor-panel-loader-logic.md",
+    "bytes": 1371,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "netlogic",
+      "csharp",
+      "user",
+      "editor",
+      "panel",
+      "loader",
+      "logic"
+    ],
+    "symbols": [
+      "ExportMethod",
+      "LogicObject",
+      "Owner",
+      "PanelLoader"
+    ],
+    "source": "ProjectFiles/NetSolution/UserEditorPanelLoaderLogic.cs",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "netlogic/smt-air-pressure-gauges",
+    "title": "AirPressureGauges",
+    "section": "netlogic",
+    "demo": "smt",
+    "file": "netlogic--smt-air-pressure-gauges.md",
+    "bytes": 2494,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "netlogic",
+      "csharp",
+      "air",
+      "pressure",
+      "gauges"
+    ],
+    "symbols": [
+      "LogicObject",
+      "PeriodicTask",
+      "Project.Current"
+    ],
+    "source": "ProjectFiles/NetSolution/AirPressureGauges.cs",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "netlogic/smt-alarm-grid-logic",
+    "title": "AlarmGridLogic",
+    "section": "netlogic",
+    "demo": "smt",
+    "file": "netlogic--smt-alarm-grid-logic.md",
+    "bytes": 1511,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "netlogic",
+      "csharp",
+      "alarm",
+      "grid",
+      "logic"
+    ],
+    "symbols": [
+      "Alarm",
+      "DynamicLink",
+      "Event",
+      "LogicObject",
+      "Owner",
+      "Session"
+    ],
+    "source": "ProjectFiles/NetSolution/AlarmGridLogic.cs",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "netlogic/smt-alarm-icon-logic",
+    "title": "AlarmIconLogic",
+    "section": "netlogic",
+    "demo": "smt",
+    "file": "netlogic--smt-alarm-icon-logic.md",
+    "bytes": 1600,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "netlogic",
+      "csharp",
+      "alarm",
+      "icon",
+      "logic"
+    ],
+    "symbols": [
+      "Alarm",
+      "LogicObject",
+      "PeriodicTask"
+    ],
+    "source": "ProjectFiles/NetSolution/AlarmIconLogic.cs",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "netlogic/smt-alarms-generator",
+    "title": "AlarmsGenerator",
+    "section": "netlogic",
+    "demo": "smt",
+    "file": "netlogic--smt-alarms-generator.md",
+    "bytes": 1584,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "netlogic",
+      "csharp",
+      "alarms",
+      "generator"
+    ],
+    "symbols": [
+      "Alarm",
+      "Log.Info",
+      "LogicObject",
+      "PeriodicTask",
+      "Project.Current"
+    ],
+    "source": "ProjectFiles/NetSolution/AlarmsGenerator.cs",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "netlogic/smt-auto-restart-demo",
+    "title": "AutoRestartDemo",
+    "section": "netlogic",
+    "demo": "smt",
+    "file": "netlogic--smt-auto-restart-demo.md",
+    "bytes": 1712,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "netlogic",
+      "csharp",
+      "auto",
+      "restart",
+      "demo"
+    ],
+    "symbols": [
+      "Alarm",
+      "Event",
+      "LogicObject",
+      "OpcUa",
+      "PeriodicTask",
+      "Project.Current",
+      "Store"
+    ],
+    "source": "ProjectFiles/NetSolution/AutoRestartDemo.cs",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "netlogic/smt-chat-logic",
+    "title": "ChatLogic",
+    "section": "netlogic",
+    "demo": "smt",
+    "file": "netlogic--smt-chat-logic.md",
+    "bytes": 1354,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "netlogic",
+      "csharp",
+      "chat",
+      "logic"
+    ],
+    "symbols": [
+      "Alarm",
+      "Event",
+      "LogicObject",
+      "OpcUa",
+      "Owner",
+      "Store"
+    ],
+    "source": "ProjectFiles/NetSolution/ChatLogic.cs",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "netlogic/smt-chat-messages-generator",
+    "title": "ChatMessagesGenerator",
+    "section": "netlogic",
+    "demo": "smt",
+    "file": "netlogic--smt-chat-messages-generator.md",
+    "bytes": 1578,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "netlogic",
+      "csharp",
+      "chat",
+      "messages",
+      "generator"
+    ],
+    "symbols": [
+      "LogicObject",
+      "Owner",
+      "PeriodicTask"
+    ],
+    "source": "ProjectFiles/NetSolution/ChatMessagesGenerator.cs",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "netlogic/smt-demo-a-alarms-widget-logic",
+    "title": "DemoA_AlarmsWidgetLogic",
+    "section": "netlogic",
+    "demo": "smt",
+    "file": "netlogic--smt-demo-a-alarms-widget-logic.md",
+    "bytes": 2099,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "netlogic",
+      "csharp",
+      "demo",
+      "alarms",
+      "widget",
+      "logic"
+    ],
+    "symbols": [
+      "Alarm",
+      "LogicObject",
+      "Owner",
+      "PeriodicTask",
+      "Project.Current"
+    ],
+    "source": "ProjectFiles/NetSolution/DemoA_AlarmsWidgetLogic.cs",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "netlogic/smt-fft-logic",
+    "title": "FftLogic (part 1 of 2)",
+    "section": "netlogic",
+    "demo": "smt",
+    "file": "netlogic--smt-fft-logic.md",
+    "bytes": 8918,
+    "part": 1,
+    "parts": 2,
+    "topics": [
+      "smt",
+      "netlogic",
+      "csharp",
+      "fft",
+      "logic"
+    ],
+    "symbols": [
+      "ExportMethod",
+      "Log.Info",
+      "LogicObject",
+      "Owner",
+      "Store"
+    ],
+    "source": "ProjectFiles/NetSolution/FftLogic.cs",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "netlogic/smt-fft-logic-part2",
+    "title": "FftLogic (part 2 of 2)",
+    "section": "netlogic",
+    "demo": "smt",
+    "file": "netlogic--smt-fft-logic-part2.md",
+    "bytes": 3489,
+    "part": 2,
+    "parts": 2,
+    "topics": [
+      "smt",
+      "netlogic",
+      "csharp",
+      "fft",
+      "logic"
+    ],
+    "symbols": [
+      "ExportMethod",
+      "Log.Info",
+      "LogicObject",
+      "Owner",
+      "Store"
+    ],
+    "source": "ProjectFiles/NetSolution/FftLogic.cs",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "netlogic/smt-filtered-alarm-history-grid-logic",
+    "title": "FilteredAlarmHistoryGridLogic",
+    "section": "netlogic",
+    "demo": "smt",
+    "file": "netlogic--smt-filtered-alarm-history-grid-logic.md",
+    "bytes": 1463,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "netlogic",
+      "csharp",
+      "filtered",
+      "alarm",
+      "history",
+      "grid",
+      "logic"
+    ],
+    "symbols": [
+      "Alarm",
+      "Log.Error",
+      "Owner"
+    ],
+    "source": "ProjectFiles/NetSolution/FilteredAlarmHistoryGridLogic.cs",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "netlogic/smt-localized-clock-logic",
+    "title": "LocalizedClockLogic",
+    "section": "netlogic",
+    "demo": "smt",
+    "file": "netlogic--smt-localized-clock-logic.md",
+    "bytes": 1804,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "netlogic",
+      "csharp",
+      "localized",
+      "clock",
+      "logic"
+    ],
+    "symbols": [
+      "Log.Info",
+      "LogicObject",
+      "PeriodicTask"
+    ],
+    "source": "ProjectFiles/NetSolution/LocalizedClockLogic.cs",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "netlogic/smt-login-button-logic",
+    "title": "LoginButtonLogic",
+    "section": "netlogic",
+    "demo": "smt",
+    "file": "netlogic--smt-login-button-logic.md",
+    "bytes": 2851,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "netlogic",
+      "csharp",
+      "login",
+      "button",
+      "logic"
+    ],
+    "symbols": [
+      "AuthenticationMode",
+      "ChangeUserResultCode",
+      "DialogType",
+      "ExecuteMethod",
+      "ExportMethod",
+      "GetAlias",
+      "Log.Error",
+      "LogicObject",
+      "OpenDialog",
+      "Owner",
+      "Project.Current",
+      "Session"
+    ],
+    "source": "ProjectFiles/NetSolution/LoginButtonLogic.cs",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "netlogic/smt-login-change-password-button-logic",
+    "title": "LoginChangePasswordButtonLogic",
+    "section": "netlogic",
+    "demo": "smt",
+    "file": "netlogic--smt-login-change-password-button-logic.md",
+    "bytes": 1895,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "netlogic",
+      "csharp",
+      "login",
+      "change",
+      "password",
+      "button",
+      "logic"
+    ],
+    "symbols": [
+      "ExecuteMethod",
+      "ExportMethod",
+      "GetAlias",
+      "Owner",
+      "Session"
+    ],
+    "source": "ProjectFiles/NetSolution/LoginChangePasswordButtonLogic.cs",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "netlogic/smt-login-change-password-form-output-message-logic",
+    "title": "LoginChangePasswordFormOutputMessageLogic",
+    "section": "netlogic",
+    "demo": "smt",
+    "file": "netlogic--smt-login-change-password-form-output-message-logic.md",
+    "bytes": 1911,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "netlogic",
+      "csharp",
+      "login",
+      "change",
+      "password",
+      "form",
+      "output",
+      "message",
+      "logic"
+    ],
+    "symbols": [
+      "ExportMethod",
+      "Log.Error",
+      "LogicObject",
+      "Owner"
+    ],
+    "source": "ProjectFiles/NetSolution/LoginChangePasswordFormOutputMessageLogic.cs",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "netlogic/smt-login-form-output-message-logic",
+    "title": "LoginFormOutputMessageLogic",
+    "section": "netlogic",
+    "demo": "smt",
+    "file": "netlogic--smt-login-form-output-message-logic.md",
+    "bytes": 1782,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "netlogic",
+      "csharp",
+      "login",
+      "form",
+      "output",
+      "message",
+      "logic"
+    ],
+    "symbols": [
+      "ExportMethod",
+      "Log.Error",
+      "LogicObject",
+      "Owner"
+    ],
+    "source": "ProjectFiles/NetSolution/LoginFormOutputMessageLogic.cs",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "netlogic/smt-mqtt-publisher",
+    "title": "MQTT_Publisher",
+    "section": "netlogic",
+    "demo": "smt",
+    "file": "netlogic--smt-mqtt-publisher.md",
+    "bytes": 7367,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "netlogic",
+      "csharp",
+      "mqtt",
+      "publisher"
+    ],
+    "symbols": [
+      "Log.Error",
+      "Log.Info",
+      "LogicObject",
+      "MqttClient",
+      "OpcUa",
+      "PeriodicTask",
+      "Project.Current"
+    ],
+    "source": "ProjectFiles/NetSolution/MQTT_Publisher.cs",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "netlogic/smt-mqtt-subscriber",
+    "title": "MQTT_Subscriber",
+    "section": "netlogic",
+    "demo": "smt",
+    "file": "netlogic--smt-mqtt-subscriber.md",
+    "bytes": 7785,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "netlogic",
+      "csharp",
+      "mqtt",
+      "subscriber"
+    ],
+    "symbols": [
+      "Log.Error",
+      "Log.Info",
+      "LogicObject",
+      "MqttClient",
+      "OpcUa",
+      "Project.Current"
+    ],
+    "source": "ProjectFiles/NetSolution/MQTT_Subscriber.cs",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "netlogic/smt-oven-temperature-simulation",
+    "title": "OvenTemperatureSimulation",
+    "section": "netlogic",
+    "demo": "smt",
+    "file": "netlogic--smt-oven-temperature-simulation.md",
+    "bytes": 5075,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "netlogic",
+      "csharp",
+      "oven",
+      "temperature",
+      "simulation"
+    ],
+    "symbols": [
+      "Log.Info",
+      "LogicObject",
+      "PeriodicTask",
+      "Project.Current"
+    ],
+    "source": "ProjectFiles/NetSolution/OvenTemperatureSimulation.cs",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "netlogic/smt-pick-place-simulation",
+    "title": "PickPlaceSimulation",
+    "section": "netlogic",
+    "demo": "smt",
+    "file": "netlogic--smt-pick-place-simulation.md",
+    "bytes": 3076,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "netlogic",
+      "csharp",
+      "pick",
+      "place",
+      "simulation"
+    ],
+    "symbols": [
+      "Log.Info",
+      "LogicObject",
+      "PeriodicTask",
+      "Project.Current"
+    ],
+    "source": "ProjectFiles/NetSolution/PickPlaceSimulation.cs",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "netlogic/smt-reel-counter-logic",
+    "title": "ReelCounterLogic",
+    "section": "netlogic",
+    "demo": "smt",
+    "file": "netlogic--smt-reel-counter-logic.md",
+    "bytes": 5397,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "netlogic",
+      "csharp",
+      "reel",
+      "counter",
+      "logic"
+    ],
+    "symbols": [
+      "Alarm",
+      "Log.Info",
+      "LogicObject",
+      "PeriodicTask",
+      "Project.Current"
+    ],
+    "source": "ProjectFiles/NetSolution/ReelCounterLogic.cs",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "netlogic/smt-variables-simulator",
+    "title": "VariablesSimulator",
+    "section": "netlogic",
+    "demo": "smt",
+    "file": "netlogic--smt-variables-simulator.md",
+    "bytes": 1673,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "netlogic",
+      "csharp",
+      "variables",
+      "simulator"
+    ],
+    "symbols": [
+      "Log.Info",
+      "LogicObject",
+      "PeriodicTask",
+      "Project.Current"
+    ],
+    "source": "ProjectFiles/NetSolution/VariablesSimulator.cs",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "screens/features-screens-alarms-alarms",
+    "title": "Alarms screens (FeaturesDemo2)",
+    "section": "screens",
+    "demo": "features",
+    "file": "screens--features-screens-alarms-alarms.md",
+    "bytes": 7220,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "screen",
+      "layout",
+      "alarms-grid",
+      "alarms-per-area",
+      "alarms-history",
+      "mail-event"
+    ],
+    "symbols": [
+      "Rectangle",
+      "RowLayout",
+      "Button",
+      "BaseDataVariableType",
+      "StringFormatter",
+      "DynamicLink",
+      "EventHandler",
+      "PropertyType",
+      "BaseObjectType",
+      "NodePointer",
+      "MouseClickEvent",
+      "Label",
+      "BaseVariableType",
+      "Switch"
+    ],
+    "source": "Nodes/UI/Screens/Alarms/Alarms.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "screens/features-screens-auditing-auditing",
+    "title": "Auditing screens (FeaturesDemo2)",
+    "section": "screens",
+    "demo": "features",
+    "file": "screens--features-screens-auditing-auditing.md",
+    "bytes": 3974,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "screen",
+      "layout",
+      "audit",
+      "single-and-double-signature",
+      "file-signing-workflow"
+    ],
+    "symbols": [
+      "Rectangle",
+      "RowLayout",
+      "Button",
+      "BaseDataVariableType",
+      "StringFormatter",
+      "DynamicLink",
+      "EventHandler",
+      "PropertyType",
+      "BaseObjectType",
+      "NodePointer",
+      "MouseClickEvent",
+      "Label",
+      "ScrollView",
+      "BaseVariableType"
+    ],
+    "source": "Nodes/UI/Screens/Auditing/Auditing.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "screens/features-screens-converters-converters",
+    "title": "Converters screens (FeaturesDemo2)",
+    "section": "screens",
+    "demo": "features",
+    "file": "screens--features-screens-converters-converters.md",
+    "bytes": 10258,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "screen",
+      "layout",
+      "expression-evaluators",
+      "string-formatters",
+      "key-value-converters",
+      "engineering-unit-converters",
+      "conditional-converters",
+      "conditional-converter1"
+    ],
+    "symbols": [
+      "Rectangle",
+      "RowLayout",
+      "Button",
+      "BaseDataVariableType",
+      "StringFormatter",
+      "DynamicLink",
+      "EventHandler",
+      "PropertyType",
+      "BaseObjectType",
+      "NodePointer",
+      "MouseClickEvent",
+      "Label",
+      "BaseVariableType",
+      "SpinBox"
+    ],
+    "source": "Nodes/UI/Screens/Converters/Converters.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "screens/features-screens-data-data",
+    "title": "Data screens (FeaturesDemo2)",
+    "section": "screens",
+    "demo": "features",
+    "file": "screens--features-screens-data-data.md",
+    "bytes": 27149,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "screen",
+      "layout",
+      "transitioned-events",
+      "dataloggers",
+      "trends",
+      "recipes",
+      "xycharts",
+      "queries",
+      "histogram-charts",
+      "pie-charts",
+      "reports",
+      "sparklines",
+      "mqtt-chat",
+      "mqtt-optix-to-optix",
+      "data-control",
+      "export-csvfile",
+      "show-report",
+      "matrix-viewer",
+      "pdfviewer"
+    ],
+    "symbols": [
+      "Rectangle",
+      "RowLayout",
+      "Button",
+      "BaseDataVariableType",
+      "StringFormatter",
+      "DynamicLink",
+      "EventHandler",
+      "PropertyType",
+      "BaseObjectType",
+      "NodePointer",
+      "MouseClickEvent",
+      "Label",
+      "ScrollView",
+      "BaseVariableType"
+    ],
+    "source": "Nodes/UI/Screens/Data/Data.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "screens/features-screens-oop-oop",
+    "title": "OOP screens (FeaturesDemo2)",
+    "section": "screens",
+    "demo": "features",
+    "file": "screens--features-screens-oop-oop.md",
+    "bytes": 6520,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "screen",
+      "layout",
+      "aliases",
+      "runtime-ui",
+      "runtime-alarms",
+      "alternative-plc"
+    ],
+    "symbols": [
+      "Rectangle",
+      "RowLayout",
+      "Button",
+      "BaseDataVariableType",
+      "StringFormatter",
+      "DynamicLink",
+      "EventHandler",
+      "PropertyType",
+      "BaseObjectType",
+      "NodePointer",
+      "MouseClickEvent",
+      "Label",
+      "BaseVariableType",
+      "ComboBox"
+    ],
+    "source": "Nodes/UI/Screens/OOP/OOP.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "screens/features-screens-opcua-opcua",
+    "title": "OPCUA screens (FeaturesDemo2)",
+    "section": "screens",
+    "demo": "features",
+    "file": "screens--features-screens-opcua-opcua.md",
+    "bytes": 4793,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "screen",
+      "layout",
+      "machine-to-machine",
+      "call-methods-from",
+      "companion-specifications"
+    ],
+    "symbols": [
+      "Rectangle",
+      "RowLayout",
+      "Button",
+      "BaseDataVariableType",
+      "StringFormatter",
+      "DynamicLink",
+      "EventHandler",
+      "PropertyType",
+      "BaseObjectType",
+      "NodePointer",
+      "MouseClickEvent",
+      "Label",
+      "BaseVariableType",
+      "Main"
+    ],
+    "source": "Nodes/UI/Screens/OPCUA/OPCUA.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "screens/features-screens-optix-panels-optix-panels",
+    "title": "OptixPanels screens (FeaturesDemo2)",
+    "section": "screens",
+    "demo": "features",
+    "file": "screens--features-screens-optix-panels-optix-panels.md",
+    "bytes": 3549,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "screen",
+      "layout",
+      "device-manager",
+      "factory-talk-remote-access",
+      "system-manager"
+    ],
+    "symbols": [
+      "Rectangle",
+      "RowLayout",
+      "Button",
+      "BaseDataVariableType",
+      "StringFormatter",
+      "DynamicLink",
+      "EventHandler",
+      "PropertyType",
+      "BaseObjectType",
+      "NodePointer",
+      "MouseClickEvent",
+      "Label",
+      "BaseVariableType",
+      "ExpressionEvaluator"
+    ],
+    "source": "Nodes/UI/Screens/OptixPanels/OptixPanels.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "screens/features-screens-retentivity-retentivity",
+    "title": "Retentivity screens (FeaturesDemo2)",
+    "section": "screens",
+    "demo": "features",
+    "file": "screens--features-screens-retentivity-retentivity.md",
+    "bytes": 2113,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "screen",
+      "layout",
+      "translations",
+      "ui"
+    ],
+    "symbols": [
+      "Rectangle",
+      "RowLayout",
+      "Button",
+      "BaseDataVariableType",
+      "StringFormatter",
+      "DynamicLink",
+      "EventHandler",
+      "PropertyType",
+      "BaseObjectType",
+      "NodePointer",
+      "MouseClickEvent",
+      "Label",
+      "BaseVariableType",
+      "ColumnLayout"
+    ],
+    "source": "Nodes/UI/Screens/Retentivity/Retentivity.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "screens/features-screens-screens",
+    "title": "Screens screens (FeaturesDemo2)",
+    "section": "screens",
+    "demo": "features",
+    "file": "screens--features-screens-screens.md",
+    "bytes": 642,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "screen",
+      "layout",
+      "features-navigation-screen"
+    ],
+    "symbols": [
+      "BaseVariableType",
+      "NavigationPanel",
+      "BaseObjectType",
+      "NavigationPanelItem",
+      "BaseDataVariableType",
+      "NodePointer",
+      "PropertyType",
+      "DynamicLink",
+      "(untyped)",
+      "NetLogic"
+    ],
+    "source": "Nodes/UI/Screens/Screens.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "screens/features-screens-uidesign-uidesign",
+    "title": "UIDesign screens (FeaturesDemo2)",
+    "section": "screens",
+    "demo": "features",
+    "file": "screens--features-screens-uidesign-uidesign.md",
+    "bytes": 19983,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "screen",
+      "layout",
+      "style",
+      "relative-position",
+      "animations",
+      "advanced-svg",
+      "video-player",
+      "pdf-viewer",
+      "html-viewer",
+      "scaling",
+      "objects-dragging",
+      "accordions",
+      "template-libraries",
+      "scroll-view-image",
+      "svgmanipulation",
+      "value-change-animation",
+      "list-view-control"
+    ],
+    "symbols": [
+      "Rectangle",
+      "RowLayout",
+      "Button",
+      "BaseDataVariableType",
+      "StringFormatter",
+      "DynamicLink",
+      "EventHandler",
+      "PropertyType",
+      "BaseObjectType",
+      "NodePointer",
+      "MouseClickEvent",
+      "Label",
+      "BaseVariableType",
+      "ScrollView"
+    ],
+    "source": "Nodes/UI/Screens/UIDesign/UIDesign.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "screens/features-screens-users-management-users-management",
+    "title": "UsersManagement screens (FeaturesDemo2)",
+    "section": "screens",
+    "demo": "features",
+    "file": "screens--features-screens-users-management-users-management.md",
+    "bytes": 4482,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "features",
+      "screen",
+      "layout",
+      "users-login",
+      "localization",
+      "users-editor"
+    ],
+    "symbols": [
+      "Rectangle",
+      "RowLayout",
+      "Button",
+      "BaseDataVariableType",
+      "StringFormatter",
+      "DynamicLink",
+      "EventHandler",
+      "PropertyType",
+      "BaseObjectType",
+      "NodePointer",
+      "MouseClickEvent",
+      "Label",
+      "BaseVariableType",
+      "LoginForm"
+    ],
+    "source": "Nodes/UI/Screens/UsersManagement/UsersManagement.yaml",
+    "archive_sha256": "b77694d76a629ed0871d8abf452ecb7d2b1286b3e6fcd7b7554336e9965ec21a"
+  },
+  {
+    "slug": "screens/smt-screens-demo-a-demo-a",
+    "title": "DemoA screens (SMT_Demo)",
+    "section": "screens",
+    "demo": "smt",
+    "file": "screens--smt-screens-demo-a-demo-a.md",
+    "bytes": 9226,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "screen",
+      "layout",
+      "main-a",
+      "analytics-a",
+      "alarms-a",
+      "settings-a"
+    ],
+    "symbols": [
+      "Image",
+      "BaseDataVariableType",
+      "BaseVariableType",
+      "Label",
+      "GenericDataContainer",
+      "Rectangle",
+      "ProgressWidget",
+      "StringFormatter",
+      "DynamicLink",
+      "ExpressionEvaluator",
+      "PolyLine",
+      "NodePointer",
+      "PropertyType",
+      "OvenTemperatureZone"
+    ],
+    "source": "Nodes/UI/Screens/DemoA/DemoA.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "screens/smt-screens-demo-a1-demo-a1",
+    "title": "DemoA1 screens (SMT_Demo)",
+    "section": "screens",
+    "demo": "smt",
+    "file": "screens--smt-screens-demo-a1-demo-a1.md",
+    "bytes": 9211,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "screen",
+      "layout",
+      "main-a1",
+      "analytics-a1",
+      "alarms-a1",
+      "settings-a1"
+    ],
+    "symbols": [
+      "Image",
+      "BaseDataVariableType",
+      "BaseVariableType",
+      "Label",
+      "GenericDataContainer",
+      "Rectangle",
+      "ProgressWidget",
+      "StringFormatter",
+      "DynamicLink",
+      "ExpressionEvaluator",
+      "OvenTemperatureZone",
+      "ScrollView",
+      "(untyped)",
+      "XYChart"
+    ],
+    "source": "Nodes/UI/Screens/DemoA1/DemoA1.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "screens/smt-screens-demo-a2-demo-a2",
+    "title": "DemoA2 screens (SMT_Demo)",
+    "section": "screens",
+    "demo": "smt",
+    "file": "screens--smt-screens-demo-a2-demo-a2.md",
+    "bytes": 9486,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "screen",
+      "layout",
+      "main-a2",
+      "analytics-a2",
+      "alarms-a2",
+      "settings-a2"
+    ],
+    "symbols": [
+      "Image",
+      "BaseDataVariableType",
+      "BaseVariableType",
+      "GenericDataContainer",
+      "Rectangle",
+      "Label",
+      "PolyLine",
+      "NodePointer",
+      "PropertyType",
+      "OvenTemperatureZone",
+      "ExpressionEvaluator",
+      "DynamicLink",
+      "StringFormatter",
+      "ProgressWidget"
+    ],
+    "source": "Nodes/UI/Screens/DemoA2/DemoA2.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "screens/smt-screens-demo-a3-demo-a3",
+    "title": "DemoA3 screens (SMT_Demo)",
+    "section": "screens",
+    "demo": "smt",
+    "file": "screens--smt-screens-demo-a3-demo-a3.md",
+    "bytes": 8084,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "screen",
+      "layout",
+      "main-a3",
+      "analytics-a3",
+      "alarms-a3",
+      "settings-a3"
+    ],
+    "symbols": [
+      "Image",
+      "BaseDataVariableType",
+      "BaseVariableType",
+      "GenericDataContainer",
+      "Rectangle",
+      "Label",
+      "PolyLine",
+      "NodePointer",
+      "PropertyType",
+      "OvenTemperatureZone",
+      "ExpressionEvaluator",
+      "DynamicLink",
+      "StringFormatter",
+      "ProgressWidget"
+    ],
+    "source": "Nodes/UI/Screens/DemoA3/DemoA3.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "screens/smt-screens-demo-b-demo-b",
+    "title": "DemoB screens (SMT_Demo)",
+    "section": "screens",
+    "demo": "smt",
+    "file": "screens--smt-screens-demo-b-demo-b.md",
+    "bytes": 6170,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "screen",
+      "layout",
+      "main-b",
+      "analytics-b",
+      "alarms-b",
+      "settings-b"
+    ],
+    "symbols": [
+      "Image",
+      "BaseDataVariableType",
+      "BaseVariableType",
+      "ScaleLayout",
+      "Panel",
+      "DynamicLink",
+      "Board",
+      "PolyLine",
+      "ValueMapConverter",
+      "BaseObjectType",
+      "ValueMapPair",
+      "ExpressionEvaluator",
+      "Button",
+      "EventHandler"
+    ],
+    "source": "Nodes/UI/Screens/DemoB/DemoB.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "screens/smt-screens-demo-b-settings-panel-loader-settings-panel-loader",
+    "title": "SettingsPanelLoader screens (SMT_Demo)",
+    "section": "screens",
+    "demo": "smt",
+    "file": "screens--smt-screens-demo-b-settings-panel-loader-settings-panel-loader.md",
+    "bytes": 5607,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "screen",
+      "layout",
+      "board-settings",
+      "board-details",
+      "components",
+      "mqtt-logger"
+    ],
+    "symbols": [
+      "BaseVariableType",
+      "Board",
+      "PolyLine",
+      "BaseDataVariableType",
+      "ValueMapConverter",
+      "DynamicLink",
+      "BaseObjectType",
+      "ValueMapPair",
+      "Image",
+      "Label",
+      "DataGrid",
+      "NodePointer",
+      "PropertyType",
+      "DataGridColumn"
+    ],
+    "source": "Nodes/UI/Screens/DemoB/SettingsPanelLoader/SettingsPanelLoader.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "screens/smt-screens-demo-b1-demo-b1",
+    "title": "DemoB1 screens (SMT_Demo)",
+    "section": "screens",
+    "demo": "smt",
+    "file": "screens--smt-screens-demo-b1-demo-b1.md",
+    "bytes": 5646,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "screen",
+      "layout",
+      "main-b1",
+      "analytics-b1",
+      "alarms-b1",
+      "settings-b1"
+    ],
+    "symbols": [
+      "Image",
+      "BaseDataVariableType",
+      "BaseVariableType",
+      "ScaleLayout",
+      "Panel",
+      "DynamicLink",
+      "Label",
+      "Board",
+      "PolyLine",
+      "ValueMapConverter",
+      "BaseObjectType",
+      "ValueMapPair",
+      "ExpressionEvaluator",
+      "Button"
+    ],
+    "source": "Nodes/UI/Screens/DemoB1/DemoB1.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "screens/smt-screens-demo-b1-settings-panel-loader-settings-panel-loader",
+    "title": "SettingsPanelLoader screens (SMT_Demo)",
+    "section": "screens",
+    "demo": "smt",
+    "file": "screens--smt-screens-demo-b1-settings-panel-loader-settings-panel-loader.md",
+    "bytes": 2299,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "screen",
+      "layout",
+      "board-settings1",
+      "board-details1",
+      "mqtt-logger1"
+    ],
+    "symbols": [
+      "BaseVariableType",
+      "Board",
+      "PolyLine",
+      "BaseDataVariableType",
+      "ValueMapConverter",
+      "DynamicLink",
+      "BaseObjectType",
+      "ValueMapPair",
+      "Image",
+      "Label",
+      "DataGrid",
+      "NodePointer",
+      "PropertyType",
+      "DataGridColumn"
+    ],
+    "source": "Nodes/UI/Screens/DemoB1/SettingsPanelLoader/SettingsPanelLoader.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "screens/smt-screens-demo-c-demo-c",
+    "title": "DemoC screens (SMT_Demo)",
+    "section": "screens",
+    "demo": "smt",
+    "file": "screens--smt-screens-demo-c-demo-c.md",
+    "bytes": 1825,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "screen",
+      "layout",
+      "main-c",
+      "settings-c"
+    ],
+    "symbols": [
+      "BaseVariableType",
+      "Button",
+      "BaseDataVariableType",
+      "EventHandler",
+      "PropertyType",
+      "BaseObjectType",
+      "NodePointer",
+      "MouseClickEvent",
+      "Image",
+      "DynamicLink",
+      "Label",
+      "SequentialAnimation",
+      "ParallelAnimation",
+      "NumberAnimation"
+    ],
+    "source": "Nodes/UI/Screens/DemoC/DemoC.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  },
+  {
+    "slug": "screens/smt-screens-screens",
+    "title": "Screens screens (SMT_Demo)",
+    "section": "screens",
+    "demo": "smt",
+    "file": "screens--smt-screens-screens.md",
+    "bytes": 2330,
+    "part": 1,
+    "parts": 1,
+    "topics": [
+      "smt",
+      "screen",
+      "layout",
+      "login-dialog",
+      "close-application-dialog",
+      "mqtt-data"
+    ],
+    "symbols": [
+      "(untyped)",
+      "Rectangle",
+      "BaseDataVariableType",
+      "BaseVariableType",
+      "LoginForm",
+      "NodePointer",
+      "PropertyType",
+      "ConditionalConverter",
+      "DynamicLink",
+      "Image",
+      "Button",
+      "EventHandler",
+      "BaseObjectType",
+      "MouseClickEvent"
+    ],
+    "source": "Nodes/UI/Screens/Screens.yaml",
+    "archive_sha256": "465bcd090e0a1ba19a7a80f85d4aff3d1d1e8b4dd7a1e816ce317680cb9ccef6"
+  }
+]

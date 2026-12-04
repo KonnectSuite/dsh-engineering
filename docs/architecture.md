@@ -1,10 +1,10 @@
 # Architecture
 
-`@aryacode/dsh-engineering` is one npm package that gives DeepSeek Harness (AryaCode) six products
-and two support components: nine rows in the bundle patch, 199 registered tools and eight skills,
-plus one browser bundle and one Remote service. This page owns the internal contract — the file
-layout, the row model, what an entry may declare, how `vendor/` and `lib/client.js` are produced, and
-what the packaged artifact contains.
+`@aryacode/dsh-engineering` is one package, installed from `main` on GitHub, that gives DeepSeek
+Harness (AryaCode) six products and two support components: nine rows in the bundle patch, 199
+registered tools and eight skills, plus one browser bundle and one Remote service. This page owns the
+internal contract — the file layout, the row model, what an entry may declare, how `vendor/` and
+`lib/client.js` are produced, and what the packaged artifact contains.
 
 ## Where each fact lives
 
@@ -39,8 +39,8 @@ packages/optix                  the published Optix build, tracked as source: no
 presets/                        billion-context: the bili compaction gate adapter
 scripts/{build-client,assemble}.mjs  fold the four faces into lib/client.js and render the Typert
                                 artifact; copy eight built components, plus the drawing viewer payload,
-                                into the gitignored vendor/ tree
-vendor/                         build output: eight components plus the drawing viewer payload, written by `pnpm assemble`, gitignored
+                                into the vendor/ tree
+vendor/                         the committed install payload: eight components plus the drawing viewer payload, written by `pnpm assemble`
 ```
 
 `lib/client.js` is committed and a test fails when it is stale; `vendor/` is generated and ignored.
@@ -301,20 +301,21 @@ workers, the notices, the locale files — into `vendor/<name>/`; and prints
 `assembled N components and M viewer payloads into vendor/` (eight components in the order `l5x`,
 `ftview`, `mwi`, `resources`, `optix`, `migration`, `plc5`, `slc`, plus the drawing viewer payload `ecad`).
 
-`vendor/` is build output: gitignored, rebuilt by `prepack`. Why separate trees instead of one
+`vendor/` is the payload a `github:` install mounts, so it is committed: `pnpm assemble` regenerates it
+and CI fails when the build disagrees with the tracked tree. Why separate trees instead of one
 flattened `lib/`: a skill module resolves `../SKILL.md` from its own package root, and the Studio
 bridge and the MotionWorks engine resolve asset folders relatively, so `vendor/<name>/` keeps those
 paths true with no source edits.
 
 ## Distribution
 
-The bundle is one self-contained tarball: the pack ships the patch, `entries/`, `lib/`, `src/remote/`,
+The bundle is one self-contained package: `main` ships the patch, `entries/`, `lib/`, `src/remote/`,
 `presets/`, `locale/` and `vendor/`, and `package.json` declares no `@aryacode/*` dependency. A profile
 installs one thing and toggles rows inside it; a dependency that is a URL, a git spec or a
 `workspace:` range fails `test/docs.spec.mjs`.
 
 ```
-dsh-engineering-<version>.tgz
+dsh-engineering-<version>.tgz   (release asset; the same tree as main)
   ├── cordis.patch.yml        the nine rows (inserts only)
   ├── lib/                    client.js, index.js, typert.host.js
   ├── entries/                one entry per row, plus config.js and netlogic.js
@@ -322,8 +323,11 @@ dsh-engineering-<version>.tgz
   └── vendor/<component>/     eight component trees plus the drawing viewer payload
 ```
 
-Measured on the 0.101.0 registry copy: 4,828,998 bytes packed, 921 files, 20,107,077 bytes unpacked;
-`pnpm check:package` reports both figures, and the release procedure and packaging gate are in
+`vendor/` and the root `lib/` are committed, so the install artifact is the repository on `main`, not
+a tarball built on the user's machine. The GitHub Release attaches that tarball for inspection and for
+hosts that cannot reach GitHub; `pnpm check:package` measures 24.4 MiB unpacked in 1,284 files (largest
+`vendor/ecad/assets/acadrust.wasm` at 6.11 MiB). The central market card is frozen at the last npm
+version, 0.109.0; the release procedure and packaging gate are in
 [Packaging](development/packaging.md).
 
 A split into an add-on bundle is allowed only for licensing or IP, a different host line, a heavy

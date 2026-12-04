@@ -77,9 +77,9 @@ When one of these fails, fix the documentation â€” not the test â€” un
 - **Test the upgrade path.** A profile with an older local copy of the bundle or a component must not keep loading it after the installer updates the payload. Cover N-1 â†’ N, assert the components resolve from the installed payload, and prune stale copies; a leftover package shadows the payload even when resolution prefers the installation.
 - **Release evidence calls a changed tool.** The packaged smoke must exercise at least one tool whose behavior changed, end to end, and the release body records the command and result. A boot smoke and a green unit suite do not prove a tool works.
 - **Every documented switch or command is checked.** Generated inventories are mandatory; a README claim without a test is a defect.
-- **Tag the release commit.** Create `vX.Y.Z` in this repository at the commit the bundle was built from; artifacts live on the download host, but the tag is what maps payload to source.
-- **One version per batch, not per change.** Every change stages under `## [Unreleased]`; a batch ships as one version. The one-bundle model is only cheaper than separate plugins while each release carries a batch â€” a publish per change turns into an approval request per change, which the owner rejected explicitly.
-- **Withholding is documented.** If this bundle stays private or out of the market index, the README records that decision and the reason.
+- **Tag the release commit.** Create `vX.Y.Z` in this repository at the commit the bundle was built from; the GitHub Release carries the tarball and its sha256, and the tag is what maps payload to source.
+- **One version per batch, not per change.** Every change stages under `## [Unreleased]`; a batch ships as one version. The one-bundle model is only cheaper than separate plugins while each release carries a batch — a release per change turns into a verification loop per change, which the owner rejected explicitly.
+- **Withholding is documented.** If this bundle is withheld from a distribution channel, the README records that decision and the reason.
 
 Retirement includes packaging scripts and their tests, generated catalogs and profile-local packages; follow `docs/development/retirement.md`.
 
@@ -91,6 +91,7 @@ pnpm test          # patch, docs agreement, packaging, tool reference, dependenc
 pnpm docs:tools    # regenerate docs/reference/tools.md and tools.json
 pnpm docs:check    # fail when the generated reference is stale
 pnpm check:package # what the tarball ships and how big it is, without publishing
+pnpm release <x.y.z> # tag-only release: build, gates, commit payload, tag, GitHub Release
 ```
 
 ## Scope
@@ -111,40 +112,35 @@ A client face is part of the app, and the owner judges it that way. Every face �
 ## Change policy (binding)
 
 - **Never change the installed AryaCode.** `%LOCALAPPDATA%\Programs\AryaCode` (payload, `app.asar`, runtime) and `~/.aryacode` (profiles, `node_modules`, `userData`) are the user's live product. Read them; do not write to them, patch them, or edit a profile's `package.json` to work around a bug. Do not stop, uninstall, or launch a second instance against that profile.
-- **Release in batches, and only on request.** Commit and test each change locally with its `CHANGELOG.md` entry under `## [Unreleased]`; do not bump, tag, publish or touch the catalog until the owner says ship. Then release once: bump the version, move the unreleased entries under it, `pnpm test`, `pnpm -r build`, `pnpm assemble`, `pnpm publish`, tag `vX.Y.Z`, and record the version in the market catalog. A published version becomes readable on the registry minutes later, not at once (measured: about four
-  to ten minutes for this package), so a release per change still costs a verification loop per change â€” the owner rejected that pattern explicitly. `lib/` is gitignored build output, and `scripts/assemble.mjs` refuses a component whose `lib/` is older than its `src/`. npm is the artefact host â€” the catalog points at `registry.npmjs.org`, so no GitHub release asset is created. Published versions are immutable â€” never repack or overwrite one.
-- **Test on Dev AryaCode**, `%LOCALAPPDATA%\AryaCode-dev\home`, never on the installed instance: install the tarball there, compose the profile, then boot.
+- **Release in batches, and only on request.** Commit and test each change locally with its `CHANGELOG.md` entry under `## [Unreleased]`; do not bump, tag or touch the catalog until the owner says ship. Then release once with `pnpm release <x.y.z>`: it moves the changelog entry, rebuilds components, client and vendor, runs `docs:check`, `check:package` and the suite, commits the payload, tags `vX.Y.Z`, pushes `main` and the tag, and attaches the tarball and sha256 to the GitHub Release. There is no npm publish and no catalog write. `vendor/`, `lib/` and `entries/` are committed because `main` is the artifact a `github:` install mounts, and `scripts/assemble.mjs` refuses a component whose `lib/` is older than its `src/`. Tags are immutable — never move or reuse one.
+- **Test on Dev AryaCode**, `%LOCALAPPDATA%\AryaCode-dev\home`, never on the installed instance: install from `github:KonnectSuite/dsh-engineering` (bare spec) into a Dev profile, compose it, then boot; after a `main` commit, remove and reinstall to prove the lockfile moves.
 - **Harness fixes are not this repository's.** If a change requires editing the shell or a `@deepseek-ai` package, it belongs in `KonnectSuite/AryaCode`, verified on Dev AryaCode, and shipped as a harness patch release â€” not as a local edit here or in the installed app.
 - **No in-place rescue.** If a fix seems to need touching the installed copy, that is the signal the change belongs upstream. Say so and take the release path.
 
-## Releasing: the market step is not optional
+## Releasing: a tag is the release
 
-This repository releases in batches, only on request, through its own pipeline
-(`pnpm -r build`, `pnpm assemble`, `pnpm publish`, tag `vX.Y.Z`) â€” see the change
-policy above. The catalogue step comes after it and has no substitute: a version on npm
-that the market does not list is not released, it is hidden, because the market answers
-from `releases[0]`.
+This repository releases in batches, only on request, through `pnpm release <x.y.z>`
+(see the change policy above). The command builds, gates, commits the payload, tags
+`vX.Y.Z`, pushes `main` and the tag, and attaches the tarball and sha256 to the
+GitHub Release. There is no npm publish and no catalogue step for a git tag.
 
-    node ../dsh-arya-market/scripts/release-plugin.mjs --skip-build --skip-tests
+The central market card is frozen at the last npm version (0.109.0). Do not run
+`release-plugin.mjs` for a git tag and never hand-edit `data/arya-plugins.json`; the
+profile installs from `github:KonnectSuite/dsh-engineering` on `main`.
 
-`--skip-build --skip-tests` because the pipeline above already built, tested and
-published the archive; the command then verifies the four conditions (npm serves the
-version, the `catalog` branch lists it, the recorded `sha256` is the hash npm serves,
-`check-catalogue-parity.mjs` is green) and writes the catalogue entry. Never hand-edit
-`data/arya-plugins.json`.
+### What an update looks like
 
-### What a publish looks like while the registry catches up
+The profile dependency stays the bare `github:` spec. The lockfile records the commit
+it resolved, so `main` moving does not change an installed profile by itself: remove
+the bundle and install it again (Plugin Manager, or
+`dsh plugin --profile <name> add github:KonnectSuite/dsh-engineering`), and the new
+lockfile entry names the newer commit. The in-app generic **Update** reads the npm
+registry and refuses a git install; that is the host's rule, not a gap in this repo.
 
-Measured on this release. `npm publish` printed `Published package ... 0.95.0`, and for about four
-minutes `npm view @aryacode/dsh-engineering@0.95.0 version` answered 404 while a second publish
-answered `409 Conflict - Cannot publish over previously staged version "0.95.0"`. Both readings are
-the lag, not a release waiting for a human: the version went live with no approval, and the tarball
-URL answered 404 a little longer than the packument did. So:
+### Verifying a release
 
-- after `pnpm publish`, wait and re-check `npm view <name>@<version> version`; do not bump the
-  version and do not ask the owner to approve anything at npmjs.com;
-- a 409 is not permission to bump. Versions are immutable, so the needless second publish of the
-  same tree is exactly what 0.95.1 is to 0.95.0;
-- run the catalogue step only once `npm view` answers and the tarball downloads. It records the
-  registry copy's sha256, so a fresh local pack whose digest differs (pnpm and npm pack the same
-  tree to different bytes) is expected and is not an error.
+- `gh release view v<version>` — title, body, tarball and `.sha256` asset.
+- `git ls-remote --tags origin v<version>` — the remote serves the tag.
+- On Dev AryaCode, install the bare spec and confirm the profile's lockfile commit
+  equals `git ls-remote origin main`. Push a commit to `main`, remove and reinstall,
+  and confirm the lockfile commit moved.

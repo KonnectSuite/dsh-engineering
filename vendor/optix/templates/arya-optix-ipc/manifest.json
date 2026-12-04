@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "id": "arya-optix-ipc",
+  "version": "1.2.0",
+  "title": "Arya Optix IPC Project",
+  "description": "Ready-to-use industrial-PC starter with StudioMCPBridge and loopback web-emulator support.",
+  "target": "industrial-pc",
+  "questions": [
+    {
+      "id": "target",
+      "question": "Is this project for a PC or industrial-PC that runs the HMI in a browser, or for an OptixPanel device?",
+      "why": "This template is the PC one, verified through the loopback web emulator; the panel answer is the arya-optix-panel template instead, which deploys natively and cannot be reached through the web emulator."
+    },
+    {
+      "id": "resolution",
+      "question": "What is the display size in pixels the operator will see?",
+      "why": "MainWindow carries Width 1920 and Height 1080 in Nodes/UI/UI.yaml and every screen is laid out against that box. On a PC the browser window can be any size, so the box has to be chosen deliberately: a smaller box letterboxes on a full-HD console, a larger one clips, and the screenshot checks compare against the box the project declares."
+    },
+    {
+      "id": "kiosk",
+      "question": "Does the operator get a kiosk browser with no chrome and no address bar, or a normal window?",
+      "why": "It decides whether the window box is the whole viewport and whether keyboard input is available; the preview tools read the page the browser shows, so what the operator sees is what is verified."
+    },
+    {
+      "id": "web_engine_port",
+      "question": "Which port should the Web presentation engine serve on?",
+      "why": "The engine is a project node with a fixed Port, default 8081, and it does not negotiate. Two projects emulating at once need different ports, and the row's previewUrl has to name the same one."
+    },
+    {
+      "id": "project_name",
+      "question": "Keep the shipped project name AryaNewHMIProject_IPC, or rename it?",
+      "why": "The name is not a folder label: Nodes/AryaNewHMIProject_IPC.yaml, the .optix file, the .code-workspace, the .csproj and .sln, and DynamicLinks carrying /Objects/AryaNewHMIProject_IPC all carry it. A rename is a set of edits across those files, not a copy."
+    },
+    {
+      "id": "destination",
+      "question": "Which empty directory should the copy go to?",
+      "why": "The copy must never land on an existing project, and Studio opens the .optix file by absolute path."
+    },
+    {
+      "id": "data_source",
+      "question": "What will the HMI talk to: a Logix controller over EtherNet/IP, OPC UA, MQTT, or nothing yet?",
+      "why": "The template ships empty CommDrivers, OPC-UA and MQTT folders, so the connection is authored, not configured by a switch. The answer decides which node to create first and what tags the screens bind to."
+    }
+  ],
+  "optixStudioVersion": "1.7.4.32-Stable",
+  "sourceProjectName": "AryaNewHMIProject_IPC",
+  "contentHash": "bf01095c68cc3c2be5191b23fcb5ed01b8c30538b4f903c15ead467dfb02a11d",
+  "bridgeSourceHash": "c8e1d441409e6bc02099ac07452d8c23e4143eb041c2f82fbb67912e4d4decc6",
+  "fileCount": 34,
+  "totalBytes": 476285,
+  "readOnly": true,
+  "directories": [
+    "ApplicationFiles",
+    "Nodes",
+    "Nodes/Alarms",
+    "Nodes/CommDrivers",
+    "Nodes/Converters",
+    "Nodes/DataStores",
+    "Nodes/Loggers",
+    "Nodes/Model",
+    "Nodes/MQTT",
+    "Nodes/NetLogic",
+    "Nodes/OPC-UA",
+    "Nodes/Recipes",
+    "Nodes/Reports",
+    "Nodes/Retentivity",
+    "Nodes/Security",
+    "Nodes/Security/Groups",
+    "Nodes/Security/Roles",
+    "Nodes/Security/Users",
+    "Nodes/System",
+    "Nodes/Translations",
+    "Nodes/UI",
+    "Nodes/UI/Keyboards",
+    "Nodes/UI/Screens",
+    "ProjectFiles",
+    "ProjectFiles/NetSolution",
+    "ProjectFiles/NetSolution/.vscode",
+    "ProjectFiles/NetSolution/Private",
+    "ProjectFiles/PKI",
+    "ProjectFiles/PKI/Issuers",
+    "ProjectFiles/PKI/Issuers/Certs",
+    "ProjectFiles/PKI/Issuers/Crl",
+    "ProjectFiles/PKI/Own",
+    "ProjectFiles/PKI/Own/Certs",
+    "ProjectFiles/PKI/Own/Crl",
+    "ProjectFiles/PKI/Trusted",
+    "ProjectFiles/PKI/Trusted/Certs",
+    "ProjectFiles/PKI/Trusted/Crl"
+  ],
+  "files": [
+    {
+      "path": "AryaNewHMIProject_IPC.optix",
+      "size": 1626,
+      "sha256": "ad3970d82d0bfba1671ab217437bbad566fbece59e3f11213591e163932302ab",
+      "text": true
+    },
+    {
+      "path": "AryaNewHMIProject_IPC.optix.design",
+      "size": 716,
+      "sha256": "0291093d32d9263614e80b35d7db38a35f52e746d514eacb9e3fa93a908c13de",
+      "text": true
+    },
+    {
+      "path": "IDEVersion.txt",
+      "size": 15,
+      "sha256": "7099783fd2a812af0594ba788ed954f7189fbb4903855eae866e9267e0e0734d",
+      "text": true
+    },
+    {
+      "path": "Nodes/Alarms/Alarms.yaml",
+      "size": 79,
+      "sha256": "c69808736c2182d984cf7ff782db50936b02e6bc0587af1dec9c9adfb8b7b903",
+      "text": true
+    },
+    {
+      "path": "Nodes/AryaNewHMIProject_IPC.yaml",
+      "size": 1734,
+      "sha256": "e098d42721ce0475016222f8493253f6cf4b7e289b9165124339464565db7c8a",
+      "text": true
+    },
+    {
+      "path": "Nodes/CommDrivers/CommDrivers.yaml",
+      "size": 50,
+      "sha256": "1adb13bfff3e39a4e50ce60666c3253e97a18c5fb55eac138adea86c2695840d",
+      "text": true
+    },
+    {
+      "path": "Nodes/Converters/Converters.yaml",
+      "size": 48,
+      "sha256": "efe2b5ed0b24a2d32ef4046fdf6140c1db85f45a3665f2ec2c8a1f3a4c41d9b7",
+      "text": true
+    },
+    {
+      "path": "Nodes/DataStores/DataStores.yaml",
+      "size": 48,
+      "sha256": "a5e1ac8432f521e8cd46faf37e1e95b6825f3e1f79461b5bfb25288ac64c27a5",
+      "text": true
+    },
+    {
+      "path": "Nodes/Loggers/Loggers.yaml",
+      "size": 42,
+      "sha256": "5af106cc45752bec179a962c0a345abc116c3aa51dab8276dd7126c63ef5a10b",
+      "text": true
+    },
+    {
+      "path": "Nodes/MQTT/MQTT.yaml",
+      "size": 36,
+      "sha256": "19dca2b1895facca5977bef0d6adab5fc347e11d5a7a7b23e34e66067e519daa",
+      "text": true
+    },
+    {
+      "path": "Nodes/Model/Model.yaml",
+      "size": 38,
+      "sha256": "a0822047657869538ecfee6d893212773ccabc82e69c1f6a19f83c95694ed8e1",
+      "text": true
+    },
+    {
+      "path": "Nodes/NetLogic/NetLogic.yaml",
+      "size": 918,
+      "sha256": "c4b4c6cfb6139c861d4af1b79a621e889b5d0d545dd9a6a504b68a18c1d7e39b",
+      "text": true
+    },
+    {
+      "path": "Nodes/OPC-UA/OPC-UA.yaml",
+      "size": 41,
+      "sha256": "4708ead0a048dc75fca9003e1d3f4772cbae36d8663725dfc93c623a7ce198a5",
+      "text": true
+    },
+    {
+      "path": "Nodes/Recipes/Recipes.yaml",
+      "size": 42,
+      "sha256": "28e71477ec5bbe9893fac40d7426a418ef06153f09c46e4864eff18f4c7aa528",
+      "text": true
+    },
+    {
+      "path": "Nodes/Reports/Reports.yaml",
+      "size": 42,
+      "sha256": "1e021e2f04711525a023c8b9be04aa8476311453426772f29d267dac7bba7da7",
+      "text": true
+    },
+    {
+      "path": "Nodes/Retentivity/Retentivity.yaml",
+      "size": 1416,
+      "sha256": "09d49dbf0235dca81ed24281d5a4d39ec670b804eba1d31ddae9f2d30c49b075",
+      "text": true
+    },
+    {
+      "path": "Nodes/Security/Groups/Groups.yaml",
+      "size": 79,
+      "sha256": "9d13e1f3bbed9137f357bb009bb31817adf340e7fd35493e3fe197227e7677f0",
+      "text": true
+    },
+    {
+      "path": "Nodes/Security/Roles/Roles.yaml",
+      "size": 77,
+      "sha256": "63ed2ffcf2236af8dd29b5fa475072fe46b8b88ed8859c7938b187e9b1de2026",
+      "text": true
+    },
+    {
+      "path": "Nodes/Security/Security.yaml",
+      "size": 170,
+      "sha256": "0dec3d5de9b9ccfc5082109165a25b79b815d1447ad0c3e7619f7f503a99b4e8",
+      "text": true
+    },
+    {
+      "path": "Nodes/Security/Users/Users.yaml",
+      "size": 77,
+      "sha256": "2081a85f11dd0b5ba52fde976b88b107dabb507260244852768dafd8c1e3d279",
+      "text": true
+    },
+    {
+      "path": "Nodes/System/System.yaml",
+      "size": 40,
+      "sha256": "822b8426239ebf9b66a188087bd1aff31035ad2eb2f4896cf6a2b6a1f0bf728b",
+      "text": true
+    },
+    {
+      "path": "Nodes/Translations/Translations.yaml",
+      "size": 299,
+      "sha256": "363bfd0ff12c31a3b5186992f2b9c0c26a0c0ac3ded15f269c23dd43761337f5",
+      "text": true
+    },
+    {
+      "path": "Nodes/UI/Keyboards/Keyboards.yaml",
+      "size": 46,
+      "sha256": "792056b4d66bad25369ae62496123d085db2557a3a4f8df876ca904b00c7952f",
+      "text": true
+    },
+    {
+      "path": "Nodes/UI/Screens/Screens.yaml",
+      "size": 7223,
+      "sha256": "e41bfa978b17a6874e0749dcbf382bf9d732d77297d74bdd26dc373d9f0d95a3",
+      "text": true
+    },
+    {
+      "path": "Nodes/UI/UI.yaml",
+      "size": 7828,
+      "sha256": "e12f693da148e623c0bedece47f0829a8a41e31611389d7210d77bb3f4d3471e",
+      "text": true
+    },
+    {
+      "path": "ProjectFiles/NetSolution/.vscode/launch.json",
+      "size": 359,
+      "sha256": "69f8f2ed8311617253a99deb75b86ed302aee18de7699c3780e3be663e52fb7d",
+      "text": true
+    },
+    {
+      "path": "ProjectFiles/NetSolution/AryaNewHMIProject_IPC.code-workspace",
+      "size": 105,
+      "sha256": "34ca295cec60e04b6d61f41a4f56d41157651327851d43116716e39bf329dca2",
+      "text": true
+    },
+    {
+      "path": "ProjectFiles/NetSolution/AryaNewHMIProject_IPC.csproj",
+      "size": 815,
+      "sha256": "5aa1421287801a308d048dce03bafaff87ff655e3b76e2a03d603f3c0bfea314",
+      "text": true
+    },
+    {
+      "path": "ProjectFiles/NetSolution/AryaNewHMIProject_IPC.references",
+      "size": 11151,
+      "sha256": "c636f58eb053568480d39d543d7b745e80a79e21bf92f03c8267b22a130b0c80",
+      "text": true
+    },
+    {
+      "path": "ProjectFiles/NetSolution/AryaNewHMIProject_IPC.sln",
+      "size": 1047,
+      "sha256": "22d613e1830a9dc1c632f1754e3dc3bec78fff8c7960f6fec535dfed8da84fa3",
+      "text": true
+    },
+    {
+      "path": "ProjectFiles/NetSolution/Private/TypeConstants.cs",
+      "size": 671,
+      "sha256": "c32901f3c279503ad24d9f0649a731b2e5e0d955a84b7b9cd5f636dfd06f8d0e",
+      "text": true
+    },
+    {
+      "path": "ProjectFiles/NetSolution/Private/UITypeDefinitions.cs",
+      "size": 316,
+      "sha256": "5c9a53ec0a4bf6740ae22152708d8b845e179e947c3b7776ca927c89bdec2983",
+      "text": true
+    },
+    {
+      "path": "ProjectFiles/NetSolution/StudioMCPBridge.cs",
+      "size": 438383,
+      "sha256": "dfa0113f5a428e2ad65c4e3d5ef70a60117c88ed9150363ae8705bddc36c2a93",
+      "text": true
+    },
+    {
+      "path": "ProjectFiles/UserDefinedModule.xml",
+      "size": 708,
+      "sha256": "4b5db0bad3b3fdb952ad1835bee77b786753d15e63438e3fd6d98d117b56ebc9",
+      "text": true
+    }
+  ]
+}

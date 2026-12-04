@@ -1,5 +1,20 @@
 ## [Unreleased]
 
+### Changed
+
+- **Installs come from `main` on GitHub; npm is no longer the artifact host.** `vendor/` and the root
+  `lib/` are committed, so the host mounts the payload without a build step on the user's machine.
+  `pnpm release <x.y.z>` replaces the npm publish pipeline: it rebuilds every component, the client
+  and the vendor tree, runs `docs:check`, `check:package` and the suite, commits the payload, tags
+  `vX.Y.Z`, pushes `main` and the tag, and attaches the tarball and sha256 to the GitHub Release. The
+  central market card is frozen at 0.109.0 and is never updated for a git tag.
+- **CI proves the committed payload is reproducible.** After `pnpm assemble` it requires `vendor/`
+  to be tracked and `git diff --exit-code -- vendor lib` to be clean, so a source change that was
+  never rebuilt cannot ship the previous payload.
+- **The docs describe the tag-only release and the remove+reinstall update path.** `README`,
+  `AGENTS.md`, `docs/architecture.md`, `docs/development/packaging.md`, `CONTRIBUTING.md` and
+  `HANDOFF.md` no longer route installs or releases through npm.
+
 ## 0.109.0 — 2026-11-30
 
 ### Added

@@ -1,0 +1,81 @@
+# Nodes/Translations/Translations.yaml (subsystem)
+
+- Demo: `FeaturesDemo2` (FactoryTalk-Optix/FeaturesDemo2@main, MIT)
+- Source: `Nodes/Translations/Translations.yaml`
+- Archive sha256 `b77694d76a629ed0...`
+
+
+- Root: `(file)` (TranslationsCategoryFolder)
+- Nodes: 10
+- Most common types: BaseDataVariableType 3, BehaviourStartPriorityVariableType 1, LocalizationDictionary 1, NetLogic 1, NodePointer 1, PropertyType 1
+- Part 4 of 9: the file continues in the next page.
+
+```yaml
+     "ConveyorChassisMalfunctionAlarmCondition","Conveyor Chassis Malfunctioning Alarm Condition","Condizione allarme malfunzionamento nastro","传送带机箱故障警报条件",
+     "Where","WHERE","WHERE","在哪里",
+     "ConvertedResult","Converted Result","Risultato conversione","转换结果",
+     "Alarm 2","Alarm 2","Allarme 2","警报2",
+     "Alarm 1","Alarm 1","Allarme 1","警报1",
+     "ScaleLayoutWidthHeight","Scale Layout Width & Height","Dimensioni ScaleLayout","比例布局宽度和高度",
+     "ClickPlayToStart","Click Play to start the video","Premi il pulsante Play per avviare la riproduzione","点击播放以启动视频",
+     "LoginFormExample","Login form example","Esempio di schermata di accesso","登录表单示例",
+     "PredefinedStyles","Predefined Styles","Stili Predefiniti","预定义的样式",
+     "ResetPuzzle","Reset Puzzle","Rigenera Puzzle","重置难题",
+     "CongratsMessage","You did it!","Complimenti!","你做到了！",
+     "PuzzleTitle","Move the tiles by dragging them on the left rectangle to compose the AB logo. You can single click a tile to rotate it by 90 degrees","Sposta le tile trascinandole nel rettangolo di sinitra per comporre il logo AB. Puoi ruotare le tiles di 90 gradi cliccando su di esse","通过将它们拖动在左矩形上以组成AB徽标来移动瓷砖。您可以单击瓷砖将其旋转90度",
+     "ManualLog","Trigger Log Event","Registrazione Manuale","触发日志事件",
+     "PointCoordinates","Coordinates (X;Y)","Coordinate (X;Y)","坐标（x; y）",
+     "CallableMethodsTitle","These motors exposes two methods called Start and Stop that can be called via OPC/UA","Questi motori espongono due metodi chiamati Start e Stop che possono essere eseguiti tramite un client OPC/UA","这些电动机揭示了两种称为启动和停止的方法，可以通过OPC/UA调用",
+     "Start","Start","Avvia","开始",
+     "Stop","Stop","Arresta","停止",
+     "Failed","Failed","Non riuscito","失败",
+     "Success","Success","Successo","成功",
+     "Locale:","Locale:","Impostazioni locali:","区域设置:",
+     "New password","New password","Nuova password","新密码",
+     "Confirm password","Confirm password","Conferma password","确认密码",
+     "Change password","Change password","Cambia password","更改密码",
+     "Current User:","Current User:","Utente corrente:","当前用户:",
+     "AbsoluteValueOfTheGivenNumber","Absolute Value of the given number","Valore assoluto di un valore","给定数字的绝对值",
+     "ActiveRecipeValue","Active recipe value","Valore della ricetta attiva","主动食谱值",
+     "AdjustSizeDescription","Adjust the Width and Height of the logo","Regola la larghezza e l'altezza del logo","调整徽标的宽度和高度",
+     "AlarmsBanner","Alarms Banner","Banner di allarmi","警报横幅",
+     "All","All","Tutto","全部",
+     "PascalCase","All first letters uppercase","Tutte le prime lettere maiuscole","所有第一封信大写",
+     "Lowercase","All lowercase","Tutto in minuscolo","所有小写",
+     "Uppercase","All uppercase","Tutto maiuscolo","所有大写",
+     "AlternativePlc","Alternative PLC","Plc alternativo","替代PLC",
+     "AliasDescription","An alias is a variable type that points to a source node with a NodeId property. Aliases allow you to have instances of an object displaying different values. For example, an instance of a faceplate can show data for multiple motors dynamically","Un alias è un tipo di variabile che punta a un nodo di origine con una proprietà NodeId. Gli alias consentono di avere istanze di un oggetto che mostrano valori diversi. Ad esempio, un'istanza di un faceplate può visualizzare dinamicamente i dati di più motori","别名是指向具有 NodeId 属性的源节点的变量类型。 别名允许您让对象的实例显示不同的值。 例如，面板实例可以动态显示多个电机的数据",
+     "AnimationOnBehavior","Animations On Behavior","Animazioni sul comportamento","行为动画",
+     "Areas","Areas","le zone","区域",
+     "AverageDescription","Average value of two o or more values","Valore medio di due o più valori","两个或更多值的平均值",
+     "Binary","Binary","Binario","二进制",
+     "BinaryNotation","Binary Notation","Notazione binaria","二进制符号",
+     "Browse","Browse","Navigare","浏览",
+     "TileDescription","By default, the Alarm grid widget displays all enabled and active alarms. Queries filter alarms at runtime to display only certain alarms","Per impostazione predefinita, il widget Griglia allarmi visualizza tutti gli allarmi abilitati e attivi. Le query filtrano gli allarmi in fase di esecuzione per visualizzare solo determinati allarmi","默认情况下，警报网格小部件显示所有已启用和活动的警报。 在运行时查询过滤器警报以仅显示某些警报",
+     "ExpressionEvaluatorDescription","Calculate the result of an expression with integers, decimals and numeric variables","Calcola il risultato di un'espressione con numeri interi, decimali e variabili numeriche","计算包含整数、小数和数值变量的表达式的结果",
+     "Card1","Card 1","Carta 1","卡1",
+     "Card2","Card 2","Carta 2","卡2",
+     "CaseIndependent","Case independent","Caso indipendente","案件独立",
+     "Changed","Changed","Cambiato","改变了",
+     "ChartControls","Chart Controls","Controlli del grafico","图表控件",
+     "ConditionsDescription","Check if all conditions are verified","Controlla se tutte le condizioni sono verificate","检查是否验证了所有条件",
+     "Commands","Commands","Comandi","命令",
+     "CompleteUniversalDateTimeUtc","Complete Universal date and time UTC","Data e ora UTC formato universale","完整的通用日期和时间 UTC",
+     "ComponentName","Component name","Nome del componente","组件名称",
+     "AccordionDescription","Container that includes expandable content blocks.\nShow or collapse blocks of secondary content in a panel.\nTip: To add content to the Accordion object, insert objects to the Header and Content","Contenitore che include blocchi di contenuti espandibili.\nMostra o comprimi blocchi di contenuti secondari in un riquadro.\nSuggerimento: per aggiungere contenuto all'oggetto Accordion, inserire gli oggetti nell'intestazione e nel contenuto","包含可扩展内容块的容器。\n在面板中显示或折叠辅助内容块。\n提示：要将内容添加到 Accordion 对象，请将对象插入到标题和内容",
+     "KeyValueDescription","Convert the value of the source to its corresponding parent value based on a table of key-value pairs. The key-value converter converts heterogeneous data  such as a color to value","Converti il valore dell'origine nel valore principale corrispondente in base a una tabella di coppie chiave-valore. Il convertitore chiave-valore converte dati eterogenei come un colore in un valore","根据键值对表将源值转换为其对应的父值。 键值转换器将异构数据（例如颜色）转换为值",
+     "Copyright","Copyright ©2022-2025 Rockwell Automation Inc","Copyright ©2022-2025 Rockwell Automation Inc","Copyright ©2022-2025 Rockwell Automation Inc",
+     "Counter","Counter","Contatore","柜台",
+     "CreateNewAlarm","Create a new alarm","Crea un nuovo allarme","创建一个新的警报",
+     "MovableObjectsDescription","Create objects that are moveable at Runtime. Create moveable objects through the Move target property for panels, rectangles and images.","Crea oggetti mobili in fase di runtime. Crea oggetti mobili tramite la proprietà Sposta target per pannelli, rettangoli e immagini.","创建在运行时可移动的对象。 通过面板、矩形和图像的移动目标属性创建可移动对象。",
+     "CreateOpcMethodsDescription","Create OPC UA methods that can be called from any client.","Crea metodi OPC UA che possono essere chiamati da qualsiasi cliente.","创建可以从任何客户端调用的OPC UA方法。",
+     "CredentialsReminder","Credentials reminder","Ricordare le Credenziali","凭证提醒",
+     "DataControl","Data Control","Controllo dei dati","数据控制",
+     "DataloggerReport","Datalogger Report","Rapporto DataLogger","Datalogger报告",
+     "DateAndTimeFormats","Date and time formats","Formati di data e ora","日期和时间格式",
+     "DateTimeLocalization","Date and Time localization","Localizzazione della data e ora","日期和时间本地化",
+     "DateTime","DateTime","Appuntamento","约会时间",
+     "Description","Description","Descrizione","描述",
+     "MachineTiMachineDescription","Develop a distributed application where you get all changes from the server to the client.","Sviluppa un'applicazione distribuita in cui si ottengono tutte le modifiche dal server al client.","开发一个分布式应用程序，您可以将服务器从服务器转换为客户端。",
+```
+

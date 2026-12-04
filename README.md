@@ -6,20 +6,20 @@ FactoryTalk Optix, MotionWorks IEC 3, RSLogix 5 (PLC-5) reads, RSLogix 500 (SLC 
 reads, SLC 500 / PLC-5 → Logix migration, and a read-only DXF/DWG drawing preview. DeepSeek Harness
 ships as **AryaCode**; the two names are the same host and this page applies to both.
 
-[![npm](https://img.shields.io/npm/v/@aryacode/dsh-engineering)](https://www.npmjs.com/package/@aryacode/dsh-engineering)
-[![downloads](https://img.shields.io/npm/dm/@aryacode/dsh-engineering)](https://www.npmjs.com/package/@aryacode/dsh-engineering)
-[![licence](https://img.shields.io/npm/l/@aryacode/dsh-engineering)](LICENSE)
+[![release](https://img.shields.io/github/v/release/KonnectSuite/dsh-engineering?label=release)](https://github.com/KonnectSuite/dsh-engineering/releases)
+[![licence](https://img.shields.io/github/license/KonnectSuite/dsh-engineering)](LICENSE)
 [![Arya plugin market](https://img.shields.io/badge/market-Arya_Plugin_Market-2f6f4e)](https://github.com/KonnectSuite/dsh-arya-market)
 
 **One bundle: 9 component rows · 206 tools · 6 products · every component is beta**
 
-The bundle is one npm package with one install surface. Inside it, each product is a **row** on the
-Plugins page: a row is a plugin, so switching one off unloads that product and its tool schemas leave
-the request. A row that stays on still declares nothing until its work starts: every tool is
-registered with a per-step condition, and the host sends a product's schemas only after this session
-loads a skill that names one of its tools. The components are deliberately fine-grained — one per
-toolchain — because that is how an engineer adopts them: Studio 5000 this week, Optix next month, the
-drawing preview when a print arrives.
+The bundle is one installable package with one install surface. Installs come from `main` on GitHub:
+the built payload is committed, so the host mounts it without a build step. Inside the package, each
+product is a **row** on the Plugins page: a row is a plugin, so switching one off unloads that product
+and its tool schemas leave the request. A row that stays on still declares nothing until its work
+starts: every tool is registered with a per-step condition, and the host sends a product's schemas only
+after this session loads a skill that names one of its tools. The components are deliberately
+fine-grained — one per toolchain — because that is how an engineer adopts them: Studio 5000 this week,
+Optix next month, the drawing preview when a print arrives.
 
 New here? Read [Getting started](https://github.com/KonnectSuite/dsh-engineering/blob/main/docs/getting-started.md),
 then open the page for the product you have in front of you.
@@ -44,20 +44,31 @@ and what has not. [Why each is beta](https://github.com/KonnectSuite/dsh-enginee
 
 ## Install
 
-**From the market:** open **Plugins → Arya Plugin Market → Engineering → Install**. The bundle
-installs its own rows, components and viewers; installing a component package on its own gives
-you tools without the rows that switch them.
-
-**Into a profile you manage yourself:**
+**From GitHub main — the normal route.** The built payload is committed, so the host mounts it without a build step:
 
 ```sh
-pnpm add @aryacode/dsh-engineering
+dsh plugin --profile web add github:KonnectSuite/dsh-engineering
 ```
 
 ```jsonc
-// the profile's package.json
+// the profile's package.json — the bare spec follows main
 "dsh": { "profile": { "bundles": ["@aryacode/dsh-engineering"] } }
 ```
+
+The dependency stays a bare `github:` spec: that is what follows `main`. The lockfile records the
+commit the install resolved, and an update is a remove plus the install again:
+
+```sh
+dsh plugin --profile web remove @aryacode/dsh-engineering
+dsh plugin --profile web add github:KonnectSuite/dsh-engineering
+```
+
+The in-app generic **Update** reads the npm registry and refuses a git install, and `pnpm update` will
+not move a bare `github:` spec either. [Updating](docs/development/packaging.md#updating) records the
+lockfile check. To stay on a tested tag instead, append `#vX.Y.Z`.
+
+**From the market:** the Engineering card is frozen at the last npm version (0.109.0). Use it only on
+a host that cannot reach GitHub; it will not receive changes made on `main`.
 
 Per-row enable state lives in the profile, so a row you switch off stays off across updates.
 
@@ -148,8 +159,9 @@ the ceiling is raised with its measurement. The budget and the field set are doc
   market states the requirement on the card). Conditional tool admission is a harness feature from
   `0.2.2-alpha.2`; on an older host the second registration argument is ignored and every schema is
   sent on every request, which works but costs what it did before.
-- **Verified on:** AryaCode `0.2.2-alpha.2`, installed from npm into a clean packaged profile: no
-  import or activation error, the market reported the bundle live with `diagnostics.findings` empty.
+- **Verified on:** AryaCode `0.2.2-alpha.2`, installed from the committed payload on `main` into a
+  clean packaged profile: no import or activation error, and the bundle live with
+  `diagnostics.findings` empty. HANDOFF records the commit pair used for the install and update check.
 - **Node:** the bundle's own runtime is Node 22.19+ or 24+.
 - **Vendor software** is needed only for the surfaces that talk to it: Logix Designer SDK (optional),
   FactoryTalk View Studio ME (discovery and the manual import), FactoryTalk Optix Studio, MotionWorks
@@ -242,7 +254,7 @@ Start here: [Getting started](https://github.com/KonnectSuite/dsh-engineering/bl
 | Decisions | [Knowledge plane](https://github.com/KonnectSuite/dsh-engineering/blob/main/docs/decisions/knowledge-plane.md) · [Verification evidence](https://github.com/KonnectSuite/dsh-engineering/blob/main/docs/decisions/verification-evidence.md) |
 | Development | [Contributing](CONTRIBUTING.md) · [Packaging](https://github.com/KonnectSuite/dsh-engineering/blob/main/docs/development/packaging.md) · [Retirement](https://github.com/KonnectSuite/dsh-engineering/blob/main/docs/development/retirement.md) · [Changelog](CHANGELOG.md) |
 
-Links point at GitHub because npm renders the README without the repository's other files.
+Links point at GitHub so the README reads the same wherever it is rendered.
 
 ## Development
 
@@ -254,6 +266,8 @@ pnpm docs:tools      # regenerate docs/reference/tools.md and tools.json
 pnpm docs:check      # fail when the generated reference is stale
 pnpm check:package   # what the tarball ships, and how big it is
 pnpm build:client    # rebuild the one browser bundle from its faces
+pnpm assemble        # refresh vendor/ (the committed install payload)
+pnpm release <x.y.z> # tag-only release: build, gates, commit, tag, GitHub Release
 pnpm knowledge:sync  # copy the shared retrieval core into each product that carries a docs tool
 pnpm eval:knowledge  # replay the goldens and check retrieval thresholds and determinism
 ```

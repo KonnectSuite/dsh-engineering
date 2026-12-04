@@ -1,22 +1,39 @@
 # Handoff
 
-Current state of this tree on 2026-11-30, at the **0.109.0** release. History belongs to
-[CHANGELOG.md](CHANGELOG.md), not here.
+Current state of this tree on 2026-12-04. History belongs to [CHANGELOG.md](CHANGELOG.md), not here.
 
 ## Right now
 
 | | |
 | --- | --- |
-| Branch | `main`, HEAD `ea6384b` ("Release 0.109.0: the two Rockwell demos as reference, read by optix_reference"), tagged `v0.109.0`. |
-| Version | **0.109.0**, published 2026-11-30 to npm (`@aryacode/dsh-engineering@0.109.0`, 5.4 MB / 25.6 MB unpacked / 1287 files, shasum `6603f8f0b3a87a813aa761025dd202f516e8376e`, sha256 `5f8966872b4cb4c168dfeabc665dffd0173f65faa247d52a127b702f945f89de`). |
-| Release state | **Released, both steps.** npm served 0.108.1 about **four minutes** after `npm publish` (0.108.0 took 29, 0.107.0 nine — the lag is not a signal), the `v0.108.1` tag workflow created the GitHub release, and `release-plugin.mjs --skip-build --skip-tests` recorded the catalogue entry with the registry copy's sha256 `40e5178e65b8`. The live catalogue's `releases[0]` answers 0.108.1. |
-| Unreleased work | None. |
+| Branch | `main`, at the distribution-migration commit on top of `4cb6c81` ("Handoff for 0.109.0"); not tagged — 0.109.0 is the last tag. |
+| Version | **0.109.0**, the last npm release (2026-11-30). Since then the install artifact is `main`, and no version has been published to npm. |
+| Release state | **GitHub main, no npm publish.** `pnpm release <x.y.z>` is the release path; the central market card is frozen at 0.109.0 and is not updated for a git tag. |
+| Unreleased work | The distribution migration below: committed `vendor/`, tag-only release script, CI payload guard, and the docs that describe them. |
 | Surface | **206 declared tools** (l5x 59, ftview 53, mwi 24, optix 35, migration 8, plc5 15, slc 10, engineering-resources 2), **181 default-on**. 9 rows. |
 | Generated reference | `docs/reference/tools.md` + `tools.json`: **171 tools** in 23 groups (the 34 vendored Optix tools are not generated). |
 | Context budget | `defaultOnTools` **181** (raised 2026-11-30 with `optix_service`, `optix_toolchain` and `optix_reference`); `defaultOnSchemaCharacters` ceiling **146,870**. |
 | Skill budget | `packages/l5x/SKILL.md` body **15,938 / 16,000** characters. |
 | Starters | `optix_template` offers **two** starters, `arya-optix-ipc` and `arya-optix-panel`, both blank. The branded `arya-optix-app` starter was retired in 0.106.0. |
 | Optix toolchain on this host | ftx-mcp **1.0.9** installed at `C:\Users\KNPhu\ftx-mcp` (venv + two scheduled tasks with no triggers), service on `:8765`/`:8766`, CDP Chrome on `:9222`, bridge on `:8768`. The AryaAI-managed 1.0.7 install was removed. The plugin starts the service on the first bridge call. |
+
+## Distribution migration (2026-12-04)
+
+The bundle installs from `github:KonnectSuite/dsh-engineering` on `main`, not from npm:
+
+- `vendor/` and the root `lib/` are committed (24.4 MiB unpacked in 1,284 files), so the host mounts
+  the payload with no build step. `packages/*/lib/` stays ignored build output.
+- CI runs `pnpm assemble` and then requires `git ls-files --error-unmatch vendor` and a clean
+  `git diff --exit-code -- vendor lib`, so source cannot ship an unassembled payload.
+- `pnpm release <x.y.z>` (`scripts/release-git.mjs`) builds, gates, commits the payload, tags
+  `vX.Y.Z`, pushes `main` and the tag, and attaches the tarball and sha256 to the GitHub Release.
+  There is no npm publish and no catalogue step.
+- The market card stays at 0.109.0; installs and updates use the bare GitHub spec, and an update is
+  remove plus install again (the generic **Update** reads npm and refuses a git install).
+
+Verified before this commit: `pnpm -r build`, `pnpm build:client`, `pnpm assemble`, and
+`pnpm check:package` (24.4 MiB / 1,284 files, conforming). The Dev AryaCode install and the
+lockfile-moves-on-update proof are recorded below once measured.
 
 ## 0.109.0 - the demo applications ship as reference
 

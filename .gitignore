@@ -3,11 +3,8 @@ node_modules/
 *.log
 *.err
 packages/*/lib/
-# Only the assembled root tree is ignored: `vendor/<component>` is written by
-# `npm run assemble`, while a package may carry its own vendored sources (the
-# workspace address helpers at packages/viewer/src/client/vendor) that must be
-# tracked.
-/vendor/
+# `vendor/` is the assembled payload a `github:` install mounts, so it is
+# tracked: `main` is the artifact, not a build performed on the user's machine.
 __pycache__/
 *.pyc
 /mwi-manual.mts

@@ -94,6 +94,7 @@
     "e2e:actions": "node packages/viewer/test/render/interactions.mjs",
     "e2e:instructions": "node packages/viewer/test/render/instructions.mjs",
     "assemble": "node scripts/assemble.mjs",
+    "release": "node scripts/release-git.mjs",
     "check:package": "node scripts/check-package.mjs",
     "prepack": "pnpm -r build && node scripts/build-client.mjs && node scripts/assemble.mjs",
     "docs:print-css": "tsx scripts/gen-print-css.mts",

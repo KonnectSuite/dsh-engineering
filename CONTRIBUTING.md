@@ -98,14 +98,14 @@ edit here.
 ## Releases
 
 Releases ship in batches, only on the owner's request, and the steps are in
-`docs/development/packaging.md`: bump the version, move the `## [Unreleased]` entries under it, run
-`pnpm test`, `pnpm -r build`, `pnpm assemble`, `pnpm publish`, tag `vX.Y.Z`, then record the version
-in the market catalogue. npm is the artefact host, so no GitHub release asset is attached.
+`docs/development/packaging.md`: `pnpm release <x.y.z>` rebuilds the components, client and vendor,
+runs `docs:check`, `check:package` and the suite, commits the payload, tags `vX.Y.Z`, pushes `main`
+and the tag, and attaches the tarball and sha256 to the GitHub Release. There is no npm publish and
+no catalogue write; the central market card is frozen at 0.109.0.
 
-The tag also runs `.github/workflows/release.yml`, which turns the changelog section for that
-version into a GitHub Release marked latest. Publishing to npm is not part of that workflow: it
-happens from the owner's machine, because npm trusted publishing is bound to one repository and one
-workflow.
+The tag also runs `.github/workflows/release.yml`, which turns the changelog section for that version
+into a GitHub Release marked latest. `scripts/release-git.mjs` creates the release with the tarball
+and `.sha256`; if the workflow wins the race, the script edits that release and uploads the assets.
 
 ## Reporting a problem
 

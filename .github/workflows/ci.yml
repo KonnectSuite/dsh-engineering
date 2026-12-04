@@ -60,11 +60,18 @@ jobs:
       # and the suite all read it, so it is built before anything is checked.
       - run: pnpm -r build
 
-      # `vendor/` is the assembled payload the patch rows mount, and it is
-      # gitignored too. Without this step check:package sees no vendor tree and
-      # fails PKG-03/PKG-04, which is the gate reporting a real absence, not a
-      # false alarm: a clean checkout has to assemble before it can be packed.
+      # `vendor/` is the payload a `github:` install mounts and it is committed,
+      # so this step proves the committed tree can be reproduced from source
+      # rather than producing it for the first time.
       - run: pnpm assemble
+
+      # A component change that was never assembled would install the previous
+      # payload. Fail when the build disagrees with what is tracked.
+      - name: The committed payload matches the build
+        shell: bash
+        run: |
+          git ls-files --error-unmatch vendor > /dev/null
+          git diff --exit-code -- vendor lib
 
       # The generated tool reference and print CSS are committed. This fails when
       # a tool changed without `pnpm docs:tools`.

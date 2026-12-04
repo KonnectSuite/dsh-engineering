@@ -1,0 +1,2201 @@
+{
+  "corpus": 1,
+  "pages": [
+    {
+      "id": "craft-comments-and-intent",
+      "title": "Comments that explain why",
+      "domain": "craft",
+      "level": "intro",
+      "basis": [
+        "field practice"
+      ],
+      "tags": [
+        "comments",
+        "intent"
+      ],
+      "applies_to": [
+        "l5x",
+        "ftview",
+        "mwi",
+        "optix"
+      ],
+      "rules": [
+        "CRAFT-COMMENT-01",
+        "CRAFT-COMMENT-02",
+        "CRAFT-COMMENT-03"
+      ],
+      "words": 114,
+      "bytes": 950,
+      "sha256": "e06718799b0d63da30427ce626127979ffcf37ff355ec63360651317c093657e"
+    },
+    {
+      "id": "craft-debounce-and-filtering",
+      "title": "Debounce, hysteresis and filtering",
+      "domain": "craft",
+      "level": "practitioner",
+      "basis": [
+        "field practice"
+      ],
+      "tags": [
+        "filter",
+        "debounce",
+        "hysteresis"
+      ],
+      "applies_to": [
+        "l5x",
+        "mwi"
+      ],
+      "rules": [
+        "CRAFT-FILTER-01",
+        "CRAFT-FILTER-02"
+      ],
+      "words": 101,
+      "bytes": 857,
+      "sha256": "1394c29be10d3651bbf5f2273116cc9306097f33b4b983b495121c25dd534756"
+    },
+    {
+      "id": "craft-engagement-order",
+      "title": "Start from the standard and the brief, not the machine",
+      "domain": "craft",
+      "level": "practitioner",
+      "basis": [
+        "ISA-101 HMI lifecycle",
+        "ARC/ASM HMI design guidance",
+        "field practice"
+      ],
+      "tags": [
+        "engagement",
+        "brief",
+        "inventory",
+        "template",
+        "standards",
+        "first-move"
+      ],
+      "applies_to": [
+        "l5x",
+        "ftview",
+        "optix",
+        "plc5",
+        "mwi",
+        "migration"
+      ],
+      "rules": [
+        "CRAFT-ORD-01",
+        "CRAFT-ORD-02",
+        "CRAFT-ORD-03",
+        "CRAFT-ORD-04"
+      ],
+      "words": 682,
+      "bytes": 4490,
+      "sha256": "24fc6017529a422b196001dee56394f74a08479a059dade99c8c60bfe2dd10da"
+    },
+    {
+      "id": "craft-fault-handling",
+      "title": "Faults: detect, latch, annunciate, reset",
+      "domain": "craft",
+      "level": "practitioner",
+      "basis": [
+        "field practice"
+      ],
+      "tags": [
+        "faults",
+        "reset",
+        "diagnostics"
+      ],
+      "applies_to": [
+        "l5x",
+        "mwi",
+        "optix"
+      ],
+      "rules": [
+        "CRAFT-FAULT-01",
+        "CRAFT-FAULT-02",
+        "CRAFT-FAULT-03"
+      ],
+      "words": 134,
+      "bytes": 1025,
+      "sha256": "b3a278eb040adee652f55c6b16eef243e70ed8abf4b831c46a99d91240109be9"
+    },
+    {
+      "id": "craft-naming",
+      "title": "Naming that survives the project",
+      "domain": "craft",
+      "level": "intro",
+      "basis": [
+        "field practice"
+      ],
+      "tags": [
+        "naming",
+        "readability"
+      ],
+      "applies_to": [
+        "l5x",
+        "ftview",
+        "mwi",
+        "optix"
+      ],
+      "rules": [
+        "CRAFT-NAME-01",
+        "CRAFT-NAME-02",
+        "CRAFT-NAME-03"
+      ],
+      "words": 117,
+      "bytes": 1015,
+      "sha256": "50d35835ddc2a445b15dee90465eb26fd472941785c8d8e13ee0f28d3bccd052"
+    },
+    {
+      "id": "craft-review-checklist",
+      "title": "Pre-handover review checklist",
+      "domain": "craft",
+      "level": "practitioner",
+      "basis": [
+        "field practice"
+      ],
+      "tags": [
+        "review",
+        "handover",
+        "checklist"
+      ],
+      "applies_to": [
+        "l5x",
+        "ftview",
+        "mwi",
+        "optix"
+      ],
+      "rules": [
+        "CRAFT-REVIEW-01",
+        "CRAFT-REVIEW-02"
+      ],
+      "words": 112,
+      "bytes": 930,
+      "sha256": "74d5cf41baeb6a2355065c4d6e0ce89b8d2455a14e494e8cd963c0750058021b"
+    },
+    {
+      "id": "craft-units-and-ranges",
+      "title": "Units, ranges and engineering values",
+      "domain": "craft",
+      "level": "intro",
+      "basis": [
+        "field practice"
+      ],
+      "tags": [
+        "units",
+        "range",
+        "scaling"
+      ],
+      "applies_to": [
+        "l5x",
+        "mwi",
+        "optix"
+      ],
+      "rules": [
+        "CRAFT-UNIT-01",
+        "CRAFT-UNIT-02",
+        "CRAFT-UNIT-03"
+      ],
+      "words": 113,
+      "bytes": 939,
+      "sha256": "c08d6cf6e901445357df5601742a1fdc779c900a03805e0b8be40252e33bc992"
+    },
+    {
+      "id": "hmi-colour-and-contrast",
+      "title": "Contrast numbers and where a palette comes from",
+      "domain": "hmi",
+      "level": "practitioner",
+      "basis": [
+        "WCAG 2.1",
+        "ISA-101"
+      ],
+      "tags": [
+        "hmi",
+        "colour",
+        "contrast",
+        "palette"
+      ],
+      "applies_to": [
+        "ftview",
+        "optix"
+      ],
+      "rules": [
+        "HMI-CONTRAST-01",
+        "HMI-CONTRAST-02"
+      ],
+      "words": 339,
+      "bytes": 2287,
+      "sha256": "a7668b6a4bd291b10429197a329b0567638938bc43dda1bf40a9f1ff4172a6f8"
+    },
+    {
+      "id": "hmi-isa101-baseline",
+      "title": "The operating display, ISA-101 style: a neutral canvas and colour that means something",
+      "domain": "hmi",
+      "level": "practitioner",
+      "basis": [
+        "ISA-101",
+        "ASM Consortium",
+        "ISA-18.2"
+      ],
+      "tags": [
+        "hmi",
+        "isa-101",
+        "situational-awareness",
+        "colour",
+        "density",
+        "high-performance-hmi"
+      ],
+      "applies_to": [
+        "hmi"
+      ],
+      "rules": [
+        "HMI-101-01",
+        "HMI-101-02",
+        "HMI-101-03",
+        "HMI-101-04",
+        "HMI-101-05",
+        "HMI-101-06"
+      ],
+      "words": 622,
+      "bytes": 4161,
+      "sha256": "53fb92d20a0aac4705ef3d00cce63247f4d362af194d543c0c1fc3b3cc389ac9"
+    },
+    {
+      "id": "hmi-rockwell-process-style-guide",
+      "title": "The Rockwell process HMI style guide: levels, template, palette and touch",
+      "domain": "hmi",
+      "level": "practitioner",
+      "basis": [
+        "Rockwell PROCES-WP023",
+        "ANSI/ISA-101.01-2015",
+        "ANSI/ISA-18.2-2016",
+        "ANSI/ISA-5.1"
+      ],
+      "tags": [
+        "hmi",
+        "rockwell",
+        "plantpax",
+        "factorytalk",
+        "palette",
+        "touch",
+        "screen-levels"
+      ],
+      "applies_to": [
+        "ftview",
+        "optix"
+      ],
+      "rules": [
+        "HMI-RW-01",
+        "HMI-RW-02",
+        "HMI-RW-03",
+        "HMI-RW-04",
+        "HMI-RW-05",
+        "HMI-RW-06",
+        "HMI-RW-07",
+        "HMI-RW-08"
+      ],
+      "words": 703,
+      "bytes": 5020,
+      "sha256": "c006ba2f69e14c192b15c9bdf576f6f118259bc187eb117c2d9f9aad74bdf6c2"
+    },
+    {
+      "id": "hmi-screen-architecture",
+      "title": "Screen architecture: hierarchy, navigation and the context that never goes away",
+      "domain": "hmi",
+      "level": "practitioner",
+      "basis": [
+        "ISA-101",
+        "ASM Consortium",
+        "EEMUA 201"
+      ],
+      "tags": [
+        "hmi",
+        "architecture",
+        "navigation",
+        "hierarchy",
+        "alarms",
+        "popups"
+      ],
+      "applies_to": [
+        "hmi"
+      ],
+      "rules": [
+        "HMI-ARCH-01",
+        "HMI-ARCH-02",
+        "HMI-ARCH-03",
+        "HMI-ARCH-04",
+        "HMI-ARCH-05",
+        "HMI-ARCH-06"
+      ],
+      "words": 549,
+      "bytes": 3664,
+      "sha256": "14497ea1a570ce461bfce278e4ccb0198c5f2feb5a675c82460eca94bf5d0616"
+    },
+    {
+      "id": "hmi-standards-precedence",
+      "title": "When the baseline yields: precedence, deviations and the release checklist",
+      "domain": "hmi",
+      "level": "practitioner",
+      "basis": [
+        "ISA-101",
+        "ASM Consortium"
+      ],
+      "tags": [
+        "hmi",
+        "standards",
+        "precedence",
+        "conventions",
+        "review",
+        "release"
+      ],
+      "applies_to": [
+        "hmi"
+      ],
+      "rules": [
+        "HMI-PREC-01",
+        "HMI-PREC-02",
+        "HMI-PREC-03"
+      ],
+      "words": 612,
+      "bytes": 4219,
+      "sha256": "5ac880e94df95bc1c5bbbe925b25d19eb6cd24b0b4452d55722248de234a3e06"
+    },
+    {
+      "id": "hmi-targets-and-labels",
+      "title": "Touch targets and controls that name themselves",
+      "domain": "hmi",
+      "level": "practitioner",
+      "basis": [
+        "WCAG 2.1",
+        "ISA-101"
+      ],
+      "tags": [
+        "hmi",
+        "touch",
+        "ergonomics",
+        "labels"
+      ],
+      "applies_to": [
+        "ftview",
+        "optix"
+      ],
+      "rules": [
+        "HMI-TARGET-01",
+        "HMI-TARGET-02"
+      ],
+      "words": 288,
+      "bytes": 1854,
+      "sha256": "bf471684d5ead442b9263fd220ba9623a318ac8980b23b442b81f75364662877"
+    },
+    {
+      "id": "iec-ld-fbd-equivalence",
+      "title": "Ladder, FBD and ST: same logic, different reading",
+      "domain": "iec",
+      "level": "intro",
+      "basis": [
+        "IEC 61131-3"
+      ],
+      "tags": [
+        "ladder",
+        "fbd",
+        "st",
+        "translation"
+      ],
+      "applies_to": [
+        "l5x",
+        "mwi"
+      ],
+      "rules": [
+        "IEC-LANG-01",
+        "IEC-LANG-02"
+      ],
+      "words": 128,
+      "bytes": 1058,
+      "sha256": "09f623022dc470acd0f40aa473e75bebbc733a7f30d0ee7733d9553ec09d6469"
+    },
+    {
+      "id": "iec-sequences-and-sfc",
+      "title": "Sequences, steps and timeouts",
+      "domain": "iec",
+      "level": "practitioner",
+      "basis": [
+        "IEC 61131-3"
+      ],
+      "tags": [
+        "sequence",
+        "sfc",
+        "step"
+      ],
+      "applies_to": [
+        "mwi",
+        "l5x"
+      ],
+      "rules": [
+        "IEC-SEQ-01",
+        "IEC-SEQ-02",
+        "IEC-SEQ-03"
+      ],
+      "words": 147,
+      "bytes": 1109,
+      "sha256": "864a20fe28cc31f4afa574092e9340de27f13dd071a908cf503bf0ad576ffc52"
+    },
+    {
+      "id": "iec-st-structure",
+      "title": "Structured Text that reads like a specification",
+      "domain": "iec",
+      "level": "practitioner",
+      "basis": [
+        "IEC 61131-3"
+      ],
+      "tags": [
+        "st",
+        "structure",
+        "declarations"
+      ],
+      "applies_to": [
+        "mwi",
+        "optix",
+        "l5x"
+      ],
+      "rules": [
+        "IEC-ST-01",
+        "IEC-ST-02",
+        "IEC-ST-03"
+      ],
+      "words": 156,
+      "bytes": 1248,
+      "sha256": "ddb172598ef61303cfca7839da5e77a3cdc645459f7c605abdf04e25b44cdf21"
+    },
+    {
+      "id": "iec-state-machines",
+      "title": "State machines that fail predictably",
+      "domain": "iec",
+      "level": "practitioner",
+      "basis": [
+        "IEC 61131-3"
+      ],
+      "tags": [
+        "state-machine",
+        "case",
+        "sequence"
+      ],
+      "applies_to": [
+        "mwi",
+        "l5x"
+      ],
+      "rules": [
+        "IEC-SM-01",
+        "IEC-SM-02",
+        "IEC-SM-03"
+      ],
+      "words": 159,
+      "bytes": 1221,
+      "sha256": "9bcbc625380974b4af686216a6b69339d3d72a236072d38e6acd76ca999ac57d"
+    },
+    {
+      "id": "iec-task-model",
+      "title": "Tasks, scan time and determinism",
+      "domain": "iec",
+      "level": "specialist",
+      "basis": [
+        "IEC 61131-3"
+      ],
+      "tags": [
+        "task",
+        "scan",
+        "watchdog"
+      ],
+      "applies_to": [
+        "mwi",
+        "l5x"
+      ],
+      "rules": [
+        "IEC-TASK-01",
+        "IEC-TASK-02",
+        "IEC-TASK-03"
+      ],
+      "words": 143,
+      "bytes": 1053,
+      "sha256": "32e5aac730dc25c8fd0d29cd7c6911e9b7109974091b60f8739ef9a445d49ea8"
+    },
+    {
+      "id": "iec-types-and-scaling",
+      "title": "Types, ranges and scaling without surprises",
+      "domain": "iec",
+      "level": "practitioner",
+      "basis": [
+        "IEC 61131-3"
+      ],
+      "tags": [
+        "types",
+        "scaling",
+        "real"
+      ],
+      "applies_to": [
+        "mwi",
+        "l5x",
+        "optix"
+      ],
+      "rules": [
+        "IEC-TYPE-01",
+        "IEC-TYPE-02",
+        "IEC-TYPE-03"
+      ],
+      "words": 138,
+      "bytes": 1065,
+      "sha256": "fcd9c1517662f572bd446213b9b265f603cfa9e5ae5bf9eab708edad4a259c2c"
+    },
+    {
+      "id": "migration-analog-scaling",
+      "title": "Analog scaling survives a migration as numbers, not as engineering units",
+      "domain": "migration",
+      "level": "specialist",
+      "basis": [
+        "1756-RM085I scaling sections",
+        "1746-RM003F replacement tables",
+        "observed wizard runs",
+        "1746-NI8 count-domain evidence"
+      ],
+      "tags": [
+        "migration",
+        "analog",
+        "scaling",
+        "io",
+        "pid"
+      ],
+      "applies_to": [
+        "migration"
+      ],
+      "rules": [
+        "MIGRATION-SCALE-01",
+        "MIGRATION-SCALE-02",
+        "MIGRATION-SCALE-03",
+        "MIGRATION-SCALE-04"
+      ],
+      "words": 459,
+      "bytes": 3324,
+      "sha256": "5b51d7ddff90f4b3d983cb776be0160227b83cf6bd4662998bc0982946b2a959"
+    },
+    {
+      "id": "migration-arrival-points",
+      "title": "What a migration has to answer",
+      "domain": "migration",
+      "level": "practitioner",
+      "basis": [
+        "field practice",
+        "Converting PLC-5/SLC 500 Logic to Logix-Based Logic 1756-RM085I"
+      ],
+      "tags": [
+        "migration",
+        "workflow",
+        "evidence",
+        "acceptance"
+      ],
+      "applies_to": [
+        "migration"
+      ],
+      "rules": [
+        "MIGRATION-WORK-01",
+        "MIGRATION-WORK-02",
+        "MIGRATION-WORK-03"
+      ],
+      "words": 236,
+      "bytes": 1879,
+      "sha256": "04cf209bf8416bfa31425e347fc0b7a37d458db094e4a97b1df67a0208dc4031"
+    },
+    {
+      "id": "migration-indirect-addressing",
+      "title": "Indirect addressing after the conversion",
+      "domain": "migration",
+      "level": "specialist",
+      "basis": [
+        "Logix 5000 instruction set",
+        "Converting PLC-5/SLC 500 Logic to Logix-Based Logic 1756-RM085I",
+        "observed exports"
+      ],
+      "tags": [
+        "migration",
+        "indirect",
+        "arrays",
+        "aliases"
+      ],
+      "applies_to": [
+        "migration"
+      ],
+      "rules": [
+        "MIGRATION-INDEX-01",
+        "MIGRATION-INDEX-02",
+        "MIGRATION-INDEX-03"
+      ],
+      "words": 251,
+      "bytes": 1959,
+      "sha256": "fe624688fc8ac6ddb54c761327cac7425f43e59d52bc78d2fdc628f39a41b6ce"
+    },
+    {
+      "id": "migration-instruction-map",
+      "title": "The instruction map: legacy mnemonic to Logix answer",
+      "domain": "migration",
+      "level": "practitioner",
+      "basis": [
+        "SLC 500 Instruction Set Reference 1747-RM001",
+        "PLC-5 Instruction Set Reference 1785-6.1",
+        "Logix 5000 General Instructions 1756-RM003 (current revision 1756-RM018A Sep 2025)",
+        "Converting PLC-5/SLC 500 Logic to Logix-Based Logic 1756-RM085I"
+      ],
+      "tags": [
+        "migration",
+        "instructions",
+        "mnemonic",
+        "mapping"
+      ],
+      "applies_to": [
+        "migration"
+      ],
+      "rules": [
+        "MIGRATION-MAP-01",
+        "MIGRATION-MAP-02",
+        "MIGRATION-MAP-03"
+      ],
+      "words": 423,
+      "bytes": 3076,
+      "sha256": "ef8e2532a00f720d06b8b59ac3eb8ae035ab86f3e8b453846b39cde49fe502d7"
+    },
+    {
+      "id": "migration-pce-markers",
+      "title": "PCE markers and what their codes mean",
+      "domain": "migration",
+      "level": "specialist",
+      "basis": [
+        "SLC to CompactLogix Programming Migration 5069-AP001A",
+        "observed exports"
+      ],
+      "tags": [
+        "migration",
+        "pce",
+        "conversion",
+        "markers"
+      ],
+      "applies_to": [
+        "migration"
+      ],
+      "rules": [
+        "MIGRATION-PCE-01",
+        "MIGRATION-PCE-02",
+        "MIGRATION-PCE-03",
+        "MIGRATION-PCE-04",
+        "MIGRATION-PCE-05"
+      ],
+      "words": 525,
+      "bytes": 3423,
+      "sha256": "89e2a0e877c8455566ba5da85f2ef86dfa5288e8e15417ae86e83886e1075774"
+    },
+    {
+      "id": "migration-placeholder-tags",
+      "title": "Placeholder tags are the right answer for an unmodelled module",
+      "domain": "migration",
+      "level": "practitioner",
+      "basis": [
+        "Converting PLC-5/SLC 500 Logic to Logix-Based Logic 1756-RM085I",
+        "observed wizard runs"
+      ],
+      "tags": [
+        "migration",
+        "io",
+        "devicenet",
+        "placeholder",
+        "modules"
+      ],
+      "applies_to": [
+        "migration"
+      ],
+      "rules": [
+        "MIGRATION-IO-01",
+        "MIGRATION-IO-02",
+        "MIGRATION-IO-03"
+      ],
+      "words": 334,
+      "bytes": 2413,
+      "sha256": "8ba9ac1275c522d810ff69dc49c1d2ef903254bdfb045a82a1d47e9fbe947d34"
+    },
+    {
+      "id": "migration-unknown-operands",
+      "title": "The question mark operands",
+      "domain": "migration",
+      "level": "specialist",
+      "basis": [
+        "Converting PLC-5/SLC 500 Logic to Logix-Based Logic 1756-RM085I",
+        "observed exports"
+      ],
+      "tags": [
+        "migration",
+        "operands",
+        "timers",
+        "counters"
+      ],
+      "applies_to": [
+        "migration"
+      ],
+      "rules": [
+        "MIGRATION-OPERAND-01",
+        "MIGRATION-OPERAND-02",
+        "MIGRATION-OPERAND-03"
+      ],
+      "words": 233,
+      "bytes": 1791,
+      "sha256": "a67bd0a79fe1f205ac5f73cea6f78d665642ad68071cd6815a63ca51f1c0a576"
+    },
+    {
+      "id": "migration-wizard-and-revisions",
+      "title": "The conversion wizard, its two questions and its revision ceiling",
+      "domain": "migration",
+      "level": "specialist",
+      "basis": [
+        "SLC to CompactLogix Programming Migration 5069-AP001A",
+        "observed wizard runs"
+      ],
+      "tags": [
+        "migration",
+        "wizard",
+        "revision",
+        "io"
+      ],
+      "applies_to": [
+        "migration"
+      ],
+      "rules": [
+        "MIGRATION-WIZARD-01",
+        "MIGRATION-WIZARD-02",
+        "MIGRATION-WIZARD-03",
+        "MIGRATION-WIZARD-04"
+      ],
+      "words": 336,
+      "bytes": 2397,
+      "sha256": "e4aa2bb1326911d92525af7ec993fd873e585b6699f477378265663002f7bda7"
+    },
+    {
+      "id": "migration-wizard-defaults-to-audit",
+      "title": "What the migration wizard leaves in place, and what to audit after the import",
+      "domain": "migration",
+      "level": "practitioner",
+      "basis": [
+        "SLC to CompactLogix Programming Migration 5069-AP001A",
+        "1756-RM085I status conversion",
+        "1746-RM003F replacement tables",
+        "observed wizard runs",
+        "observed imports"
+      ],
+      "tags": [
+        "migration",
+        "wizard",
+        "audit",
+        "io",
+        "modules"
+      ],
+      "applies_to": [
+        "migration"
+      ],
+      "rules": [
+        "MIGRATION-AUDIT-01",
+        "MIGRATION-AUDIT-02",
+        "MIGRATION-AUDIT-03",
+        "MIGRATION-AUDIT-04",
+        "MIGRATION-AUDIT-05",
+        "MIGRATION-AUDIT-06"
+      ],
+      "words": 427,
+      "bytes": 3302,
+      "sha256": "955873619b3edf19c03104013a7e6d7b34bcd37cf6f047a56341663b9f0a79ef"
+    },
+    {
+      "id": "optix-alarm-banner-and-grid",
+      "title": "An alarm banner and an alarm grid, as the demo wires them",
+      "domain": "optix",
+      "level": "practitioner",
+      "basis": [
+        "read from FeaturesDemo2 AlarmBannerLogic.cs and the Alarms screens",
+        "2026-11-30"
+      ],
+      "tags": [
+        "alarms",
+        "banner",
+        "grid",
+        "acknowledgement",
+        "alarm-types",
+        "netlogic"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-BAN-01",
+        "OPTIX-BAN-02",
+        "OPTIX-BAN-03"
+      ],
+      "words": 359,
+      "bytes": 2637,
+      "sha256": "ae5984bfb52bd4ac8690d3148692adc32783bb768d0eef35dc39f9f3e79fed7b"
+    },
+    {
+      "id": "optix-alarm-object-model",
+      "title": "An alarm is a model object, not a red lamp",
+      "domain": "optix",
+      "level": "practitioner",
+      "basis": [
+        "creating-projects/alarms/Alarms.html",
+        "creating-projects/alarms/Alarm-types.html",
+        "creating-projects/alarms/Create-an-alarm.html",
+        "creating-projects/alarms/Create-an-alarm-type.html",
+        "creating-projects/alarms/Custom-alarm-types.html",
+        "creating-projects/alarms/Alarm-variables.html",
+        "creating-projects/alarms/Alarm-grid.html",
+        "creating-projects/alarms/Alarm-log-grids.html",
+        "creating-projects/alarms/Confirm-and-acknowledge-alarms.html",
+        "creating-projects/alarms/shelve_alarms.html",
+        "Reference/FTOptix-Alarm/ObjectTypes/AlarmController.html"
+      ],
+      "tags": [
+        "alarms",
+        "severity",
+        "acknowledgement",
+        "model",
+        "history"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-ALARM-01",
+        "OPTIX-ALARM-02",
+        "OPTIX-ALARM-03"
+      ],
+      "words": 811,
+      "bytes": 6221,
+      "sha256": "11c54a50081755bf567f25c7b3611591434009d8944990c12bf1cb64d77bc7ed"
+    },
+    {
+      "id": "optix-alarms-and-trends",
+      "title": "Alarms and trends in Optix",
+      "domain": "optix",
+      "level": "practitioner",
+      "basis": [
+        "FactoryTalk Optix",
+        "ISA-18.2"
+      ],
+      "tags": [
+        "alarms",
+        "trends"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-ALM-01",
+        "OPTIX-ALM-02"
+      ],
+      "words": 102,
+      "bytes": 901,
+      "sha256": "bffd53f4cd10c07a225f34b59346ddf4a66f5863c6b1aa92bab5780f7e75260e"
+    },
+    {
+      "id": "optix-application-recipe",
+      "title": "Build an Optix application in the order that survives the runtime",
+      "domain": "optix",
+      "level": "practitioner",
+      "basis": [
+        "measured on Studio 1.8.1 with the bridge",
+        "2026-11-14"
+      ],
+      "tags": [
+        "recipe",
+        "workflow",
+        "model",
+        "netlogic",
+        "screens",
+        "navigation",
+        "runtime",
+        "production"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-RCP-01",
+        "OPTIX-RCP-02",
+        "OPTIX-RCP-03",
+        "OPTIX-RCP-04",
+        "OPTIX-RCP-05",
+        "OPTIX-RCP-06"
+      ],
+      "words": 808,
+      "bytes": 5542,
+      "sha256": "b3363cffbf06f6b75f8c79af6d3a0271e35b321af054dac0840a96c120e1539b"
+    },
+    {
+      "id": "optix-bindings-and-expressions",
+      "title": "Bindings and expressions",
+      "domain": "optix",
+      "level": "practitioner",
+      "basis": [
+        "FactoryTalk Optix"
+      ],
+      "tags": [
+        "bindings",
+        "expressions",
+        "converters"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-BIND-01",
+        "OPTIX-BIND-02",
+        "OPTIX-BIND-03"
+      ],
+      "words": 120,
+      "bytes": 1010,
+      "sha256": "de1bb831b9b67b191e70a16fe8327a464c29cd907f1740a25e74407e5f95056f"
+    },
+    {
+      "id": "optix-data-presentation",
+      "title": "The widget decides what the operator reads",
+      "domain": "optix",
+      "level": "practitioner",
+      "basis": [
+        "Reference/FTOptix-UI/ObjectTypes/Label.html",
+        "Reference/FTOptix-UI/ObjectTypes/TextBox.html",
+        "Reference/FTOptix-UI/ObjectTypes/DataGrid.html",
+        "Reference/FTOptix-UI/ObjectTypes/ListView.html",
+        "Reference/FTOptix-UI/ObjectTypes/Led.html",
+        "Reference/FTOptix-UI/ObjectTypes/CircularGauge.html",
+        "Reference/FTOptix-UI/ObjectTypes/Trend.html",
+        "creating-projects/converters/String-formatter.html",
+        "creating-projects/converters/Engineering-unit-converter.html",
+        "creating-projects/converters/Converters.html",
+        "creating-projects/graphic-objects/predefined/Data-grid.html",
+        "creating-projects/graphic-objects/predefined/Trends.html",
+        "best-practices/model_complexity_and_node_count.html"
+      ],
+      "tags": [
+        "labels",
+        "formatting",
+        "units",
+        "datagrid",
+        "trend",
+        "cost"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-DATA-01",
+        "OPTIX-DATA-02",
+        "OPTIX-DATA-03"
+      ],
+      "words": 804,
+      "bytes": 6071,
+      "sha256": "a91e8e7127dcd139ec63c112b87752e7b651b31f6e5e61bf13f02084342de186"
+    },
+    {
+      "id": "optix-demo-reference-map",
+      "title": "Read the vendored demo applications before inventing a pattern",
+      "domain": "optix",
+      "level": "practitioner",
+      "basis": [
+        "generated from FactoryTalk-Optix/SMT_Demo@main and FactoryTalk-Optix/FeaturesDemo2@main",
+        "2026-11-30"
+      ],
+      "tags": [
+        "reference",
+        "demos",
+        "netlogic",
+        "screens",
+        "style",
+        "alarms",
+        "recipes",
+        "mqtt",
+        "users"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-DEMO-01",
+        "OPTIX-DEMO-02",
+        "OPTIX-DEMO-03",
+        "OPTIX-DEMO-04",
+        "OPTIX-DEMO-05"
+      ],
+      "words": 602,
+      "bytes": 4345,
+      "sha256": "a30d6f75694c35b266cf7b1ddf766a2998f80b4e90e47d0ed1b1bc9021fdc230"
+    },
+    {
+      "id": "optix-design-resources",
+      "title": "The official sample projects as a design reference",
+      "domain": "optix",
+      "level": "practitioner",
+      "basis": [
+        "FactoryTalk-Optix GitHub organisation",
+        "MIT licensed sample projects"
+      ],
+      "tags": [
+        "samples",
+        "templates",
+        "resources",
+        "github",
+        "reference",
+        "patterns"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-RES-01",
+        "OPTIX-RES-02"
+      ],
+      "words": 577,
+      "bytes": 4819,
+      "sha256": "9e78e4a945bda841241c5822e341c3a74179cf60277c1e84d534c1db6693fdba"
+    },
+    {
+      "id": "optix-equipment-types-and-behaviors",
+      "title": "Equipment types, behaviour classes and instances, as the demo builds them",
+      "domain": "optix",
+      "level": "specialist",
+      "basis": [
+        "read from FeaturesDemo2 Types/ObjectTypes and ProjectFiles/NetSolution",
+        "2026-11-30"
+      ],
+      "tags": [
+        "object-oriented",
+        "types",
+        "behaviours",
+        "instances",
+        "model",
+        "netlogic"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-EQP-01",
+        "OPTIX-EQP-02",
+        "OPTIX-EQP-03",
+        "OPTIX-EQP-04"
+      ],
+      "words": 430,
+      "bytes": 3502,
+      "sha256": "a914ea5feee7252f1116e3fb4df31531da97ee9ba7a19d0f8d69244ef09d2cd7"
+    },
+    {
+      "id": "optix-images-and-svg",
+      "title": "Vector artwork that can be driven, not swapped",
+      "domain": "optix",
+      "level": "practitioner",
+      "basis": [
+        "creating-projects/graphic-objects/predefined/Image.html",
+        "creating-projects/graphic-objects/predefined/Multistate-image.html",
+        "creating-projects/graphic-objects/predefined/Add-an-Advanced-SVG-image.html",
+        "creating-projects/graphic-objects/predefined/Advanced-SVG-image.html",
+        "creating-projects/graphic-objects/predefined/configure_an_image.html",
+        "creating-projects/graphic-objects/predefined/Presentation-engines.html",
+        "Reference/FTOptix-UI/ObjectTypes/Image.html",
+        "Reference/FTOptix-UI/ObjectTypes/MultiStateImage.html",
+        "Reference/FTOptix-UI/ObjectTypes/MultiStateImageState.html",
+        "Reference/FTOptix-UI/ObjectTypes/AdvancedSVGImage.html",
+        "Reference/FTOptix-UI/ObjectTypes/AdvancedSVGImageElementProperty.html",
+        "creating-projects/project-nodes/Paths.html",
+        "best-practices/graphic_rendering_impact.html"
+      ],
+      "tags": [
+        "images",
+        "svg",
+        "multistate",
+        "colour",
+        "resources"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-IMG-01",
+        "OPTIX-IMG-02",
+        "OPTIX-IMG-03",
+        "OPTIX-IMG-04"
+      ],
+      "words": 858,
+      "bytes": 6711,
+      "sha256": "667a6e5e5ffed801f4e0fc3e4189619c35971cd6b248a6c30eca1a37f66479a9"
+    },
+    {
+      "id": "optix-layout-and-containers",
+      "title": "Layout is margins and alignment, not canvas coordinates",
+      "domain": "optix",
+      "level": "practitioner",
+      "basis": [
+        "creating-projects/graphic-objects/layout/Graphic-objects-layout.html",
+        "creating-projects/graphic-objects/layout/Set-margins.html",
+        "creating-projects/graphic-objects/layout/Dock-an-object.html",
+        "creating-projects/graphic-objects/layout/Move-an-object.html",
+        "creating-projects/graphic-objects/layout/Resize-an-object.html",
+        "creating-projects/graphic-objects/layout/Change-objects-order.html",
+        "creating-projects/graphic-objects/layout/Create-a-responsive-user-interface.html",
+        "creating-projects/graphic-objects/predefined/Size-conventions.html",
+        "creating-projects/graphic-objects/predefined/Containers.html",
+        "Reference/FTOptix-UI/ObjectTypes/Container.html",
+        "Reference/FTOptix-UI/ObjectTypes/GridLayout.html",
+        "Reference/FTOptix-UI/ObjectTypes/ColumnLayout.html",
+        "Reference/FTOptix-UI/ObjectTypes/RowLayout.html",
+        "Reference/FTOptix-UI/ObjectTypes/ScaleLayout.html",
+        "Reference/FTOptix-UI/ObjectTypes/Window.html",
+        "Reference/FTOptix-UI/DataTypes/HorizontalAlignment.html",
+        "Reference/FTOptix-UI/DataTypes/VerticalAlignment.html",
+        "best-practices/responsive_design_use_case_awareness.html",
+        "best-practices/ui_objects.html"
+      ],
+      "tags": [
+        "layout",
+        "containers",
+        "alignment",
+        "z-order",
+        "responsive"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-LAYOUT-01",
+        "OPTIX-LAYOUT-02",
+        "OPTIX-LAYOUT-03",
+        "OPTIX-LAYOUT-04"
+      ],
+      "words": 880,
+      "bytes": 7139,
+      "sha256": "f9e0878561149a469834a1a8bb270b7300fe654e122bf23dced3a545385af482"
+    },
+    {
+      "id": "optix-mqtt-and-simulators",
+      "title": "MQTT publisher, subscriber and the simulation switch the demos use",
+      "domain": "optix",
+      "level": "specialist",
+      "basis": [
+        "read from SMT_Demo MQTT classes and EnableSimulations",
+        "2026-11-30"
+      ],
+      "tags": [
+        "mqtt",
+        "broker",
+        "publisher",
+        "subscriber",
+        "simulation",
+        "demo"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-MQT-01",
+        "OPTIX-MQT-02",
+        "OPTIX-MQT-03"
+      ],
+      "words": 319,
+      "bytes": 2425,
+      "sha256": "87edb78defb6301c8b6180f27ff3643885f2324b32e773f29bb93121f779e574"
+    },
+    {
+      "id": "optix-navigation-patterns",
+      "title": "Navigation belongs to the shell, not to each screen",
+      "domain": "optix",
+      "level": "practitioner",
+      "basis": [
+        "FactoryTalk Optix sample projects"
+      ],
+      "tags": [
+        "navigation",
+        "panel loader",
+        "change panel",
+        "tabs",
+        "flyout",
+        "menu",
+        "samples"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-NAV-01",
+        "OPTIX-NAV-02",
+        "OPTIX-NAV-03"
+      ],
+      "words": 426,
+      "bytes": 3742,
+      "sha256": "a691eaff888c760adb83eb358b82b12f57a6261d53d8a4175e75c44907106ac7"
+    },
+    {
+      "id": "optix-netlogic-practices",
+      "title": "NetLogic practices the runtime rewards",
+      "domain": "optix",
+      "level": "specialist",
+      "basis": [
+        "FactoryTalk Optix"
+      ],
+      "tags": [
+        "netlogic",
+        "csharp",
+        "lifecycle",
+        "threading"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-NL-03",
+        "OPTIX-NL-04",
+        "OPTIX-NL-05",
+        "OPTIX-NL-06",
+        "OPTIX-NL-07",
+        "OPTIX-NL-08",
+        "OPTIX-NL-09",
+        "OPTIX-NL-10",
+        "OPTIX-NL-11",
+        "OPTIX-NL-12"
+      ],
+      "words": 647,
+      "bytes": 4455,
+      "sha256": "de8e117291e4e85499cabf966c50121c7e9f8e60f055b622d44f06e837571e0c"
+    },
+    {
+      "id": "optix-netlogic-usage",
+      "title": "When to use NetLogic",
+      "domain": "optix",
+      "level": "specialist",
+      "basis": [
+        "FactoryTalk Optix"
+      ],
+      "tags": [
+        "netlogic",
+        "csharp"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-NL-01",
+        "OPTIX-NL-02"
+      ],
+      "words": 143,
+      "bytes": 1149,
+      "sha256": "9950d303364408789efb2e8b239800c90fa6ac346a5a865bf595bd7c4d6236a1"
+    },
+    {
+      "id": "optix-opcua-model-structure",
+      "title": "Structure the Optix model as an OPC UA information model",
+      "domain": "optix",
+      "level": "practitioner",
+      "basis": [
+        "measured on Studio 1.8.1 with the Studio bridge",
+        "2026-11-14"
+      ],
+      "tags": [
+        "model",
+        "opc ua",
+        "information model",
+        "object types",
+        "variables",
+        "structure"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-MDL-01",
+        "OPTIX-MDL-02",
+        "OPTIX-MDL-03",
+        "OPTIX-MDL-04",
+        "OPTIX-MDL-05",
+        "OPTIX-MDL-06"
+      ],
+      "words": 492,
+      "bytes": 3697,
+      "sha256": "ffcf03eb20a0402f85cad46288c377c094e8c21a60575047eb47ee37385c9dc7"
+    },
+    {
+      "id": "optix-panels-and-dialogs",
+      "title": "One loader owns the swap, one shell owns the frame",
+      "domain": "optix",
+      "level": "practitioner",
+      "basis": [
+        "creating-projects/graphic-objects/predefined/Panel.html",
+        "creating-projects/graphic-objects/predefined/Panel-loader.html",
+        "creating-projects/graphic-objects/predefined/Screens.html",
+        "creating-projects/graphic-objects/predefined/Containers.html",
+        "creating-projects/graphic-objects/predefined/Dialog-box.html",
+        "creating-projects/graphic-objects/predefined/Configure-button-to-open-dialog-box.html",
+        "creating-projects/graphic-objects/predefined/Configure-button-close-dialog-box.html",
+        "Reference/FTOptix-UI/ObjectTypes/PanelLoader.html",
+        "Reference/FTOptix-UI/ObjectTypes/Panel.html",
+        "Reference/FTOptix-UI/ObjectTypes/Screen.html",
+        "Reference/FTOptix-UI/ObjectTypes/Popup.html",
+        "Reference/FTOptix-UI/ObjectTypes/Dialog.html",
+        "tutorials/graphic-objects/confirmation-dialog/Create-panels.html"
+      ],
+      "tags": [
+        "panel",
+        "panel-loader",
+        "dialog",
+        "popup",
+        "navigation"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-PANEL-01",
+        "OPTIX-PANEL-02",
+        "OPTIX-PANEL-03"
+      ],
+      "words": 790,
+      "bytes": 6117,
+      "sha256": "d10ce415a442776a72c65d0bf6b70c545e4494eaa36828b055dc564370ed17ee"
+    },
+    {
+      "id": "optix-performance-and-engine",
+      "title": "Choose the engine, then measure what costs",
+      "domain": "optix",
+      "level": "practitioner",
+      "basis": [
+        "creating-projects/graphic-objects/predefined/Presentation-engines.html",
+        "creating-projects/graphic-objects/predefined/Native-presentation-engine.html",
+        "creating-projects/graphic-objects/predefined/Web-presentation-engine.html",
+        "creating-projects/graphic-objects/predefined/Configure-a-web-presentation-engine.html",
+        "creating-projects/graphic-objects/predefined/Configure-a-native-presentation-engine.html",
+        "Reference/FTOptix-UI/ObjectTypes/PresentationEngine.html",
+        "Reference/FTOptix-NativeUI/ObjectTypes/NativePresentationEngine.html",
+        "Reference/FTOptix-WebUI/ObjectTypes/PresentationEngine.html",
+        "best-practices/performance_optimization.html",
+        "best-practices/graphic_rendering_impact.html",
+        "best-practices/reduce_overhead.html",
+        "best-practices/statistics.html",
+        "best-practices/model_complexity_and_node_count.html",
+        "best-practices/ui_objects.html"
+      ],
+      "tags": [
+        "performance",
+        "presentation-engine",
+        "polling",
+        "trends",
+        "node-count"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-PERF-01",
+        "OPTIX-PERF-02",
+        "OPTIX-PERF-03"
+      ],
+      "words": 882,
+      "bytes": 6856,
+      "sha256": "8f43676aaaf3269f6705109238424d097c669e0b8f725a970eb5040e318d815f"
+    },
+    {
+      "id": "optix-recipe-controller-shape",
+      "title": "A recipe controller against a store, in the shape the demo uses",
+      "domain": "optix",
+      "level": "specialist",
+      "basis": [
+        "read from FeaturesDemo2 RecipeController.cs and DataStores",
+        "2026-11-30"
+      ],
+      "tags": [
+        "recipe",
+        "store",
+        "database",
+        "netlogic",
+        "datagrid",
+        "forms"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-RCS-01",
+        "OPTIX-RCS-02",
+        "OPTIX-RCS-03",
+        "OPTIX-RCS-04"
+      ],
+      "words": 432,
+      "bytes": 3151,
+      "sha256": "aa28d876289e51baef1d891cce2f48592fcff8ad5fc2b2342b81ee0c0ee3e4ba"
+    },
+    {
+      "id": "optix-recipes-and-retentivity",
+      "title": "Recipes are rows, retentivity is a scope",
+      "domain": "optix",
+      "level": "practitioner",
+      "basis": [
+        "creating-projects/recipes/Recipes.html",
+        "creating-projects/recipes/Recipe-schemas.html",
+        "creating-projects/recipes/recipe_schema_model_structure.html",
+        "creating-projects/recipes/recipe_schema_methods_events.html",
+        "creating-projects/recipes/Manage-recipes-at-runtime.html",
+        "creating-projects/recipes/Import-or-export-recipes-at-runtime.html",
+        "creating-projects/retentivity/Retentitivity-storage.html",
+        "creating-projects/retentivity/Create-retentivity-storage.html",
+        "creating-projects/retentivity/retentivity_storage_properties.html",
+        "creating-projects/retentivity/retentivity_storage_methods.html",
+        "creating-projects/project-nodes/Paths.html"
+      ],
+      "tags": [
+        "recipes",
+        "schema",
+        "retentivity",
+        "storage",
+        "backup"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-RCP-07",
+        "OPTIX-RCP-08"
+      ],
+      "words": 860,
+      "bytes": 6600,
+      "sha256": "3ac0c78af19f334d436c01f21dd7991eca36030d88da7af300ee8683acca6bda"
+    },
+    {
+      "id": "optix-style-sheets-and-appearance",
+      "title": "One style sheet carries the house palette",
+      "domain": "optix",
+      "level": "practitioner",
+      "basis": [
+        "creating-projects/graphic-objects/predefined/Style-sheets.html",
+        "creating-projects/graphic-objects/predefined/Configure-a-style-sheet.html",
+        "creating-projects/graphic-objects/predefined/Apply-a-global-style-to-the-project.html",
+        "creating-projects/graphic-objects/predefined/apply-a-style-sheet-to-a-graphic-object.html",
+        "tutorials/graphic-objects/style-pick/add-and-configure-a-combo-box.html",
+        "Reference/FTOptix-UI/ObjectTypes/StyleSheet.html",
+        "Reference/FTOptix-UI/ObjectTypes/PresentationEngine.html",
+        "best-practices/ui_objects.html"
+      ],
+      "tags": [
+        "style-sheet",
+        "palette",
+        "theme",
+        "appearance",
+        "consistency"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-STYLE-01",
+        "OPTIX-STYLE-02",
+        "OPTIX-STYLE-03"
+      ],
+      "words": 793,
+      "bytes": 6246,
+      "sha256": "705ffd6a3dc4b39486576d5c06910b00591f1cca61720d3b4c7f88c446137373"
+    },
+    {
+      "id": "optix-translations",
+      "title": "Text is a key, and the session picks the language",
+      "domain": "optix",
+      "level": "practitioner",
+      "basis": [
+        "creating-projects/translations/Translations.html",
+        "creating-projects/translations/Translate-a-string.html",
+        "creating-projects/translations/Change-the-interface-language.html",
+        "creating-projects/translations/language-displayed-at-runtime.html",
+        "creating-projects/translations/Localization-editor.html",
+        "creating-projects/translations/Add-a-locale-language-to-a-localization-dictionary.html",
+        "creating-projects/translations/Use-translated-texts-in-a-string-formatter.html",
+        "creating-projects/sessions/translation-scope-for-localized-text.html",
+        "creating-projects/sessions/Configure-session-and-fallback-locales.html",
+        "creating-projects/sessions/Configure-the-locale-at-runtime.html",
+        "creating-projects/sessions/Locales.html",
+        "Reference/FTOptix-UI/ObjectTypes/UISession.html"
+      ],
+      "tags": [
+        "translations",
+        "localization",
+        "locale",
+        "text",
+        "i18n"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-I18N-01",
+        "OPTIX-I18N-02"
+      ],
+      "words": 779,
+      "bytes": 6136,
+      "sha256": "55038324942421e1e85ea64f4268ff298bad525309abe8aa675435476f724644"
+    },
+    {
+      "id": "optix-ui-structure",
+      "title": "Optix screens and reusable types",
+      "domain": "optix",
+      "level": "practitioner",
+      "basis": [
+        "FactoryTalk Optix"
+      ],
+      "tags": [
+        "screens",
+        "types",
+        "objects"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-UI-01",
+        "OPTIX-UI-02"
+      ],
+      "words": 96,
+      "bytes": 859,
+      "sha256": "678a9bdd921a2d93ac273ef05f81cfaad6be999ac4978d7ed78bdb74753dd625"
+    },
+    {
+      "id": "optix-users-and-security",
+      "title": "The session carries the rights",
+      "domain": "optix",
+      "level": "practitioner",
+      "basis": [
+        "creating-projects/users/Users-and-groups.html",
+        "creating-projects/users/Roles.html",
+        "creating-projects/users/Groups.html",
+        "creating-projects/users/Add-a-user.html",
+        "creating-projects/users/Configure-visibility-at-runtime.html",
+        "creating-projects/authentication/Authentication.html",
+        "creating-projects/authentication/Configure-the-authentication-mode.html",
+        "creating-projects/audit-signing/Audit-signing.html",
+        "creating-projects/sessions/ui-session.html",
+        "creating-projects/sessions/Configure-idle-timeout-for-a-session.html",
+        "creating-projects/sessions/Configure-a-screen-saver-or-automatic-logout.html",
+        "Reference/FTOptix-UI/ObjectTypes/UISession.html",
+        "Reference/FTOptix-UI/ObjectTypes/PresentationEngine.html"
+      ],
+      "tags": [
+        "users",
+        "roles",
+        "sessions",
+        "login",
+        "audit",
+        "security"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-SEC-01",
+        "OPTIX-SEC-02",
+        "OPTIX-SEC-03"
+      ],
+      "words": 848,
+      "bytes": 6379,
+      "sha256": "7db7693d2588074919235d8e3758a150322125fe477247b05143a2d176fe98ef"
+    },
+    {
+      "id": "optix-variables-and-properties",
+      "title": "Variables on a component — the data a screen owns",
+      "domain": "optix",
+      "level": "specialist",
+      "basis": [
+        "FactoryTalk Optix Studio 1.8.1 help, creating-projects/project-nodes: Variables.html, Create-a-variable.html, Create-an-analog-variable.html, Create-a-node-pointer.html, Create-a-variable-from-a-type.html, Add-limits-to-a-variable.html, Set-the-unit-of-measure-for-a-variable.html, Change-the-unit-of-measure-for-a-variable.html, Remove-the-unit-of-measure-for-a-variable.html, Delete-a-range-from-a-variable.html, Create-a-variable-type.html; measured against Studio 1.8.1.27 with bridge 1.0.9 on 2026-11-15 (New menu offers Variable, Analog variable, Node pointer and Alias; create_variable refuses a VariableType name as a datatype; a Range value cannot be assigned through set_property)."
+      ],
+      "tags": [
+        "variables",
+        "analog",
+        "node-pointer",
+        "alias",
+        "units",
+        "range",
+        "bindings"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-VAR-01",
+        "OPTIX-VAR-02",
+        "OPTIX-VAR-03",
+        "OPTIX-VAR-04",
+        "OPTIX-VAR-05",
+        "OPTIX-VAR-06",
+        "OPTIX-VAR-07"
+      ],
+      "words": 700,
+      "bytes": 5131,
+      "sha256": "8e8d99badb8453b564c8ca0750b5c2abe8a063d9d0f29d57ec0b1d61bcb51139"
+    },
+    {
+      "id": "optix-widget-patterns",
+      "title": "Use the composite the product ships before drawing the box yourself",
+      "domain": "optix",
+      "level": "practitioner",
+      "basis": [
+        "FactoryTalk Optix sample projects"
+      ],
+      "tags": [
+        "widgets",
+        "gauges",
+        "grid layout",
+        "combobox",
+        "stylesheet",
+        "toast",
+        "samples"
+      ],
+      "applies_to": [
+        "optix"
+      ],
+      "rules": [
+        "OPTIX-WID-01",
+        "OPTIX-WID-02",
+        "OPTIX-WID-03"
+      ],
+      "words": 365,
+      "bytes": 3281,
+      "sha256": "3a7059184dba760fa051c918ce4aecbd5c846fbf65f0c4342d6328268d57684c"
+    },
+    {
+      "id": "rockwell-aoi-and-udt",
+      "title": "AOIs and UDTs: reuse without hidden coupling",
+      "domain": "rockwell",
+      "level": "specialist",
+      "basis": [
+        "Rockwell",
+        "1756-RM018A Sep 2025 instruction semantics; AOI detail is 1756-PM010",
+        "not held"
+      ],
+      "tags": [
+        "aoi",
+        "udt",
+        "reuse"
+      ],
+      "applies_to": [
+        "l5x"
+      ],
+      "rules": [
+        "ROCK-AOI-01",
+        "ROCK-AOI-02",
+        "ROCK-AOI-03"
+      ],
+      "words": 155,
+      "bytes": 1236,
+      "sha256": "5362b68c0f81e627fff313634a59b6ebc7c5245f8255c1d00129c002d7c71e0a"
+    },
+    {
+      "id": "rockwell-fault-and-alarm-words",
+      "title": "Fault and alarm words",
+      "domain": "rockwell",
+      "level": "practitioner",
+      "basis": [
+        "Rockwell",
+        "1756-PM014O Sep 2024 major/minor/IO faults",
+        "1756-RM018A Sep 2025 general-instruction fault tables"
+      ],
+      "tags": [
+        "alarms",
+        "faults",
+        "words"
+      ],
+      "applies_to": [
+        "l5x",
+        "ftview"
+      ],
+      "rules": [
+        "ROCK-ALM-01",
+        "ROCK-ALM-02",
+        "ROCK-ALM-03"
+      ],
+      "words": 133,
+      "bytes": 1122,
+      "sha256": "b53b04517a15a83ed0431b7feac2d8aad940da1b8e4c089e89027e1d46b71a8c"
+    },
+    {
+      "id": "rockwell-hmi-handshake",
+      "title": "The PLC–HMI handshake",
+      "domain": "rockwell",
+      "level": "practitioner",
+      "basis": [
+        "Rockwell"
+      ],
+      "tags": [
+        "hmi",
+        "handshake",
+        "comms"
+      ],
+      "applies_to": [
+        "l5x",
+        "ftview"
+      ],
+      "rules": [
+        "ROCK-HMI-01",
+        "ROCK-HMI-02",
+        "ROCK-HMI-03"
+      ],
+      "words": 154,
+      "bytes": 1096,
+      "sha256": "5314e3714b19345a54f143d265ca557ac67679450478d70fcca1a421ae522aa5"
+    },
+    {
+      "id": "rockwell-program-structure",
+      "title": "Logix program structure that scales",
+      "domain": "rockwell",
+      "level": "practitioner",
+      "basis": [
+        "Rockwell",
+        "1756-PM008J Jul 2022 ladder diagram programming manual"
+      ],
+      "tags": [
+        "program",
+        "routine",
+        "aoi"
+      ],
+      "applies_to": [
+        "l5x"
+      ],
+      "rules": [
+        "ROCK-STRUCT-01",
+        "ROCK-STRUCT-02",
+        "ROCK-STRUCT-03"
+      ],
+      "words": 155,
+      "bytes": 1225,
+      "sha256": "42adfb1ac9f412b8fc8cb6dd029bc34bdaddaed74f18120c8c1a5effc687a0fd"
+    },
+    {
+      "id": "rockwell-safety-boundaries",
+      "title": "Where safety does not belong",
+      "domain": "rockwell",
+      "level": "specialist",
+      "basis": [
+        "Rockwell"
+      ],
+      "tags": [
+        "safety",
+        "boundaries"
+      ],
+      "applies_to": [
+        "l5x"
+      ],
+      "rules": [
+        "ROCK-SAFE-01",
+        "ROCK-SAFE-02"
+      ],
+      "words": 133,
+      "bytes": 1028,
+      "sha256": "c1912a240427255e8d3bca4580d353fe694a5be9050ad99c775c196752e193a5"
+    },
+    {
+      "id": "rockwell-tag-naming",
+      "title": "Tag names that carry meaning",
+      "domain": "rockwell",
+      "level": "practitioner",
+      "basis": [
+        "Rockwell",
+        "1756-RM018A Sep 2025 address and tag forms"
+      ],
+      "tags": [
+        "naming",
+        "tags"
+      ],
+      "applies_to": [
+        "l5x",
+        "ftview"
+      ],
+      "rules": [
+        "ROCK-NAME-01",
+        "ROCK-NAME-02",
+        "ROCK-NAME-03"
+      ],
+      "words": 137,
+      "bytes": 1178,
+      "sha256": "1bb7771a4f1446533e388f14d05d9394b05b4b6acbf6856e86553ff9ac27cd63"
+    },
+    {
+      "id": "view-alarm-presentation",
+      "title": "Alarm presentation the operator can use",
+      "domain": "view",
+      "level": "practitioner",
+      "basis": [
+        "ISA-18.2"
+      ],
+      "tags": [
+        "alarms",
+        "banner",
+        "priority"
+      ],
+      "applies_to": [
+        "ftview",
+        "optix"
+      ],
+      "rules": [
+        "VIEW-ALM-01",
+        "VIEW-ALM-02",
+        "VIEW-ALM-03"
+      ],
+      "words": 135,
+      "bytes": 1051,
+      "sha256": "b9ca8bc469dbd4b7aefba6fe1bd7f0f5c1ce15ca9ffb29b103b5defd0090cc18"
+    },
+    {
+      "id": "view-alarm-xml",
+      "title": "Alarm setup XML export, edit, import",
+      "domain": "view",
+      "level": "practitioner",
+      "basis": [
+        "VIEWME-UM004T"
+      ],
+      "tags": [
+        "xml",
+        "alarms",
+        "import",
+        "wizard"
+      ],
+      "applies_to": [
+        "ftview"
+      ],
+      "rules": [
+        "VIEW-ALMX-01",
+        "VIEW-ALMX-02",
+        "VIEW-ALMX-03"
+      ],
+      "words": 189,
+      "bytes": 1401,
+      "sha256": "1755c591eb3c6997351b6b9639efd2b93facfe2ab2edb7c3b7b797107092afad"
+    },
+    {
+      "id": "view-colour-and-contrast",
+      "title": "Colour, contrast and meaning",
+      "domain": "view",
+      "level": "practitioner",
+      "basis": [
+        "ISA-101"
+      ],
+      "tags": [
+        "colour",
+        "contrast",
+        "accessibility"
+      ],
+      "applies_to": [
+        "ftview",
+        "optix"
+      ],
+      "rules": [
+        "VIEW-COLOR-01",
+        "VIEW-COLOR-02",
+        "VIEW-COLOR-03"
+      ],
+      "words": 141,
+      "bytes": 1075,
+      "sha256": "a09cf5d76eabe1c4692b5e7306006a4901673a46938af3a352fabb08546ebc70"
+    },
+    {
+      "id": "view-faceplates",
+      "title": "Faceplates and reusable screen objects",
+      "domain": "view",
+      "level": "specialist",
+      "basis": [
+        "ISA-101",
+        "Rockwell"
+      ],
+      "tags": [
+        "faceplate",
+        "reuse",
+        "objects"
+      ],
+      "applies_to": [
+        "ftview",
+        "optix"
+      ],
+      "rules": [
+        "VIEW-FACE-01",
+        "VIEW-FACE-02",
+        "VIEW-FACE-03"
+      ],
+      "words": 124,
+      "bytes": 1067,
+      "sha256": "12006c7e22bf4d808091f11db1c257d055e40bf750618131fc3af95789df18a7"
+    },
+    {
+      "id": "view-graphics-import-export",
+      "title": "Graphics display XML import and export",
+      "domain": "view",
+      "level": "practitioner",
+      "basis": [
+        "VIEWME-UM004T"
+      ],
+      "tags": [
+        "xml",
+        "import",
+        "wizard",
+        "gfx"
+      ],
+      "applies_to": [
+        "ftview"
+      ],
+      "rules": [
+        "VIEW-IMP-01",
+        "VIEW-IMP-02",
+        "VIEW-IMP-03",
+        "VIEW-IMP-04"
+      ],
+      "words": 242,
+      "bytes": 1929,
+      "sha256": "ec7ac52fb1909096ec9ec219070da22fdfb1e3c31a19b73a442e0b6e2f3b8f41"
+    },
+    {
+      "id": "view-hpm-01",
+      "title": "High-performance HMI: what changes on a plant floor",
+      "domain": "view",
+      "level": "practitioner",
+      "basis": [
+        "ISA-101"
+      ],
+      "tags": [
+        "hmi",
+        "hierarchy",
+        "overview"
+      ],
+      "applies_to": [
+        "ftview",
+        "optix"
+      ],
+      "rules": [
+        "VIEW-HPM-01",
+        "VIEW-HPM-02",
+        "VIEW-HPM-03"
+      ],
+      "words": 155,
+      "bytes": 1131,
+      "sha256": "2073a919373d10a9c04b1f2572ea58179b65ef76852ca327de62363a96d8e45a"
+    },
+    {
+      "id": "view-layout",
+      "title": "Objects that do not fight and screens that fit their canvas",
+      "domain": "view",
+      "level": "practitioner",
+      "basis": [
+        "ISA-101"
+      ],
+      "tags": [
+        "hmi",
+        "layout",
+        "overlap",
+        "canvas"
+      ],
+      "applies_to": [
+        "ftview",
+        "optix"
+      ],
+      "rules": [
+        "VIEW-LAYOUT-01",
+        "VIEW-LAYOUT-02"
+      ],
+      "words": 305,
+      "bytes": 2039,
+      "sha256": "63b13fc406576c0f0c8dc371e9f693b0d50e81158dcdd2bc3e9a61a505465518"
+    },
+    {
+      "id": "view-navigation",
+      "title": "Navigation that never traps the operator",
+      "domain": "view",
+      "level": "intro",
+      "basis": [
+        "ISA-101"
+      ],
+      "tags": [
+        "navigation",
+        "screens"
+      ],
+      "applies_to": [
+        "ftview",
+        "optix"
+      ],
+      "rules": [
+        "VIEW-NAV-01",
+        "VIEW-NAV-02",
+        "VIEW-NAV-03"
+      ],
+      "words": 129,
+      "bytes": 985,
+      "sha256": "576e37e8055836bef16104f5ef9f1ddba4e95edf696c0669cae068f0b34804d7"
+    },
+    {
+      "id": "view-popup-patterns",
+      "title": "Popups and dialogs",
+      "domain": "view",
+      "level": "practitioner",
+      "basis": [
+        "ISA-101"
+      ],
+      "tags": [
+        "popup",
+        "dialog",
+        "modal"
+      ],
+      "applies_to": [
+        "ftview",
+        "optix"
+      ],
+      "rules": [
+        "VIEW-POP-01",
+        "VIEW-POP-02",
+        "VIEW-POP-03"
+      ],
+      "words": 130,
+      "bytes": 1011,
+      "sha256": "81ca1134b41d87c6a7d825d92dbcce3e014b3a0a98a578f80645fd214c00ccc2"
+    },
+    {
+      "id": "view-screen-hierarchy",
+      "title": "Screen hierarchy and count",
+      "domain": "view",
+      "level": "practitioner",
+      "basis": [
+        "ISA-101"
+      ],
+      "tags": [
+        "hierarchy",
+        "screens",
+        "structure"
+      ],
+      "applies_to": [
+        "ftview",
+        "optix"
+      ],
+      "rules": [
+        "VIEW-HIER-01",
+        "VIEW-HIER-02",
+        "VIEW-HIER-03"
+      ],
+      "words": 122,
+      "bytes": 983,
+      "sha256": "71e48de3b3e2eb978c68be6729a157e38fda8df3ee8369b4692e6e28020d349a"
+    },
+    {
+      "id": "yaskawa-cam-and-gear",
+      "title": "Cams, gears and registration",
+      "domain": "yaskawa",
+      "level": "specialist",
+      "basis": [
+        "Yaskawa"
+      ],
+      "tags": [
+        "cam",
+        "gear",
+        "registration"
+      ],
+      "applies_to": [
+        "mwi"
+      ],
+      "rules": [
+        "YAS-CAM-01",
+        "YAS-CAM-02"
+      ],
+      "words": 126,
+      "bytes": 985,
+      "sha256": "45d919e1c010ed5f98c5042b1e506560432037bdc01c952816461a21c87c9a86"
+    },
+    {
+      "id": "yaskawa-error-handling",
+      "title": "Errors, acknowledgements and retries",
+      "domain": "yaskawa",
+      "level": "practitioner",
+      "basis": [
+        "Yaskawa"
+      ],
+      "tags": [
+        "error",
+        "reset",
+        "retry"
+      ],
+      "applies_to": [
+        "mwi"
+      ],
+      "rules": [
+        "YAS-ERR-01",
+        "YAS-ERR-02",
+        "YAS-ERR-03"
+      ],
+      "words": 122,
+      "bytes": 965,
+      "sha256": "8676451ede7683bb5e73b6c4ce124f5aeb1b0e1957268fadd091b8db3f7c44d0"
+    },
+    {
+      "id": "yaskawa-motion-function-blocks",
+      "title": "Motion function blocks: execute, done, error",
+      "domain": "yaskawa",
+      "level": "specialist",
+      "basis": [
+        "Yaskawa"
+      ],
+      "tags": [
+        "motion",
+        "fb",
+        "execute"
+      ],
+      "applies_to": [
+        "mwi"
+      ],
+      "rules": [
+        "YAS-MOT-01",
+        "YAS-MOT-02",
+        "YAS-MOT-03"
+      ],
+      "words": 132,
+      "bytes": 1041,
+      "sha256": "90799f994b10aecd90788f727a9740e24a86b9b83c308462fde22014be9d972f"
+    },
+    {
+      "id": "yaskawa-pou-organisation",
+      "title": "Organising a MotionWorks IEC project",
+      "domain": "yaskawa",
+      "level": "practitioner",
+      "basis": [
+        "Yaskawa"
+      ],
+      "tags": [
+        "pou",
+        "organisation",
+        "program"
+      ],
+      "applies_to": [
+        "mwi"
+      ],
+      "rules": [
+        "YAS-POU-01",
+        "YAS-POU-02"
+      ],
+      "words": 116,
+      "bytes": 959,
+      "sha256": "117af5ee253e5323ebcc128f1af5b8366e7e2d55b36593da1e993fcfb1a92a32"
+    },
+    {
+      "id": "yaskawa-task-rates",
+      "title": "Task rates and motion determinism",
+      "domain": "yaskawa",
+      "level": "specialist",
+      "basis": [
+        "Yaskawa"
+      ],
+      "tags": [
+        "task",
+        "rate",
+        "jitter"
+      ],
+      "applies_to": [
+        "mwi"
+      ],
+      "rules": [
+        "YAS-TASK-01",
+        "YAS-TASK-02"
+      ],
+      "words": 105,
+      "bytes": 861,
+      "sha256": "23d25e59e7deed006fb0090f4299dfaa6f374b9efce66e95685fa99b47a8640f"
+    }
+  ]
+}

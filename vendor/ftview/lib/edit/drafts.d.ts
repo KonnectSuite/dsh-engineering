@@ -1,0 +1,87 @@
+/**
+ * Drafts for staged ME edits.
+ *
+ * One draft per opened export per chat. Operations accumulate until validate or
+ * apply; nothing here reads or writes export files.
+ *
+ * @module dsh-engineering-ftview/edit/drafts
+ */
+import { type ExecContext } from '../core.ts';
+import type { EditOperation } from './operations.ts';
+/** One accumulated edit list. */
+export interface EditDraft {
+    readonly id: string;
+    readonly viewId: string;
+    readonly operations: readonly EditOperation[];
+    readonly createdAt: string;
+    /** Export folder this draft was applied into; absent until apply writes it. */
+    readonly appliedTo?: string;
+}
+/** Drafts, scoped to the chat that created them. */
+export declare class EditDrafts {
+    private readonly chats;
+    private readonly detached;
+    /**
+     * Append one operation to the draft for a view, creating it on first use.
+     *
+     * @param exec - Calling context.
+     * @param viewId - View the draft edits.
+     * @param operation - Operation to append.
+     * @param maxOperations - Inclusive cap for one draft.
+     * @returns The updated draft.
+     */
+    append(exec: ExecContext | undefined, viewId: string, operation: EditOperation, maxOperations: number): EditDraft;
+    /**
+     * Resolve one draft by handle.
+     *
+     * @param exec - Calling context.
+     * @param id - Draft handle; empty selects the chat's only draft.
+     * @returns The draft.
+     */
+    get(exec: ExecContext | undefined, id: string | undefined): EditDraft;
+    /**
+     * Replace the operations of one draft, used to drop a single staged change.
+     *
+     * @param exec - Calling context.
+     * @param id - Draft handle.
+     * @param operations - Operations the draft should hold.
+     * @returns The updated draft.
+     */
+    replaceOperations(exec: ExecContext | undefined, id: string, operations: readonly EditOperation[]): EditDraft;
+    /**
+     * Drop one draft, whether it was applied or abandoned.
+     *
+     * @param exec - Calling context.
+     * @param id - Draft handle.
+     * @returns True when a draft was removed.
+     */
+    discard(exec: ExecContext | undefined, id: string): boolean;
+    /**
+     * Record that a draft was applied, keeping it for the import proof.
+     *
+     * The draft is the only record of what was staged, and `ftview_verify_import`
+     * compares that record with a fresh export after the vendor import. Dropping the
+     * draft here made the proof impossible in the order apply recommends (apply,
+     * import, verify), so it stays and is marked with the folder it wrote; a later
+     * authoring call starts a new draft instead of appending to an applied one.
+     *
+     * @param exec - Calling context.
+     * @param id - Draft handle.
+     * @param outputRoot - Export folder apply wrote.
+     * @returns The marked draft.
+     */
+    markApplied(exec: ExecContext | undefined, id: string, outputRoot: string): EditDraft;
+    /**
+     * The most recently applied draft for a view, when one exists.
+     *
+     * Verification runs after the import, by which time new authoring may have
+     * started another draft; the applied one is what the import was made from.
+     *
+     * @param exec - Calling context.
+     * @param viewId - Optional view to narrow to.
+     * @returns The latest applied draft, or undefined.
+     */
+    latestApplied(exec: ExecContext | undefined, viewId?: string): EditDraft | undefined;
+    /** The draft map for one calling chat. */
+    private draftsOf;
+}
