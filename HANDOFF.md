@@ -32,8 +32,15 @@ The bundle installs from `github:KonnectSuite/dsh-engineering` on `main`, not fr
   remove plus install again (the generic **Update** reads npm and refuses a git install).
 
 Verified before this commit: `pnpm -r build`, `pnpm build:client`, `pnpm assemble`, and
-`pnpm check:package` (24.4 MiB / 1,284 files, conforming). The Dev AryaCode install and the
-lockfile-moves-on-update proof are recorded below once measured.
+`pnpm check:package` (24.4 MiB / 1,284 files, conforming).
+
+Install proof on Dev AryaCode (2026-12-04): a fresh `ghmain-eng` profile, created from the shipped
+`web` template, ran `dsh plugin --profile ghmain-eng add github:KonnectSuite/dsh-engineering`. The
+profile dependency stayed the bare `github:` spec, the lockfile resolved
+`https://codeload.github.com/KonnectSuite/dsh-engineering/tar.gz/dd79fbee3c1314b8d5a5705ae95c4122fd32ac78`
+(`dd79fbe`, `main` at install time), and `dsh --profile ghmain-eng --dump-config` composed the nine
+engineering rows. The update step is this same remove/add pair; the next commit records the moved
+lockfile commit.
 
 ## 0.109.0 - the demo applications ship as reference
 
