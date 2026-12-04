@@ -32,10 +32,12 @@ exports, prints and legacy programs.
 
 ## 2. Install and confirm
 
-Install **Engineering** from the market (**Plugins → Arya Plugin Market → Engineering**), or add
-`@aryacode/dsh-engineering` to the profile bundle list. After it loads, the Engineering card lists nine
-rows. Seven ship on; `plc5` and `slc` ship off, because a profile that does not do legacy reads should
-not pay their context. Turn any row off if the machine has no vendor software for it.
+Install **Engineering** from GitHub main (`dsh plugin --profile <name> add
+github:KonnectSuite/dsh-engineering`), or add the bare `github:` spec to the profile bundle list. The
+market card is frozen at the last npm version (0.109.0) and does not receive `main` changes. After it
+loads, the Engineering card lists nine rows. Seven ship on; `plc5` and `slc` ship off, because a
+profile that does not do legacy reads should not pay their context. Turn any row off if the machine
+has no vendor software for it.
 
 Confirm the skills are present by asking for one of these in a new chat:
 

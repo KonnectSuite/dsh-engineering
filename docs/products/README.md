@@ -1,8 +1,9 @@
 # Products
 
-`@aryacode/dsh-engineering` is one npm install of automation-engineering tools for DeepSeek Harness
-(AryaCode). This section gives each product its own page: what it adds, which vendor software it needs,
-the first session that produces a useful answer, the tool surface by task, and where it stops.
+`@aryacode/dsh-engineering` is one install from GitHub main, giving automation-engineering tools to
+DeepSeek Harness (AryaCode). This section gives each product its own page: what it adds, which vendor
+software it needs, the first session that produces a useful answer, the tool surface by task, and
+where it stops.
 
 Every page has the same shape, so a page can be read on its own: what it is, what you need, a first
 session, what it does, its limits, its safety rules when it writes anything, and where to go next.
