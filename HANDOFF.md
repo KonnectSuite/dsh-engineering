@@ -39,8 +39,11 @@ Install proof on Dev AryaCode (2026-12-04): a fresh `ghmain-eng` profile, create
 profile dependency stayed the bare `github:` spec, the lockfile resolved
 `https://codeload.github.com/KonnectSuite/dsh-engineering/tar.gz/dd79fbee3c1314b8d5a5705ae95c4122fd32ac78`
 (`dd79fbe`, `main` at install time), and `dsh --profile ghmain-eng --dump-config` composed the nine
-engineering rows. The update step is this same remove/add pair; the next commit records the moved
-lockfile commit.
+engineering rows. The update check was the same remove/add pair after the next
+commit: it resolved
+`https://codeload.github.com/KonnectSuite/dsh-engineering/tar.gz/542f0a7635ee44b10894fcc4faefe3c3b7908eab`
+(`542f0a7`), so the lockfile moved `dd79fbe` → `542f0a7` with the dependency
+unchanged.
 
 ## 0.109.0 - the demo applications ship as reference
 
