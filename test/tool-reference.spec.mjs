@@ -22,10 +22,11 @@ test('the committed reference matches the registered tools', () => {
 })
 
 test('the reference covers every registered tool', () => {
-  // 171 tools are built from this repository's own components (L5X 59, FactoryTalk View 53,
-  // MotionWorks IEC 24, Migration 8, PLC-5 15, RSLogix 500 10, Engineering resources 2). The 32
-  // vendored Optix tools come from a separate package and are counted in the README instead.
-  assert.equal(names.length, 171, 'the reference covers 171 tools; update this when a surface changes')
+  // 193 tools are built from this repository's own components (L5X 59, FactoryTalk View 53,
+  // MotionWorks IEC 24, Migration 8, PLC-5 15, RSLogix 500 10, Engineering resources 2,
+  // Electrical Designer 22). The 32 vendored Optix tools come from a separate package and are
+  // counted in the README instead.
+  assert.equal(names.length, 193, 'the reference covers 193 tools; update this when a surface changes')
   for (const group of groups) assert.ok(group.tools.length > 0, `${group.group} registers no tools`)
 })
 

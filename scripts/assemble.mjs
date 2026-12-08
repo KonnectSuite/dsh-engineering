@@ -23,7 +23,8 @@ export const COMPONENTS = [
   "optix",
   "migration",
   "plc5",
-  "slc"
+  "slc",
+  "electrical"
 ]
 
 /**
@@ -73,6 +74,7 @@ export const PAYLOAD = [
   'locale',
   'icon.svg',
   'knowledge',
+  'contract.json',
 ]
 
 /** The newest modification time under a directory, or undefined when it is absent. */

@@ -1,0 +1,202 @@
+{
+  "captured": "2026-12-08",
+  "host": {
+    "version": "2026.49",
+    "api": 46,
+    "commit": "e71c5e253321a2f7d36e971672cb2a57b26a0ee5"
+  },
+  "plugin": {
+    "repo": "https://github.com/KonnectSuite/OpenCadElectrical",
+    "version": "0.11.0",
+    "tag": "v0.11.0",
+    "api": 46,
+    "floor": "0.9.0",
+    "commit": "3f96e348dff2868936d21d7900d939b68620d4db",
+    "tested": [
+      "0.9.0",
+      "0.10.0",
+      "0.10.1",
+      "0.11.0"
+    ]
+  },
+  "commands": [
+    "ECAD_ABOUT",
+    "ECAD_SYMS",
+    "ECAD_CIRCUIT",
+    "ECAD_CIRCUIT_SAVE",
+    "ECAD_AT",
+    "ECAD_INSERT",
+    "ECAD_INSERT_MULTI",
+    "ECAD_TERMINAL",
+    "ECAD_TERMINAL_AT",
+    "ECAD_WIRE",
+    "ECAD_WIRE_DRAW",
+    "ECAD_WIRE_NEAREST",
+    "ECAD_WIRE_TAG",
+    "ECAD_WIRE_NUM",
+    "ECAD_RATE",
+    "ECAD_ASSOC",
+    "ECAD_RECOMPUTE",
+    "ECAD_EDIT_PICK",
+    "ECAD_EDIT_COMP",
+    "ECAD_DEV_TAG",
+    "ECAD_PLACE",
+    "ECAD_MODULE",
+    "ECAD_SELPROBE",
+    "ECAD_PROJ",
+    "ECAD_REPORT",
+    "ECAD_REPORT_TERM",
+    "ECAD_REPORT_WIRE",
+    "ECAD_REPORT_CSV",
+    "ECAD_SB_NEW",
+    "ECAD_SB_LINE",
+    "ECAD_SB_TERM",
+    "ECAD_SB_CHECK",
+    "ECAD_SB_SAVE",
+    "ECAD_SB_HARVEST",
+    "ECAD_SB_CANCEL",
+    "ECAD_SB_CIRCLE",
+    "ECAD_LIST",
+    "ECAD_FAMILY",
+    "ECAD_SYMBOLS"
+  ],
+  "unclaimedCommands": [
+    "ECAD_PLACE",
+    "ECAD_SELPROBE",
+    "ECAD_FAMILY",
+    "ECAD_SYMBOLS",
+    "ECAD_SB_NEW",
+    "ECAD_SB_LINE",
+    "ECAD_SB_TERM",
+    "ECAD_SB_CHECK",
+    "ECAD_SB_SAVE",
+    "ECAD_SB_CANCEL"
+  ],
+  "hostTools": [
+    "ocs_sessions",
+    "ocs_read",
+    "ocs_execute",
+    "ocs_capture",
+    "ocs_inspect",
+    "ocs_query",
+    "ocs_find_text",
+    "ocs_run",
+    "ocs_new",
+    "ocs_open",
+    "ocs_save",
+    "ocs_save_verified",
+    "ocs_select",
+    "ocs_cancel",
+    "ocs_undo",
+    "ocs_redo",
+    "ocs_audit",
+    "ocs_commands",
+    "ocs_measure",
+    "ocs_render"
+  ],
+  "pluginTools": [
+    "insert_symbol",
+    "wire_tag"
+  ],
+  "features": {
+    "symbols": {
+      "label": "Symbol library and palette",
+      "minPlugin": "0.6.0",
+      "note": "Manifest loader and ECAD_SYMS."
+    },
+    "placement": {
+      "label": "Device placement with tag and description",
+      "minPlugin": "0.6.0",
+      "note": "The single ECAD_AT write path."
+    },
+    "terminals": {
+      "label": "Declared terminals and attributes",
+      "minPlugin": "0.7.0",
+      "note": "Per-terminal attribute slots on a symbol."
+    },
+    "ratings": {
+      "label": "Declared ratings",
+      "minPlugin": "0.7.0",
+      "note": "ECAD_RATE validates against the manifest schema."
+    },
+    "associations": {
+      "label": "Association lines",
+      "minPlugin": "0.7.0",
+      "note": "ECAD_ASSOC / ECAD_RECOMPUTE."
+    },
+    "project": {
+      "label": "Project manifest, sheets and BOM",
+      "minPlugin": "0.7.2",
+      "note": "ECAD_PROJ verbs."
+    },
+    "circuits": {
+      "label": "Stored circuits",
+      "minPlugin": "0.8.0",
+      "note": "ECAD_CIRCUIT placement with renumber/re-tag."
+    },
+    "circuit_capture": {
+      "label": "Circuit capture",
+      "minPlugin": "0.8.1",
+      "note": "ECAD_CIRCUIT_SAVE."
+    },
+    "harvest": {
+      "label": "Symbol harvest",
+      "minPlugin": "0.7.1",
+      "note": "ECAD_SB_HARVEST with its firewalls."
+    },
+    "plot_floor": {
+      "label": "Plot fixes (extents, text height, drift)",
+      "minPlugin": "0.8.2",
+      "note": "D001-D004 fixed by plotting the FC-4A six-sheet set."
+    },
+    "modules": {
+      "label": "Module builders (one device record over a run of positions)",
+      "minPlugin": "0.11.0",
+      "commands": [
+        "ECAD_MODULE"
+      ],
+      "note": "ECAD_MODULE places a data-driven class; one tag, one undo group, per-position XDATA."
+    },
+    "templates": {
+      "label": "Drawing templates (ANSI/ISO sheet set)",
+      "minPlugin": "0.10.0",
+      "note": "The pack installs into the editor template store by script; managed mode never writes it."
+    },
+    "selection_probe": {
+      "label": "Live selection probe",
+      "minPlugin": "0.10.0",
+      "commands": [
+        "ECAD_SELPROBE"
+      ],
+      "note": "ECAD_SELPROBE reports the live selection; :REVERSE clears it."
+    },
+    "capture_geometry": {
+      "label": "Capture plain geometry, not only inserts and wires",
+      "minPlugin": "0.10.0",
+      "note": "Capture includes lines, arcs and circles drawn by the CAD tools."
+    }
+  },
+  "moduleClasses": [
+    {
+      "id": "PLC_DI16",
+      "positions": 32,
+      "note": "16-channel PLC input card, 32 terminals."
+    },
+    {
+      "id": "VFD_6P",
+      "positions": 6,
+      "note": "Drive power section, six positions."
+    }
+  ],
+  "templates": [
+    "FC-ANSI-A",
+    "FC-ANSI-A-portrait",
+    "FC-ANSI-B",
+    "FC-ANSI-B-portrait",
+    "FC-ANSI-C",
+    "FC-ANSI-D",
+    "FC-ISO-A3",
+    "FC-ISO-A4"
+  ],
+  "fingerprint": "sha256:c4fa83d01cebcb79a729fcd5597e75211c9bf32854f9064ed447d4b9a381ef18"
+}

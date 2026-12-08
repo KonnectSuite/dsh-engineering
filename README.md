@@ -2,15 +2,16 @@
 
 **Automation-engineering tools, skills and file viewers for DeepSeek Harness.** One install gives an
 agent the surfaces an automation engineer works in: Studio 5000 (L5X and ACD), FactoryTalk View ME,
-FactoryTalk Optix, MotionWorks IEC 3, RSLogix 5 (PLC-5) reads, RSLogix 500 (SLC 500 and MicroLogix)
-reads, SLC 500 / PLC-5 → Logix migration, and a read-only DXF/DWG drawing preview. DeepSeek Harness
+FactoryTalk Optix, MotionWorks IEC 3, OpenCAD Studio with the OpenCadElectrical plugin, RSLogix 5 (PLC-5)
+reads, RSLogix 500 (SLC 500 and MicroLogix) reads, SLC 500 / PLC-5 → Logix migration, and a read-only
+DXF/DWG drawing preview. DeepSeek Harness
 ships as **AryaCode**; the two names are the same host and this page applies to both.
 
 [![release](https://img.shields.io/github/v/release/KonnectSuite/dsh-engineering?label=release)](https://github.com/KonnectSuite/dsh-engineering/releases)
 [![licence](https://img.shields.io/github/license/KonnectSuite/dsh-engineering)](LICENSE)
 [![Arya plugin market](https://img.shields.io/badge/market-Arya_Plugin_Market-2f6f4e)](https://github.com/KonnectSuite/dsh-arya-market)
 
-**One bundle: 9 component rows · 206 tools · 6 products · every component is beta**
+**One bundle: 10 component rows · 228 tools · 7 products · every component is beta**
 
 The bundle is one installable package with one install surface. Installs come from `main` on GitHub:
 the built payload is committed, so the host mounts it without a build step. Inside the package, each
@@ -31,6 +32,7 @@ then open the page for the product you have in front of you.
 | **Studio 5000 L5X** | 59 | on | beta | Read, check, compare and document an L5X/ACD; stage ladder edits as a new file; optional Logix Designer SDK work; live EtherNet/IP reads and two approval-gated writes; `l5x_docs` over the authored corpus and the installed Studio help index, with revision guards | Node; a Logix Designer SDK only for SDK builds; a controller only for live |
 | **FactoryTalk View ME** | 53 | on | beta | Read an ME export, run structural checks, edit displays, tags and objects, validate against the vendor schema, stage a Studio import handoff, and search `ftview_docs` | Node; FactoryTalk View Studio ME for discovery and the handoff |
 | **FactoryTalk Optix** | 35 | on | beta | Read and author a loaded Optix Studio project through a bridge, draw operator screens, write and compile NetLogic C#, drive the emulator preview | Optix Studio; .NET 8 SDK for compile checks; Tesseract for OCR |
+| **Electrical Designer** | 22 | on | beta | Drive OpenCAD Studio over its MCP server: probe the editor and plugin, read and write parts, terminals, wires and ratings, harvest circuits, report and verify the drawing records, and draft the CAD layer (draw, edit, annotate, layers, blocks, layout, plot, measure) | OpenCAD Studio 2026.48–2026.49 with the OpenCadElectrical plugin 0.9.0–0.11.0 |
 | **MotionWorks IEC** | 24 | on | beta | Operate a running MotionWorks IEC 3 Pro IDE on the real project files: read, edit, compile, diagnose, verify — and report honestly when the IDE is absent | MotionWorks IEC 3 Pro (3.0.3–3.7.5); nothing when it is absent |
 | **SLC 500 and PLC-5 to Logix migration** | 8 | on | beta | Assess a legacy program, lint the `.L5K` the migration wizard writes, resolve its conversion markers, write the report a person signs off from, and search `migration_docs` | Nothing; reads `.RSS`/`.ACH`/`.RSP` or the `.SLC` export |
 | **RSLogix 5 (PLC-5) program reads** | 15 | off | beta | Open a `.RSP` hidden and read program files, ladder, symbols, I/O footprint, chassis configuration and processor identity; six read-only text-export readers (`plc5_pc5`, `plc5_verify`, `plc5_instruction_inventory`, `plc5_rung_digest`, `plc5_indirect_census`, `plc5_diff`) and `plc5_docs` | RSLogix 5 for the automation-server path; the text reader needs nothing |
@@ -41,6 +43,13 @@ then open the page for the product you have in front of you.
 Every component is beta until the bundle is declared 1.0: the tool sets and result contracts may still
 change between releases, and each component states in `components.json` what has actually been verified
 and what has not. [Why each is beta](https://github.com/KonnectSuite/dsh-engineering/blob/main/docs/reference/components.md#maturity).
+
+The Electrical Designer row is the one that needs another application: the
+[Electrical Designer page](docs/products/electrical-designer.md) states what it
+drives, the editor and plugin range it was written against, and where it stops.
+The tool list is [the electrical reference](docs/reference/electrical.md), and the
+[surface decision](docs/decisions/electrical-skill-surface.md) records why the row is shaped as one row, two
+families and five skills.
 
 ## Install
 
@@ -112,6 +121,7 @@ the product's skill and tools. One prompt per product:
 | Migration | "Assess this .RSS and tell me what the conversion will not carry." |
 | PLC-5 | "Open this .RSP and give me the program census." |
 | SLC 500 | "Read this SLC export and tell me what the data files hold." |
+| Electrical Designer | "Start OpenCAD Studio, read the drawing and the plugin status, then place K1 and number the wires." |
 
 Each product page carries the ordered walkthrough and the boundaries:
 [L5X](https://github.com/KonnectSuite/dsh-engineering/blob/main/docs/products/l5x.md),
@@ -120,7 +130,8 @@ Each product page carries the ordered walkthrough and the boundaries:
 [MotionWorks](https://github.com/KonnectSuite/dsh-engineering/blob/main/docs/products/mwi.md),
 [migration](https://github.com/KonnectSuite/dsh-engineering/blob/main/docs/products/migration.md),
 [PLC-5](https://github.com/KonnectSuite/dsh-engineering/blob/main/docs/products/plc5.md),
-[SLC 500](https://github.com/KonnectSuite/dsh-engineering/blob/main/docs/products/slc.md).
+[SLC 500](https://github.com/KonnectSuite/dsh-engineering/blob/main/docs/products/slc.md),
+[Electrical Designer](https://github.com/KonnectSuite/dsh-engineering/blob/main/docs/products/electrical-designer.md).
 The read-only DXF/DWG drawing preview has its own
 [drawing preview page](https://github.com/KonnectSuite/dsh-engineering/blob/main/docs/products/ecad/README.md).
 
@@ -135,6 +146,7 @@ cheap decision takes one switch and the fine decision lives one level down.
 | `l5x` | Studio 5000 L5X | on | `editing`, `studio`, `live`, `allowWrites` (all on) |
 | `ftview` | FactoryTalk View ME | on | `edit`, `studio` (on) |
 | `optix` | FactoryTalk Optix | on | `bridgeUrls`, `allowWrites`, `allowDestructive`, `allowInvoke`, `preview`, `allowPreviewInput`, `netlogic`, `serviceOnUse`, `allowServiceStop`, `toolchainInstall` |
+| `ecad` | Electrical Designer | on | `cad`, `electrical`, `managed`, `allowLaunch`, `skill` (on) |
 | `mwi` | MotionWorks IEC | on | `workspace` (empty), `edit` (on) |
 | `migration` | Legacy → Logix migration | on | `assess`, `lint`, `compare`, `resolve`, `report`, `plan` (on) |
 | `plc5` | RSLogix 5 reads | off | the read tools, one option each |
@@ -148,8 +160,8 @@ ships off rather than claiming a result. Both stay listed, so one switch enables
 reinstall.
 
 The default-on surface is budgeted, not accidental: `components.json` records the tools a fresh install
-may mount (174 tools), the characters of model-visible schema a loaded row sends (136,828), and the
-characters the idle skill catalog costs (1,650). A component that would exceed a ceiling ships off until
+may mount (203 tools), the characters of model-visible schema a loaded row sends (167,257), and the
+characters the idle skill catalog costs (2,392). A component that would exceed a ceiling ships off until
 the ceiling is raised with its measurement. The budget and the field set are documented in the
 [component contract](https://github.com/KonnectSuite/dsh-engineering/blob/main/docs/reference/components.md#context-budget).
 

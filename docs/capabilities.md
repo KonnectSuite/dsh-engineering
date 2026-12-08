@@ -181,6 +181,7 @@ gap is the machine, and the page says so.
 | FactoryTalk View | authored display rendered by the bundle's own renderer; `ftview_check`, `ftview_compare` and the export tests | [FactoryTalk View](products/ftview/README.md) |
 | FactoryTalk Optix | 21 captures above, from a bridge-driven Studio and the runtime serving the project | [Optix](products/optix/README.md) |
 | MotionWorks IEC | none on this host | [MotionWorks IEC](products/mwi.md) |
+| Electrical Designer | **not-runnable** on this host: no OpenCAD Studio session was started, so no live `ecad_status`/place/plot transcript exists. Proved offline instead: contract↔tag↔knowledge agreement, 22 tool schemas, command/record parsers and the drift diff (`test/electrical.spec.mjs`, `test/ecad-drift.spec.mjs`) | [Electrical Designer](products/electrical-designer.md) |
 | DXF/DWG drawing preview | 11 headless pane captures of the read-only drawing pane | [Drawing preview](products/ecad/README.md) |
 | Migration | the fixtures the comparison and resolver run against; no customer project | [Migration](products/migration.md) |
 | PLC-5 | read-only headless opens of the fixtures through the RSLogix 5 automation server | [RSLogix 5](products/plc5.md) |

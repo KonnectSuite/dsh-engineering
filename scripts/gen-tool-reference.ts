@@ -43,6 +43,7 @@ import { sessionTools as mwiSessionTools } from '../packages/mwi/src/tools/sessi
 import { readTools as mwiReadTools } from '../packages/mwi/src/tools/read.ts'
 import { verifyTools as mwiVerifyTools } from '../packages/mwi/src/tools/verify.ts'
 import { editTools as mwiEditTools } from '../packages/mwi/src/tools/edit.ts'
+import { electricalTools, cadTools } from '../packages/electrical/src/tools/index.ts'
 import type { Parameters } from '../packages/l5x/src/core/params.ts'
 import type { ToolDefinition } from '../packages/l5x/src/core/tool.ts'
 
@@ -56,13 +57,13 @@ export interface ToolRow {
 /** One section of the reference. */
 export interface ToolGroup {
   readonly group: string
-  readonly product: 'L5X' | 'FactoryTalk View' | 'MotionWorks IEC' | 'Engineering resources' | 'Migration' | 'PLC-5' | 'RSLogix 500'
+  readonly product: 'L5X' | 'FactoryTalk View' | 'MotionWorks IEC' | 'Engineering resources' | 'Migration' | 'PLC-5' | 'RSLogix 500' | 'Electrical Designer'
   readonly blurb: string
   readonly tools: readonly ToolRow[]
 }
 
 /** Group metadata, in registration order. */
-const GROUPS: readonly { group: string; product: 'L5X' | 'FactoryTalk View' | 'MotionWorks IEC' | 'Engineering resources' | 'Migration' | 'PLC-5' | 'RSLogix 500'; blurb: string }[] = [
+const GROUPS: readonly { group: string; product: 'L5X' | 'FactoryTalk View' | 'MotionWorks IEC' | 'Engineering resources' | 'Migration' | 'PLC-5' | 'RSLogix 500' | 'Electrical Designer'; blurb: string }[] = [
   { group: 'L5X read', product: 'L5X', blurb: 'Open a Studio 5000 L5X export and read its structure and components.' },
   { group: 'L5X references', product: 'L5X', blurb: 'Follow a symbol through exported logic without opening every routine.' },
   { group: 'L5X checks', product: 'L5X', blurb: 'Evidence-backed structural checks and export comparison.' },
@@ -86,6 +87,8 @@ const GROUPS: readonly { group: string; product: 'L5X' | 'FactoryTalk View' | 'M
   { group: 'MWI read', product: 'MotionWorks IEC', blurb: 'Read the saved project model, code, references, review evidence and installed help.' },
   { group: 'MWI verify', product: 'MotionWorks IEC', blurb: 'Compile, read the IDE output panes and compare saved-source baselines.' },
   { group: 'MWI edit', product: 'MotionWorks IEC', blurb: 'On by default. Code, declarations, structure, block insertion and POU packages, each verified against saved and native state.' },
+  { group: 'Electrical Designer electrical', product: 'Electrical Designer', blurb: 'Drive a running OpenCAD Studio with the OpenCadElectrical plugin: probe the editor and the plugin API, bind or create a project, place devices and terminals, draw and number wires, record ratings and associations, report, verify, capture the sheet and harvest symbols or circuits. Every command is the plugin\'s own ECAD_* vocabulary; an editor that is not running, not managed or missing the plugin gets an honest refusal, not a silent substitute.' },
+  { group: 'Electrical Designer CAD', product: 'Electrical Designer', blurb: 'The CAD layer an electrical sheet needs: entity primitives with exact geometry, edit/transform/delete, text/dimension/leader/hatch/table annotation, layers and linetypes, block definitions and inserts with attributes and XDATA, layouts and page setup, PDF/SVG plot and the verified save, and kernel measurement. Requires the editor\'s MCP server; order intent (ecad_*) and advanced ops (cad_*) are both covered.' },
 ]
 
 const stub = {} as never
@@ -120,6 +123,8 @@ export function collectTools(): readonly ToolGroup[] {
     ['MWI read', mwiReadTools(stub)],
     ['MWI verify', mwiVerifyTools(stub)],
     ['MWI edit', mwiEditTools(stub)],
+    ['Electrical Designer electrical', electricalTools(stub)],
+    ['Electrical Designer CAD', cadTools(stub)],
   ]
   const byGroup = new Map(source.map(([group, tools]) => [group, tools]))
   return GROUPS.map(meta => ({

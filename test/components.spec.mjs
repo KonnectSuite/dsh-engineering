@@ -210,16 +210,17 @@ test('every skill is registered, unique and inside its budget', () => {
   const names = new Set()
   const files = new Set()
   for (const component of components.filter(candidate => candidate.skill !== null)) {
-    const skill = component.skill
-    assert.ok(!names.has(skill.name), `two components register the skill ${skill.name}`)
-    names.add(skill.name)
-    assert.ok(!files.has(skill.file), `two components read the skill body ${skill.file}`)
-    files.add(skill.file)
-    assert.ok(exists(skill.file), `${component.id}: skill file ${skill.file} does not exist`)
-    const body = bodyOf(read(skill.file))
-    assert.ok(body.length > 500, `${component.id}: skill body is only ${body.length} characters`)
-    if (skill.budget !== null) assert.ok(body.length <= skill.budget, `${component.id}: skill body ${body.length} exceeds its ${skill.budget} budget`)
-    if (component.vendored !== true) assert.equal(skill.name, registeredSkillName(component.package), `${component.id}: manifest skill ${skill.name} is not the name ${component.package}/src/skill.ts registers`)
+    for (const skill of component.skills ?? [component.skill]) {
+      assert.ok(!names.has(skill.name), `two components register the skill ${skill.name}`)
+      names.add(skill.name)
+      assert.ok(!files.has(skill.file), `two components read the skill body ${skill.file}`)
+      files.add(skill.file)
+      assert.ok(exists(skill.file), `${component.id}: skill file ${skill.file} does not exist`)
+      const body = bodyOf(read(skill.file))
+      assert.ok(body.length > 500, `${component.id}: skill body is only ${body.length} characters`)
+      if (skill.budget !== null) assert.ok(body.length <= skill.budget, `${component.id}: skill body ${body.length} exceeds its ${skill.budget} budget`)
+    }
+    if (component.vendored !== true) assert.equal(component.skill.name, registeredSkillName(component.package), `${component.id}: manifest skill ${component.skill.name} is not the name ${component.package}/src/skill.ts registers`)
   }
 })
 
@@ -227,10 +228,12 @@ test('no skill names a tool that no longer exists', () => {
   for (const component of components) {
     if (component.skill === null || component.vendored === true) continue
     const allowed = new Set(component.skill.allow ?? [])
-    const body = bodyOf(read(component.skill.file))
-    const cited = [...new Set([...body.matchAll(/`([a-z][a-z0-9]*(?:_[a-z0-9]+)+)`/gu)].map(match => match[1]))]
-    const stale = cited.filter(word => !tools.has(word) && !allowed.has(word))
-    assert.deepEqual(stale, [], `${component.id}: skill cites words that are neither tools nor allowed names: ${stale.join(', ')}`)
+    for (const skill of component.skills ?? [component.skill]) {
+      const body = bodyOf(read(skill.file))
+      const cited = [...new Set([...body.matchAll(/`([a-z][a-z0-9]*(?:_[a-z0-9]+)+)`/gu)].map(match => match[1]))]
+      const stale = cited.filter(word => !tools.has(word) && !allowed.has(word))
+      assert.deepEqual(stale, [], `${component.id}: ${skill.name} cites words that are neither tools nor allowed names: ${stale.join(', ')}`)
+    }
   }
 })
 

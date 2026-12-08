@@ -148,6 +148,20 @@ lacks. Detail: [Optix](products/optix/README.md), and
 The agent starts the IDE, takes a backup under `<workspace>/backups/motionworks/`, edits the saved
 project, compiles and reads the diagnostics. Detail: [MotionWorks IEC](products/mwi.md).
 
+### Electrical Designer
+
+> Start OpenCAD Studio, read the drawing and the plugin status, then place `K1` and number the wires.
+
+The agent starts the editor through its MCP server (or attaches to the running one), probes the
+plugin with `ecad_status`, reads the symbol library, plans the tag, and places the device through
+the plugin's own command — it never invents a parallel record model. Then:
+
+> Harvest that panel circuit into the library and plot the sheet to PDF.
+
+`ecad_harvest` records the circuit in the plugin's library, `ecad_plot` writes the PDF into the
+work folder, and `ecad_verify` fails when the drawing's device, terminal or wire records do not
+match the expected counts. Detail: [Electrical Designer](products/electrical-designer.md).
+
 ### DXF/DWG drawings
 
 > Open `PanelLayout.dxf` and show me sheet 3.

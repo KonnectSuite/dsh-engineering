@@ -101,7 +101,9 @@
     "docs:handbook": "python scripts/gen-handbook.py",
     "knowledge:sync": "node scripts/sync-knowledge-lib.mjs",
     "knowledge:sync:check": "node scripts/sync-knowledge-lib.mjs --check",
-    "eval:knowledge": "node scripts/eval-knowledge.mjs"
+    "eval:knowledge": "node scripts/eval-knowledge.mjs",
+    "ecad:contract": "node scripts/gen-ecad-contract.ts",
+    "ecad:drift": "node scripts/ecad-drift.ts"
   },
   "dependencies": {
     "@deepseek-ai/schemastery": "3.18.5",
@@ -161,6 +163,7 @@
     "./resources": "./entries/resources.js",
     "./migration": "./entries/migration.js",
     "./plc5": "./entries/plc5.js",
-    "./slc": "./entries/slc.js"
+    "./slc": "./entries/slc.js",
+    "./ecad": "./entries/ecad.js"
   }
 }

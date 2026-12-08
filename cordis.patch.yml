@@ -1,6 +1,6 @@
 # AryaCode engineering bundle.
 #
-# Six product rows, two support rows and one surface row, one switch each. A row mounts a product's whole surface —
+# Seven product rows, two support rows and one surface row, one switch each. A row mounts a product's whole surface —
 # its read tools, its guidance and its optional parts — so the Plugins page
 # shows a product per row instead of a surface per row.
 #
@@ -10,6 +10,7 @@
 #   ftview → edit, studio                          (both on by default)
 #   mwi    → edit                                  (on by default)
 #   optix  → authoring, destructive, invoke, preview, netlogic (all on by default)
+#   ecad   → cad, electrical, managed, allowLaunch, skill (all on by default)
 #   plc5   → (the row itself ships off)           (reads only; no writes switch)
 #   slc    → (the row itself ships off)           (reads only; no writes switch)
 #
@@ -88,3 +89,12 @@
     # carries every surface and no component package is a dependency.
     - id: optix
       name: '@aryacode/dsh-engineering/optix'
+
+    # Electrical Designer: the OpenCAD Studio drafting surface and the
+    # OpenCadElectrical plugin, reached through the editor's own MCP server. The
+    # bundle never installs or bundles the editor; a host without it gets honest
+    # NOT_INSTALLED answers from ecad_status. Managed mode confines file writes
+    # to the row's workFolder, and every write refuses while the editor is
+    # unmanaged -- the same boundary the editor enforces, refused before it sends.
+    - id: ecad
+      name: '@aryacode/dsh-engineering/ecad'

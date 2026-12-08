@@ -1,0 +1,71 @@
+name: ecad-drift
+
+# OpenCadElectrical ships daily. The bundle pins a tag, so this job asks GitHub
+# for the newest tag once a week and opens (or updates) one issue when the
+# surface moved. It never commits: a person decides when to rebase the row.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  drift:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: The pinned surface is internally consistent
+        run: pnpm ecad:drift --check
+
+      - name: Ask GitHub for the newest tag
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm ecad:drift --latest --json > drift.json
+
+      - name: Open or update the drift issue
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node -e '
+            const d = require("./drift.json");
+            const moved = d.addedCommands.length + d.removedCommands.length + d.addedTools.length +
+              d.removedTools.length + d.addedModuleClasses.length + d.removedModuleClasses.length +
+              d.addedTemplates.length + d.removedTemplates.length > 0 || d.staleMain !== undefined;
+            process.stdout.write(moved ? "yes" : "no");
+          ' > moved.txt
+          if [ "$(cat moved.txt)" != "yes" ]; then
+            echo "no surface change against the pinned tag"
+            exit 0
+          fi
+          tag="$(node -e 'process.stdout.write(require("./drift.json").tag)')"
+          body="$(node -e '
+            const d = require("./drift.json");
+            const lines = [`Newest tag ${d.tag} (${d.version}, API ${d.api}, ${d.commit.slice(0,7)}).`];
+            for (const [label, items] of [["commands added", d.addedCommands], ["commands removed", d.removedCommands], ["tools added", d.addedTools], ["tools removed", d.removedTools], ["modules added", d.addedModuleClasses], ["modules removed", d.removedModuleClasses], ["templates added", d.addedTemplates], ["templates removed", d.removedTemplates]]) if (items.length) lines.push(`${label}: ${items.join(", ")}`);
+            if (d.staleMain) lines.push(`warning: ${d.staleMain}`);
+            console.log(lines.join("\n"));
+          ')"
+          existing="$(gh issue list --search "Electrical plugin drift in:title" --state open --json number --jq '.[0].number' || true)"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "Electrical plugin drift: $tag" --body "$body"
+          fi

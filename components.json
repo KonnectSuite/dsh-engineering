@@ -1,17 +1,21 @@
 {
   "catalog": 1,
   "contextBudget": {
-    "defaultOnTools": 181,
-    "defaultOnSchemaCharacters": 146870,
-    "defaultOnCatalogCharacters": 1650,
-    "note": "A fresh install mounts every row whose component default is on, but a row's tool schemas are admitted per step by entries/activation.js: a registered tool is declared only after a skill that names it has been loaded, so the idle surface is the skill catalog (name plus description per default-on row), not the schemas. defaultOnTools is exact: one more default-on tool fails the suite until the count is raised here with its measurement, or the component ships off. Measured 2026-11-22 after the knowledge-plane docs tools and the L5X l5x_ prefix rename landed: l5x 59 + ftview 53 + mwi 24 + optix 34 (33 vendored engine tools registered in packages/optix/lib/index.js, including the preview-gated optix_preview, optix_screenshot, optix_ocr and optix_render_check, plus optix_netlogic which the reader registers separately; 35 since optix_reference landed 2026-11-30) + engineering-resources 2 + migration 8 = 181, re-measured 2026-11-30 when optix_service, optix_toolchain and optix_reference added three default-on Optix tools (plc5 15 and slc 10 ship off; viewers has no tools). defaultOnSchemaCharacters is the ceiling for the activated surface: 131565 characters of the default-on generated definitions measured 2026-11-22 (L5X 55234 + FactoryTalk View 45544 + MotionWorks IEC 18488 + Engineering resources 1474 + Migration 10825) plus a 4% allowance for wording changes, re-measured 131784 on 2026-11-23 after the structure- and motion-family operand wording landed (L5X 55453, the other four unchanged) and 132336 after the FactoryTalk View schema-vocabulary wording landed (FTView 46096, the other four unchanged), re-measured 137679 on 2026-11-27 after ftview_draft_object_recipe landed (FTView 51439, the other four unchanged) and 137838 the same day after the ftview_check description named GLOBAL_LINK_ORPHAN and SECURITY_GATE_UNREACHABLE (FTView 51598, the other four unchanged), and 139059 on 2026-11-29 after `l5x_controller_identity` landed (L5X +1221 characters, the other four unchanged), and 141221 on 2026-11-29 after `l5x_draft_udt` and `l5x_draft_program` landed (L5X +2162 characters, the other four unchanged), inside the raised 146870 ceiling; the DXF/DWG drawing viewer is a face with no tools and is excluded, and the Optix tools are not generated from source and are bounded by the tool count instead. defaultOnCatalogCharacters is the idle ceiling, measured 1586 on 2026-11-25 (l5x 208 + factorytalk-view 187 + motionworks-iec 286 + engineering-standards 268 + legacy-to-logix-migration 369 + factorytalk-optix 268; name plus description plus 10 characters each) plus a 4% allowance."
+    "defaultOnTools": 203,
+    "defaultOnSchemaCharacters": 168843,
+    "defaultOnCatalogCharacters": 2392,
+    "note": "A fresh install mounts every row whose component default is on, but a row's tool schemas are admitted per step by entries/activation.js: a registered tool is declared only after a skill that names it has been loaded, so the idle surface is the skill catalog (name plus description per default-on row), not the schemas. defaultOnTools is exact: one more default-on tool fails the suite until the count is raised here with its measurement, or the component ships off. Measured 2026-11-22 after the knowledge-plane docs tools and the L5X l5x_ prefix rename landed: l5x 59 + ftview 53 + mwi 24 + optix 34 (33 vendored engine tools registered in packages/optix/lib/index.js, including the preview-gated optix_preview, optix_screenshot, optix_ocr and optix_render_check, plus optix_netlogic which the reader registers separately; 35 since optix_reference landed 2026-11-30) + engineering-resources 2 + migration 8 = 181, re-measured 2026-11-30 when optix_service, optix_toolchain and optix_reference added three default-on Optix tools (plc5 15 and slc 10 ship off; viewers has no tools). defaultOnSchemaCharacters is the ceiling for the activated surface: 131565 characters of the default-on generated definitions measured 2026-11-22 (L5X 55234 + FactoryTalk View 45544 + MotionWorks IEC 18488 + Engineering resources 1474 + Migration 10825) plus a 4% allowance for wording changes, re-measured 131784 on 2026-11-23 after the structure- and motion-family operand wording landed (L5X 55453, the other four unchanged) and 132336 after the FactoryTalk View schema-vocabulary wording landed (FTView 46096, the other four unchanged), re-measured 137679 on 2026-11-27 after ftview_draft_object_recipe landed (FTView 51439, the other four unchanged) and 137838 the same day after the ftview_check description named GLOBAL_LINK_ORPHAN and SECURITY_GATE_UNREACHABLE (FTView 51598, the other four unchanged), and 139059 on 2026-11-29 after `l5x_controller_identity` landed (L5X +1221 characters, the other four unchanged), and 141221 on 2026-11-29 after `l5x_draft_udt` and `l5x_draft_program` landed (L5X +2162 characters, the other four unchanged), then 167257 on 2026-12-08 after the Electrical Designer row's 21 tools landed (the ecad_ tools add 20387 characters, the other rows unchanged), inside the raised 167257 ceiling; the DXF/DWG drawing viewer is a face with no tools and is excluded, and the Optix tools are not generated from source and are bounded by the tool count instead. defaultOnCatalogCharacters is the idle ceiling, measured 1586 on 2026-11-25 (l5x 208 + factorytalk-view 187 + motionworks-iec 286 + engineering-standards 268 + legacy-to-logix-migration 369 + factorytalk-optix 268; name plus description plus 10 characters each) plus a 4% allowance. Re-measured 2026-12-08 when the 0.11.0 rebase added ecad_module: 168843 characters (Electrical Designer 27622, +4410), ceiling raised to the measurement; the ecad-symbol-authoring skill body measured 4602 and its budget was raised from 4500 to 4800."
   },
   "skillPolicy": {
     "defaultBudget": 8000,
     "note": "A skill body is injected into the request when the skill is invoked, so the budget is a context-cost ceiling. Depth belongs in docs/ and is linked, not embedded. The tested pair cost is the sum of two product bodies: l5x 10265 + ftview 7975 = 18240 characters (about 4.6k tokens), so a workflow skill must stay near 3k to keep a three-skill load near 6k."
   },
   "maturityPolicy": {
-    "stability": ["stable", "beta", "experimental"],
+    "stability": [
+      "stable",
+      "beta",
+      "experimental"
+    ],
     "note": "stable: the tool set and its result contract are settled, so a change is additive and a breaking one carries its own release note. beta: works and is documented, but the tool set or a result may still change between releases without notice. experimental: ships off by default or behind a flag and may be reshaped or removed. since is the first release whose cordis.patch.yml carried this component's row id, not the last change to it. A stable component must name the document that records its last real verification; a beta or experimental one must say what is not proved yet.",
     "since": "The first release tag whose patch carried the row id, e.g. v0.86.0."
   },
@@ -25,13 +29,28 @@
       "stability": "beta",
       "since": "v0.4.4",
       "requires": [
-        { "of": "Studio 5000 Logix Designer", "version": null, "for": "SDK builds, upload, mode change and download", "optional": true },
-        { "of": "a Logix controller", "version": null, "for": "live EtherNet/IP reads and the two approval-gated writes", "optional": true }
+        {
+          "of": "Studio 5000 Logix Designer",
+          "version": null,
+          "for": "SDK builds, upload, mode change and download",
+          "optional": true
+        },
+        {
+          "of": "a Logix controller",
+          "version": null,
+          "for": "live EtherNet/IP reads and the two approval-gated writes",
+          "optional": true
+        }
       ],
-      "verified": { "against": "Logix Designer 37.11 (SDK build, 0 errors) on a real project, with a composed rung pasted as Neutral Text and built clean", "where": "docs/capabilities.md" },
+      "verified": {
+        "against": "Logix Designer 37.11 (SDK build, 0 errors) on a real project, with a composed rung pasted as Neutral Text and built clean",
+        "where": "docs/capabilities.md"
+      },
       "stabilityNote": "Proven with Logix Designer 37.11 on a small number of projects; other Studio revisions, other controller families, the wider instruction surface and a hand-driven Studio import of a draft are not measured.",
       "namespace": {
-        "prefixes": ["l5x_"],
+        "prefixes": [
+          "l5x_"
+        ],
         "legacy": false,
         "note": "L5X tools carried the bundle's first unprefixed names; 0.104.0 renamed every tool to the l5x_ prefix in a single release, with a migration table in CHANGELOG.md and no aliases."
       },
@@ -72,8 +91,8 @@
         "why": "the written L5X differs from the source by exactly the draft's operations and l5x_run_checks passes on it, which proves the edit offline without any Studio install"
       },
       "docs": [
-          "docs/products/l5x.md"
-        ],
+        "docs/products/l5x.md"
+      ],
       "vendor": true
     },
     {
@@ -85,11 +104,24 @@
       "stability": "beta",
       "since": "v0.4.4",
       "requires": [
-        { "of": "FactoryTalk View Studio ME", "version": null, "for": "discovery and the Studio handoff", "optional": true }
+        {
+          "of": "FactoryTalk View Studio ME",
+          "version": null,
+          "for": "discovery and the Studio handoff",
+          "optional": true
+        }
       ],
-      "verified": { "against": "a FactoryTalk View ME application export: a display authored with the draft tools and drawn by this bundle's own renderer", "where": "docs/capabilities.md" },
+      "verified": {
+        "against": "a FactoryTalk View ME application export: a display authored with the draft tools and drawn by this bundle's own renderer",
+        "where": "docs/capabilities.md"
+      },
       "stabilityNote": "Proven against one FactoryTalk View ME export and this bundle's own renderer; other ME versions, a second application, a PanelView Plus terminal and the Studio import of an authored display are not measured.",
-      "namespace": { "prefixes": ["ftview_"], "legacy": false },
+      "namespace": {
+        "prefixes": [
+          "ftview_"
+        ],
+        "legacy": false
+      },
       "row": "ftview",
       "rowName": "@aryacode/dsh-engineering/ftview",
       "entry": "entries/ftview.js",
@@ -121,9 +153,9 @@
         "why": "an applied display is only proven once a fresh export matches it object by object"
       },
       "docs": [
-          "docs/products/ftview/README.md",
-          "docs/products/ftview/cross-reference.md"
-        ],
+        "docs/products/ftview/README.md",
+        "docs/products/ftview/cross-reference.md"
+      ],
       "vendor": true
     },
     {
@@ -135,11 +167,24 @@
       "stability": "beta",
       "since": "v0.4.4",
       "requires": [
-        { "of": "MotionWorks IEC 3 Pro", "version": "3.0.3–3.7.5", "for": "compile, live and profile paths; this host has no IDE, so those paths answer NOT_INSTALLED", "optional": false }
+        {
+          "of": "MotionWorks IEC 3 Pro",
+          "version": "3.0.3Ã¢â‚¬â€œ3.7.5",
+          "for": "compile, live and profile paths; this host has no IDE, so those paths answer NOT_INSTALLED",
+          "optional": false
+        }
       ],
-      "verified": { "against": "MotionWorks IEC 3 Pro (3.x line), live evidence recorded on 2026-10-23 against a staged copy of a real project — not re-verified on this host", "where": "docs/products/mwi.md" },
-      "stabilityNote": "MotionWorks IEC is not installed on this host; compile, live and profile paths are not proved here — only fixture-tested logic, with honest NOT_INSTALLED answers.",
-      "namespace": { "prefixes": ["mw_"], "legacy": false },
+      "verified": {
+        "against": "MotionWorks IEC 3 Pro (3.x line), live evidence recorded on 2026-10-23 against a staged copy of a real project Ã¢â‚¬â€ not re-verified on this host",
+        "where": "docs/products/mwi.md"
+      },
+      "stabilityNote": "MotionWorks IEC is not installed on this host; compile, live and profile paths are not proved here Ã¢â‚¬â€ only fixture-tested logic, with honest NOT_INSTALLED answers.",
+      "namespace": {
+        "prefixes": [
+          "mw_"
+        ],
+        "legacy": false
+      },
       "row": "mwi",
       "rowName": "@aryacode/dsh-engineering/mwi",
       "entry": "entries/mwi.js",
@@ -165,8 +210,8 @@
         "why": "a saved-project edit is only accepted once the vendor compiler reports clean"
       },
       "docs": [
-          "docs/products/mwi.md"
-        ],
+        "docs/products/mwi.md"
+      ],
       "vendor": true
     },
     {
@@ -178,14 +223,42 @@
       "stability": "beta",
       "since": "v0.3.0",
       "requires": [
-        { "of": "FactoryTalk Optix Studio", "version": "1.8.1", "for": "the Studio bridge: reads, authoring, build and preview", "optional": false },
-        { "of": ".NET 8 SDK", "version": "8.0", "for": "optix_build compile checks", "optional": true },
-        { "of": "Tesseract", "version": null, "for": "optix_ocr reading text off the preview canvas", "optional": true },
-        { "of": "ftx-mcp companion service", "version": "1.0.9", "for": "trusted CDP capture, save automation and native input, started on the first bridge call", "optional": true }
+        {
+          "of": "FactoryTalk Optix Studio",
+          "version": "1.8.1",
+          "for": "the Studio bridge: reads, authoring, build and preview",
+          "optional": false
+        },
+        {
+          "of": ".NET 8 SDK",
+          "version": "8.0",
+          "for": "optix_build compile checks",
+          "optional": true
+        },
+        {
+          "of": "Tesseract",
+          "version": null,
+          "for": "optix_ocr reading text off the preview canvas",
+          "optional": true
+        },
+        {
+          "of": "ftx-mcp companion service",
+          "version": "1.0.9",
+          "for": "trusted CDP capture, save automation and native input, started on the first bridge call",
+          "optional": true
+        }
       ],
-      "verified": { "against": "Studio 1.8.1.27 with the system .NET 8 SDK on a live project, and Studio 1.7.4.32 for the emulator", "where": "docs/products/optix/project.md" },
-      "stabilityNote": "The tool set still changes between releases (optix_screen, optix_ui, optix_nav and optix_model are recent), and no capture of the Studio bridge exists on this host. One full-day session on 2026-11-29 measured the gaps that matter — absolute screens, a silently crashed IDE, hand-written YAML instead of the design tools — and they are listed in the product README with the release contract the next vendor bump must satisfy.",
-      "namespace": { "prefixes": ["optix_"], "legacy": false },
+      "verified": {
+        "against": "Studio 1.8.1.27 with the system .NET 8 SDK on a live project, and Studio 1.7.4.32 for the emulator",
+        "where": "docs/products/optix/project.md"
+      },
+      "stabilityNote": "The tool set still changes between releases (optix_screen, optix_ui, optix_nav and optix_model are recent), and no capture of the Studio bridge exists on this host. One full-day session on 2026-11-29 measured the gaps that matter Ã¢â‚¬â€ absolute screens, a silently crashed IDE, hand-written YAML instead of the design tools Ã¢â‚¬â€ and they are listed in the product README with the release contract the next vendor bump must satisfy.",
+      "namespace": {
+        "prefixes": [
+          "optix_"
+        ],
+        "legacy": false
+      },
       "row": "optix",
       "rowName": "@aryacode/dsh-engineering/optix",
       "entry": "entries/optix.js",
@@ -218,11 +291,11 @@
           "optix_ocr_setup",
           "optix_bridge_arm",
           "optix_emulator",
-                                "optix_save",
-                                "optix_list_skills",
-                                "optix_get_skill",
-                                "optix_logs",
-                                "optix_invoke",
+          "optix_save",
+          "optix_list_skills",
+          "optix_get_skill",
+          "optix_logs",
+          "optix_invoke",
           "optix_template",
           "optix_library",
           "optix_screen",
@@ -245,14 +318,14 @@
         "why": "an authoring call is only accepted once the live model reads back the change"
       },
       "docs": [
-          "docs/products/optix/README.md",
-          "docs/products/optix/netlogic.md",
-          "docs/products/optix/screens.md",
-          "docs/products/optix/project.md",
-          "docs/products/optix/artwork.md",
-          "docs/products/optix/production.md",
-          "docs/products/optix/design-loop-contract.md"
-        ],
+        "docs/products/optix/README.md",
+        "docs/products/optix/netlogic.md",
+        "docs/products/optix/screens.md",
+        "docs/products/optix/project.md",
+        "docs/products/optix/artwork.md",
+        "docs/products/optix/production.md",
+        "docs/products/optix/design-loop-contract.md"
+      ],
       "vendor": true
     },
     {
@@ -264,9 +337,17 @@
       "stability": "beta",
       "since": "v0.9.1",
       "requires": [],
-      "verified": { "against": "the bundled corpus, read back through engineering_reference, and the profile inferred from an open export", "where": "docs/products/resources.md" },
+      "verified": {
+        "against": "the bundled corpus, read back through engineering_reference, and the profile inferred from an open export",
+        "where": "docs/products/resources.md"
+      },
       "stabilityNote": "Proven by reading the bundled corpus and profiling one open export; the corpus is this project's own judgment rather than a vendor specification, and the profile's confidence has only been seen on a few projects.",
-      "namespace": { "prefixes": ["engineering_"], "legacy": false },
+      "namespace": {
+        "prefixes": [
+          "engineering_"
+        ],
+        "legacy": false
+      },
       "row": "engineering-resources",
       "rowName": "@aryacode/dsh-engineering/resources",
       "entry": "entries/resources.js",
@@ -288,8 +369,8 @@
       "probe": null,
       "gate": null,
       "docs": [
-          "docs/products/resources.md"
-        ],
+        "docs/products/resources.md"
+      ],
       "vendor": true
     },
     {
@@ -301,11 +382,26 @@
       "stability": "beta",
       "since": "v0.72.0",
       "requires": [
-        { "of": "RSLogix 500 or RSLogix 5", "version": null, "for": "headless .RSS, .ACH and .RSP reads; the .SLC export and the .L5K need neither", "optional": true }
+        {
+          "of": "RSLogix 500 or RSLogix 5",
+          "version": null,
+          "for": "headless .RSS, .ACH and .RSP reads; the .SLC export and the .L5K need neither",
+          "optional": true
+        }
       ],
-      "verified": { "against": "a converted RSLogix 500 project and the .L5K the migration wizard wrote from it", "where": "docs/products/migration.md" },
+      "verified": {
+        "against": "a converted RSLogix 500 project and the .L5K the migration wizard wrote from it",
+        "where": "docs/products/migration.md"
+      },
       "stabilityNote": "Verified against a small number of real projects; what the wizard leaves behind varies by revision, and the workflow still grows release to release.",
-      "namespace": { "prefixes": ["migration_", "l5k_", "slc_"], "legacy": false },
+      "namespace": {
+        "prefixes": [
+          "migration_",
+          "l5k_",
+          "slc_"
+        ],
+        "legacy": false
+      },
       "row": "migration",
       "rowName": "@aryacode/dsh-engineering/migration",
       "entry": "entries/migration.js",
@@ -333,8 +429,8 @@
       "probe": "migration_assess",
       "gate": null,
       "docs": [
-          "docs/products/migration.md"
-        ],
+        "docs/products/migration.md"
+      ],
       "vendor": true
     },
     {
@@ -346,11 +442,24 @@
       "stability": "beta",
       "since": "v0.90.0",
       "requires": [
-        { "of": "RSLogix 5", "version": "v10", "for": "automation-server reads; the container reader answers from the file alone without it", "optional": true }
+        {
+          "of": "RSLogix 5",
+          "version": "v10",
+          "for": "automation-server reads; the container reader answers from the file alone without it",
+          "optional": true
+        }
       ],
-      "verified": { "against": "one project, F00607.RSP on RSLogix 5 v10, through both the automation server and the container reader", "where": "docs/products/plc5.md" },
+      "verified": {
+        "against": "one project, F00607.RSP on RSLogix 5 v10, through both the automation server and the container reader",
+        "where": "docs/products/plc5.md"
+      },
       "stabilityNote": "Verified against one project; other RSLogix 5 versions, SFC and sequential files and the point cards are untested, and the row ships off by default.",
-      "namespace": { "prefixes": ["plc5_"], "legacy": false },
+      "namespace": {
+        "prefixes": [
+          "plc5_"
+        ],
+        "legacy": false
+      },
       "row": "plc5",
       "rowName": "@aryacode/dsh-engineering/plc5",
       "entry": "entries/plc5.js",
@@ -385,8 +494,8 @@
       "probe": "plc5_capabilities",
       "gate": null,
       "docs": [
-          "docs/products/plc5.md"
-        ],
+        "docs/products/plc5.md"
+      ],
       "vendor": true
     },
     {
@@ -398,11 +507,21 @@
       "stability": "beta",
       "since": "v0.104.0",
       "requires": [
-        { "of": "RSLogix 500", "version": "12.00.00", "for": "automation-server read path and .SLC export; the text reader works without it", "optional": true }
+        {
+          "of": "RSLogix 500",
+          "version": "12.00.00",
+          "for": "automation-server read path and .SLC export; the text reader works without it",
+          "optional": true
+        }
       ],
       "verified": null,
       "stabilityNote": "The offline text and documentation readers are tested against synthetic exports; reading a .RSS project through the RSLogix 500 automation server is unproven on this host (registered COM class, no recorded transcript), so coverage.unverified says so. The row ships off and writes nothing.",
-      "namespace": { "prefixes": ["slc500_"], "legacy": false },
+      "namespace": {
+        "prefixes": [
+          "slc500_"
+        ],
+        "legacy": false
+      },
       "row": "slc",
       "rowName": "@aryacode/dsh-engineering/slc",
       "entry": "entries/slc.js",
@@ -432,8 +551,8 @@
       "probe": "slc500_capabilities",
       "gate": null,
       "docs": [
-          "docs/products/slc.md"
-        ],
+        "docs/products/slc.md"
+      ],
       "vendor": true
     },
     {
@@ -465,10 +584,102 @@
       "probe": null,
       "gate": null,
       "docs": [
-          "docs/architecture.md",
-          "docs/products/ecad/README.md"
-        ],
+        "docs/architecture.md",
+        "docs/products/ecad/README.md"
+      ],
       "vendor": false
+    },
+    {
+      "id": "ecad",
+      "title": "Electrical Designer",
+      "kind": "product",
+      "capability": "live-ide",
+      "default": "on",
+      "stability": "beta",
+      "since": "v0.109.0",
+      "requires": [
+        {
+          "of": "OpenCAD Studio",
+          "version": "2026.48 (API 33) through 2026.49 (API 46)",
+          "for": "every tool; the row discovers or launches the editor and never installs it",
+          "optional": false
+        },
+        {
+          "of": "OpenCadElectrical plugin",
+          "version": "0.9.0 (API 46) through 0.11.0 (API 46)",
+          "for": "the fourteen electrical tools (thirteen plus the 0.11.0 module builder), which are all ECAD_* plugin commands; the CAD tools answer without it",
+          "optional": false
+        }
+      ],
+      "verified": {
+        "against": "the plugin source and inventory at tag v0.11.0 (commit 3f96e34, 2026-12-08) and the OpenCADStudio MCP writeup; no editor runs on this host",
+        "where": "docs/products/electrical-designer.md"
+      },
+      "stabilityNote": "Neither OpenCAD Studio nor the OpenCadElectrical plugin runs on this host, so every editor path is contract-tested, not observed live. The row reports what the live probe sees and refuses what the parser cannot read; the plugin ships daily, so the compatibility profile names the API it was written against.",
+      "namespace": {
+        "prefixes": [
+          "ecad_"
+        ],
+        "legacy": false
+      },
+      "row": "ecad",
+      "rowName": "@aryacode/dsh-engineering/ecad",
+      "entry": "entries/ecad.js",
+      "package": "packages/electrical",
+      "tools": {
+        "product": "Electrical Designer",
+        "count": 22,
+        "inReference": true
+      },
+      "skill": {
+        "name": "ecad-electrical-designer",
+        "file": "packages/electrical/skills/ecad-electrical-designer/SKILL.md",
+        "budget": 6500,
+        "allow": []
+      },
+      "skills": [
+        {
+          "name": "ecad-electrical-designer",
+          "file": "packages/electrical/skills/ecad-electrical-designer/SKILL.md",
+          "budget": 6500,
+          "allow": []
+        },
+        {
+          "name": "cad-drafting",
+          "file": "packages/electrical/skills/cad-drafting/SKILL.md",
+          "budget": 6000,
+          "allow": []
+        },
+        {
+          "name": "cad-sheet-set",
+          "file": "packages/electrical/skills/cad-sheet-set/SKILL.md",
+          "budget": 5000,
+          "allow": []
+        },
+        {
+          "name": "ecad-symbol-authoring",
+          "file": "packages/electrical/skills/ecad-symbol-authoring/SKILL.md",
+          "budget": 4800,
+          "allow": []
+        },
+        {
+          "name": "ecad-project-books",
+          "file": "packages/electrical/skills/ecad-project-books/SKILL.md",
+          "budget": 4800,
+          "allow": []
+        }
+      ],
+      "probe": "ecad_status",
+      "gate": {
+        "tool": "ecad_verify",
+        "why": "a drawing is only delivered once the plugin report and project drift agree with the drawing records"
+      },
+      "docs": [
+        "docs/products/electrical-designer.md",
+        "docs/reference/electrical.md",
+        "docs/decisions/electrical-skill-surface.md"
+      ],
+      "vendor": true
     }
   ]
 }

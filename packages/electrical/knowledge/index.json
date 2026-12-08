@@ -1,0 +1,61 @@
+{
+  "corpus": 2,
+  "source": {
+    "plugin": "OpenCadElectrical",
+    "version": "0.11.0",
+    "tag": "v0.11.0",
+    "commit": "3f96e348dff2868936d21d7900d939b68620d4db",
+    "checked": "2026-12-08"
+  },
+  "pages": [
+    {
+      "name": "overview",
+      "title": "Overview and the plugin's model",
+      "file": "overview.md",
+      "summary": "How the Electrical plugin stores devices, wires and projects in XDATA, what allocation and undo do, and what this bundle adds.",
+      "tags": ["overview", "xdata", "model", "allocation", "job"]
+    },
+    {
+      "name": "devices-and-wires",
+      "title": "Devices, terminals and wires",
+      "file": "devices-and-wires.md",
+      "summary": "The device, terminal and wire commands, the terminal rules, wire numbering, ratings and associations.",
+      "tags": ["devices", "terminals", "wires", "ratings", "associations", "numbering"]
+    },
+    {
+      "name": "project-and-books",
+      "title": "Projects, sheets and books",
+      "file": "project-and-books.md",
+      "summary": "The project manifest verbs, sheet identity and uniqueness, drift and commits, cross-references, circuits and what a book proves.",
+      "tags": ["project", "sheets", "bom", "xref", "drift", "circuits"]
+    },
+    {
+      "name": "sheets-and-symbols",
+      "title": "Sheets and symbols",
+      "file": "sheets-and-symbols.md",
+      "summary": "The symbol manifest schema, ratings, text size, the harvest firewalls, layers and dynamic blocks.",
+      "tags": ["symbols", "manifest", "harvest", "layers", "title block", "paper"]
+    },
+    {
+      "name": "modules",
+      "title": "Modules: one device over a run of positions",
+      "file": "modules.md",
+      "summary": "Module classes, ECAD_MODULE placement, one tag and one undo group, per-position XDATA, the read-back limit and when not to use a module.",
+      "tags": ["modules", "PLC", "positions", "xdata", "ECAD_MODULE", "undo"]
+    },
+    {
+      "name": "templates",
+      "title": "Drawing templates",
+      "file": "templates.md",
+      "summary": "The eight ANSI/ISO sheet templates, the install script and the template store, the managed-mode limit, and how a template differs from a project sheet.",
+      "tags": ["templates", "ANSI", "ISO", "title block", "managed", "APPDATA"]
+    },
+    {
+      "name": "cad-and-delivery",
+      "title": "CAD surface and delivery",
+      "file": "cad-and-delivery.md",
+      "summary": "The two MCP channels, managed mode, verified saves, plotting, capture and what each artifact proves.",
+      "tags": ["mcp", "managed", "save", "plot", "capture", "evidence"]
+    }
+  ]
+}

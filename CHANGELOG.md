@@ -1,5 +1,18 @@
 ## [Unreleased]
 
+### Added
+
+- **Electrical Designer follows OpenCadElectrical at tag `v0.11.0`, not `main`.** The row now
+  declares 22 tools: `ecad_module` lists and places a classed module (one device record over a run
+  of positions, one tag, one undo group), `ecad_status` reports the module classes, the eight
+  bundled templates and the 39-command manifest, and `ecad_docs` gained the `modules` and
+  `templates` pages. The pinned source is tag `v0.11.0` (commit `3f96e34`) because the plugin's
+  default branch lagged it; `SOURCE.json`, `contract.json`, the knowledge pages and the component
+  manifest carry that tag. `pnpm ecad:drift --check` proves they agree offline, and a weekly
+  workflow runs `--latest` against GitHub so a newer tag becomes an issue instead of silent drift.
+  The plugin still ships two AI tools (`insert_symbol`, `wire_tag`); `insert_symbol_as` is an
+  internal path used by modules, not a registered tool.
+
 ### Changed
 
 - **Installs come from `main` on GitHub; npm is no longer the artifact host.** `vendor/` and the root

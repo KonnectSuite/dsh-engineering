@@ -23,7 +23,7 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const entriesDir = join(root, 'entries')
 
 /** Entries that mount product tools and must therefore register at least one. */
-const ENTRIES_WITH_TOOLS = ['resources', 'l5x', 'ftview', 'optix', 'mwi', 'plc5', 'migration']
+const ENTRIES_WITH_TOOLS = ['resources', 'l5x', 'ftview', 'optix', 'ecad', 'mwi', 'plc5', 'migration']
 
 /** The switches that turn every optional part of a row on. */
 const CONFIG = {
@@ -31,6 +31,7 @@ const CONFIG = {
   ftview: { edit: true, studio: true },
   mwi: { edit: true },
   optix: { bridgeUrls: ['http://127.0.0.1:5599'], preview: true, allowInvoke: true, allowWrites: true, allowDestructive: true },
+  ecad: { cad: true, electrical: true, managed: true, allowLaunch: false },
 }
 
 /**

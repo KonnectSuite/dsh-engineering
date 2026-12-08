@@ -1,8 +1,8 @@
 # Architecture
 
 `@aryacode/dsh-engineering` is one package, installed from `main` on GitHub, that gives DeepSeek
-Harness (AryaCode) six products and two support components: nine rows in the bundle patch, 199
-registered tools and eight skills, plus one browser bundle and one Remote service. This page owns the
+Harness (AryaCode) seven products and two support components: ten rows in the bundle patch, 227
+registered tools and thirteen skills, plus one browser bundle and one Remote service. This page owns the
 internal contract — the file layout, the row model, what an entry may declare, how `vendor/` and
 `lib/client.js` are produced, and what the packaged artifact contains.
 
@@ -23,7 +23,7 @@ internal contract — the file layout, the row model, what an entry may declare,
 
 ```
 package.json                    bundle manifest: dsh.bundle.patch, dsh.client, dsh.engines, dependencies
-cordis.patch.yml                the loader layer: nine inserted rows, inserts only
+cordis.patch.yml                the loader layer: ten inserted rows, inserts only
 components.json                 the component manifest: posture, maturity, tools, skill, docs, budgets
 entries/                        one composite entry per row, plus config.js and netlogic.js
 lib/index.js                    the host half the `viewers` row mounts: registers the drawing (`ecad`) Remote service
@@ -34,13 +34,14 @@ packages/{l5x,viewer}           L5X host tools, the rockwell-l5x skill, CIP work
 packages/{ftview,ftview-viewer} FactoryTalk View host tools and skill; ME display preview face
 packages/ecad                   the DXF/DWG engine, DWG converter and the drawing pane (viewer payload)
 packages/{mwi,resources}        MotionWorks host tools and skill; standards corpus, index and profile
+packages/electrical             the Electrical Designer tools, the five skills, the pinned plugin corpus and contract.json
 packages/{migration,plc5,slc}    legacy assessment/lint/compare/resolver/report; RSLogix 5 and RSLogix 500 headless readers
 packages/optix                  the published Optix build, tracked as source: no source here
 presets/                        billion-context: the bili compaction gate adapter
 scripts/{build-client,assemble}.mjs  fold the four faces into lib/client.js and render the Typert
-                                artifact; copy eight built components, plus the drawing viewer payload,
+                                artifact; copy nine built components, plus the drawing viewer payload,
                                 into the vendor/ tree
-vendor/                         the committed install payload: eight components plus the drawing viewer payload, written by `pnpm assemble`
+vendor/                         the committed install payload: nine components plus the drawing viewer payload, written by `pnpm assemble`
 ```
 
 `lib/client.js` is committed and a test fails when it is stale; `vendor/` is generated and ignored.
@@ -49,20 +50,21 @@ vendored as a published build, so its tree is the source of truth for that row.
 
 ## Row model
 
-The patch inserts nine rows with stable ids — six product rows, two support-component rows and one
+The patch inserts ten rows with stable ids — seven product rows, two support-component rows and one
 surface row:
 
 | id | entry | mounts | config (default) | tools |
 |---|---|---|---|---|
-| `l5x` | `entries/l5x.js` | read, `l5x_docs`, `rockwell-l5x`, drafts, Studio SDK, live EtherNet/IP | `editing` on, `studio` on, `live` on, `allowWrites` on, `allowedAddresses` empty | 55 |
-| `ftview` | `entries/ftview.js` | read, `ftview_docs`, guidance, staged edits, Studio handoff | `edit` on, `studio` on | 52 |
+| `l5x` | `entries/l5x.js` | read, `l5x_docs`, `rockwell-l5x`, drafts, Studio SDK, live EtherNet/IP | `editing` on, `studio` on, `live` on, `allowWrites` on, `allowedAddresses` empty | 59 |
+| `ftview` | `entries/ftview.js` | read, `ftview_docs`, guidance, staged edits, Studio handoff | `edit` on, `studio` on | 53 |
 | `mwi` | `entries/mwi.js` | session, read, verify, guidance, edits | `workspace` empty, `edit` on | 24 |
 | `viewers` | package root (`lib/index.js`) | the three document previews, the settings pages, the drawing Remote service | — | 0 |
 | `engineering-resources` | `entries/resources.js` | the corpus and house-style tools, `engineering-standards` | `reference` on | 2 |
 | `migration` | `entries/migration.js` | assessment, `.L5K` lint, comparison, marker resolution, report, plan, `migration_docs` | one flag per tool, all on | 8 |
 | `plc5` | `entries/plc5.js` | `.RSP` reader, ladder text, search, I/O census, chassis, data files, processor, six text readers, `plc5_docs`. **Ships off**; writes nothing | — | 15 |
 | `slc` | `entries/slc.js` | RSLogix 500 text reads, I/O census, database, processor, `slc500_docs`. **Ships off**; writes nothing | — | 10 |
-| `optix` | `entries/optix.js` | the prebuilt Studio engine (reads, authoring, preview, NetLogic) and the NetLogic reader | `allowWrites`, `allowDestructive`, `allowInvoke`, `preview`, `netlogic` on; `bridgeUrls` `http://127.0.0.1:8768` | 32 |
+| `optix` | `entries/optix.js` | the prebuilt Studio engine (reads, authoring, preview, NetLogic) and the NetLogic reader | `allowWrites`, `allowDestructive`, `allowInvoke`, `preview`, `netlogic` on; `bridgeUrls` `http://127.0.0.1:8768` | 35 |
+| `ecad` | `entries/ecad.js` | the electrical records (status, profile, project, drawings, symbols, place, device, wire, report, verify, capture, harvest, docs) and the CAD surface (draw, edit, annotate, layers, blocks, layout, plot, measure), over the OpenCAD Studio MCP server | `cad`, `electrical`, `managed`, `allowLaunch`, `skill` on | 21 |
 
 Ids are the contract: profiles, patches and the Plugins page address a row by id, so a row's
 implementation can be rebuilt without resetting the user's enabled state. A **product row** is a
@@ -70,7 +72,7 @@ composite that mounts the whole surface (`ctx.plugin(part)`) and exposes its opt
 `Config` schema the page renders; a **support component** mounts one part. `viewers` carries no tools.
 
 **Every optional surface ships on.** L5X drafts, Studio SDK and live reads default on and a read-only
-profile turns them off, and MotionWorks edits default on. A fresh install therefore mounts 174 tools,
+profile turns them off, and MotionWorks edits default on. A fresh install therefore mounts 202 tools,
 the recorded budget in
 [components.json](../components.json) — though a mounted tool is not a declared one; see
 [conditional admission](#conditional-admission) below.
@@ -148,10 +150,10 @@ document it owns.
 change between releases, and `stabilityNote` says what is not proved yet. `since` is the first release
 whose patch carried the row id, not the last change.
 
-Three budgets come from it. `contextBudget.defaultOnTools` = **174** is the exact default-on tool
+Three budgets come from it. `contextBudget.defaultOnTools` = **202** is the exact default-on tool
 surface: one more default-on tool fails the suite until the count is raised with its measurement, or the
-component ships off. `defaultOnSchemaCharacters` = **136828** is the ceiling for what a fully activated
-default-on surface sends, and `defaultOnCatalogCharacters` = **1650** is the ceiling for what an idle
+component ships off. `defaultOnSchemaCharacters` = **167257** is the ceiling for what a fully activated
+default-on surface sends, and `defaultOnCatalogCharacters` = **2392** is the ceiling for what an idle
 session sends — the skill catalog, not the schemas.
 `skillPolicy.defaultBudget` = **8000** characters is the ceiling for a skill body, because a skill is
 injected into the request when it is invoked; depth belongs on `docs/` pages and is linked.

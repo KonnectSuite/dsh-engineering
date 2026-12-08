@@ -1,0 +1,55 @@
+{
+  "plugin": {
+    "repo": "https://github.com/KonnectSuite/OpenCadElectrical",
+    "private": true,
+    "license": "GPL-3.0-only",
+    "version": "0.11.0",
+    "tag": "v0.11.0",
+    "api": 46,
+    "commit": "3f96e348dff2868936d21d7900d939b68620d4db",
+    "checked": "2026-12-08",
+    "branch_note": "the default branch lagged the newest tag (main said 0.9.0 when v0.11.0 was published); every snapshot is taken from a tag, never from main",
+    "surface": {
+      "commands": 39,
+      "plugin_tools": 2,
+      "internal_tool_path": "insert_symbol_as is an internal write path used by ECAD_MODULE, not a registered plugin tool",
+      "module_classes": 2,
+      "templates": 8,
+      "built_symbols": 53
+    },
+    "previous": {
+      "version": "0.9.0",
+      "api": 46,
+      "commit": "25dd0e75b5218ef65fbc167db62ee723737706df",
+      "note": "the first API 46 build this row targeted; 0.10.x added templates, 0.11.0 added modules"
+    },
+    "tested_versions": [
+      "0.9.0",
+      "0.10.0",
+      "0.10.1",
+      "0.11.0"
+    ]
+  },
+  "host": {
+    "name": "OpenCAD Studio",
+    "version": "2026.49",
+    "api": 46,
+    "commit": "e71c5e253321a2f7d36e971672cb2a57b26a0ee5",
+    "previous": {
+      "version": "2026.48",
+      "api": 33
+    }
+  },
+  "tested_versions": [
+    "0.9.0",
+    "0.10.0",
+    "0.10.1",
+    "0.11.0"
+  ],
+  "captured": "2026-12-08",
+  "license": {
+    "plugin": "GPL-3.0-only",
+    "consequence": "the row is vendored into this bundle and never redistributed as a separate proprietary package; the plugin's own COPYING is not copied into the tarball"
+  },
+  "notes": "The plugin is private and updated daily. The contract records the tag the row was written against; ecad_status reports the live pair and names the drift, and a feature is used only when the probe can see it. Refresh by tag, never by branch; scripts/ecad-drift.ts reports what changed."
+}

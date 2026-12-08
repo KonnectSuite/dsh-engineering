@@ -1,0 +1,46 @@
+{
+  "name": "@aryacode/dsh-engineering-electrical",
+  "version": "0.1.0",
+  "description": "Electrical Designer for OpenCAD Studio: the OpenCadElectrical plugin and the CAD drafting surface, driven through the editor's MCP server, with five skills and twenty-one ecad_ tools.",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./skill": {
+      "types": "./lib/skill.d.ts",
+      "default": "./lib/skill.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "files": [
+    "skills/**/SKILL.md",
+    "knowledge/**",
+    "contract.json",
+    "SOURCE.json",
+    "lib/**/*.js",
+    "lib/**/*.d.ts"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "~4.0.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.0",
+    "typescript": "^6.0.3"
+  },
+  "license": "MIT",
+  "dsh": {
+    "component": true
+  },
+  "private": true
+}

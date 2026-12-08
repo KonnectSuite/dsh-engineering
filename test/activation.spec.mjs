@@ -52,7 +52,11 @@ function optixNames() {
 function skills() {
   return catalog.components
     .filter(component => component.skill !== null && component.skill !== undefined)
-    .map(component => ({ skill: component.skill.name, component: component.id, file: join(ROOT, component.skill.file) }))
+    .flatMap(component => (component.skills ?? [component.skill]).map(skill => ({
+      skill: skill.name,
+      component: component.id,
+      file: join(ROOT, skill.file),
+    })))
 }
 
 const TOKEN = /\b[a-z][a-z0-9]*_[a-z0-9_]+\b/gu

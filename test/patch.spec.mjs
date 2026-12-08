@@ -39,6 +39,7 @@ test('is one row per product plus the component rows', () => {
     { id: 'plc5', name: '@aryacode/dsh-engineering/plc5', disabled: true },
     { id: 'slc', name: '@aryacode/dsh-engineering/slc', disabled: true },
     { id: 'optix', name: '@aryacode/dsh-engineering/optix' },
+    { id: 'ecad', name: '@aryacode/dsh-engineering/ecad' },
   ])
 })
 

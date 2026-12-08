@@ -70,6 +70,16 @@ export const COMPONENTS = Object.freeze({
     prefixes: Object.freeze(['optix_']),
     skills: Object.freeze(['factorytalk-optix']),
   }),
+  ecad: Object.freeze({
+    prefixes: Object.freeze(['ecad_']),
+    skills: Object.freeze([
+      'ecad-electrical-designer',
+      'cad-drafting',
+      'cad-sheet-set',
+      'ecad-symbol-authoring',
+      'ecad-project-books',
+    ]),
+  }),
   'engineering-resources': Object.freeze({
     prefixes: Object.freeze(['engineering_']),
     skills: Object.freeze([
@@ -81,6 +91,11 @@ export const COMPONENTS = Object.freeze({
       'legacy-to-logix-migration',
       'rslogix-5',
       'rslogix-500',
+      'ecad-electrical-designer',
+      'cad-drafting',
+      'cad-sheet-set',
+      'ecad-symbol-authoring',
+      'ecad-project-books',
     ]),
   }),
   migration: Object.freeze({

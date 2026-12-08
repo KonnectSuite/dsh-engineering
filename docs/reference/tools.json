@@ -170,7 +170,29 @@
     "mw_insert_block",
     "mw_transfer_pou",
     "mw_validate",
-    "mw_apply"
+    "mw_apply",
+    "ecad_status",
+    "ecad_profile",
+    "ecad_project",
+    "ecad_drawings",
+    "ecad_symbols",
+    "ecad_place",
+    "ecad_wire",
+    "ecad_device",
+    "ecad_report",
+    "ecad_verify",
+    "ecad_capture",
+    "ecad_harvest",
+    "ecad_module",
+    "ecad_docs",
+    "ecad_draw",
+    "ecad_edit",
+    "ecad_annotate",
+    "ecad_layers",
+    "ecad_blocks",
+    "ecad_layout",
+    "ecad_plot",
+    "ecad_measure"
   ],
   "groups": [
     {
@@ -504,10 +526,46 @@
         "mw_apply"
       ],
       "contextChars": 8367
+    },
+    {
+      "product": "Electrical Designer",
+      "group": "Electrical Designer electrical",
+      "tools": [
+        "ecad_status",
+        "ecad_profile",
+        "ecad_project",
+        "ecad_drawings",
+        "ecad_symbols",
+        "ecad_place",
+        "ecad_wire",
+        "ecad_device",
+        "ecad_report",
+        "ecad_verify",
+        "ecad_capture",
+        "ecad_harvest",
+        "ecad_module",
+        "ecad_docs"
+      ],
+      "contextChars": 15825
+    },
+    {
+      "product": "Electrical Designer",
+      "group": "Electrical Designer CAD",
+      "tools": [
+        "ecad_draw",
+        "ecad_edit",
+        "ecad_annotate",
+        "ecad_layers",
+        "ecad_blocks",
+        "ecad_layout",
+        "ecad_plot",
+        "ecad_measure"
+      ],
+      "contextChars": 11797
     }
   ],
   "context": {
-    "characters": 158904,
+    "characters": 186526,
     "byProduct": {
       "L5X": 58836,
       "Migration": 10825,
@@ -515,7 +573,8 @@
       "RSLogix 500": 6761,
       "Engineering resources": 1474,
       "FactoryTalk View": 51598,
-      "MotionWorks IEC": 18488
+      "MotionWorks IEC": 18488,
+      "Electrical Designer": 27622
     }
   }
 }

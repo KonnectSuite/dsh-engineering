@@ -9,10 +9,10 @@ Current state of this tree on 2026-12-04. History belongs to [CHANGELOG.md](CHAN
 | Branch | `main`, at the distribution-migration commit on top of `4cb6c81` ("Handoff for 0.109.0"); not tagged — 0.109.0 is the last tag. |
 | Version | **0.109.0**, the last npm release (2026-11-30). Since then the install artifact is `main`, and no version has been published to npm. |
 | Release state | **GitHub main, no npm publish.** `pnpm release <x.y.z>` is the release path; the central market card is frozen at 0.109.0 and is not updated for a git tag. |
-| Unreleased work | The distribution migration below: committed `vendor/`, tag-only release script, CI payload guard, and the docs that describe them. |
-| Surface | **206 declared tools** (l5x 59, ftview 53, mwi 24, optix 35, migration 8, plc5 15, slc 10, engineering-resources 2), **181 default-on**. 9 rows. |
-| Generated reference | `docs/reference/tools.md` + `tools.json`: **171 tools** in 23 groups (the 34 vendored Optix tools are not generated). |
-| Context budget | `defaultOnTools` **181** (raised 2026-11-30 with `optix_service`, `optix_toolchain` and `optix_reference`); `defaultOnSchemaCharacters` ceiling **146,870**. |
+| Unreleased work | The distribution migration below, plus the Electrical Designer rebase onto OpenCadElectrical tag `v0.11.0` (22 tools, modules, templates, `ecad:drift`). |
+| Surface | **228 declared tools** (l5x 59, ftview 53, mwi 24, optix 35, migration 8, plc5 15, slc 10, engineering-resources 2, electrical 22), **203 default-on**. 10 rows. |
+| Generated reference | `docs/reference/tools.md` + `tools.json`: **193 tools** in 24 groups (the 32 vendored Optix tools are not generated). |
+| Context budget | `defaultOnTools` **203**; `defaultOnSchemaCharacters` ceiling **168,843** (raised 2026-12-08 with `ecad_module`). |
 | Skill budget | `packages/l5x/SKILL.md` body **15,938 / 16,000** characters. |
 | Starters | `optix_template` offers **two** starters, `arya-optix-ipc` and `arya-optix-panel`, both blank. The branded `arya-optix-app` starter was retired in 0.106.0. |
 | Optix toolchain on this host | ftx-mcp **1.0.9** installed at `C:\Users\KNPhu\ftx-mcp` (venv + two scheduled tasks with no triggers), service on `:8765`/`:8766`, CDP Chrome on `:9222`, bridge on `:8768`. The AryaAI-managed 1.0.7 install was removed. The plugin starts the service on the first bridge call. |
@@ -248,6 +248,12 @@ above. Its authoring scripts live outside the checkout, in
    (native capture + OCR or the served page).
 
 ## Not proved — do not read these as working
+
+- **Electrical Designer live pair.** No OpenCAD Studio session was started on this host, so there is no
+  live `ecad_status`, placement or plot transcript. The row is **beta**; `docs/capabilities.md` records it
+  as `not-runnable`, and the offline substitute is `test/electrical.spec.mjs` plus `test/ecad-drift.spec.mjs`
+  (contract↔tag↔knowledge agreement, 22 tool schemas, parsers, drift diff). Run `ecad_status` once on a
+  machine with the editor and plugin, then record the pair here.
 
 - **Optix sign-in.** The overlay opens, both fields take text, `Session.ChangeUser` is implemented, but a
   `Button` inside an overlay `Rectangle` never fires its click in this bridge build and `wire_event` cannot

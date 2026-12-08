@@ -64,6 +64,14 @@ The 48-page corpus under `vendor/resources/corpus/` was written for this bundle.
 this project's, and where a rule restates a published requirement it cites the clause it comes from;
 no standard document is redistributed.
 
+## External applications (not shipped)
+
+The Electrical Designer row talks to two applications it does not embed or redistribute:
+OpenCAD Studio and the OpenCadElectrical plugin (`KonnectSuite/OpenCadElectrical`, GPL-3.0-only).
+The row drives them over OpenCAD Studio's MCP server, exactly as a user would. The knowledge
+pages under `packages/electrical/knowledge/` are this repository's own words pinned to plugin tag
+`v0.11.0` (commit `3f96e34`); they do not copy the plugin's source or documentation text.
+
 ## npm dependencies (installed, not vendored)
 
 | Package | Licence |
