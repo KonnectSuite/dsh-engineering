@@ -1,15 +1,15 @@
 # Handoff
 
-Current state of this tree on 2026-12-04. History belongs to [CHANGELOG.md](CHANGELOG.md), not here.
+Current state of this tree on 2026-12-08. History belongs to [CHANGELOG.md](CHANGELOG.md), not here.
 
 ## Right now
 
 | | |
 | --- | --- |
-| Branch | `main`, at the distribution-migration commit on top of `4cb6c81` ("Handoff for 0.109.0"); not tagged — 0.109.0 is the last tag. |
-| Version | **0.109.0**, the last npm release (2026-11-30). Since then the install artifact is `main`, and no version has been published to npm. |
-| Release state | **GitHub main, no npm publish.** `pnpm release <x.y.z>` is the release path; the central market card is frozen at 0.109.0 and is not updated for a git tag. |
-| Unreleased work | The distribution migration below, plus the Electrical Designer rebase onto OpenCadElectrical tag `v0.11.0` (22 tools, modules, templates, `ecad:drift`). |
+| Branch | `main`, at the v0.110.0 release commit (`449a319`); tag `v0.110.0` points at it. |
+| Version | **0.110.0** (2026-12-08), released as a GitHub tag; no version has been published to npm. |
+| Release state | **GitHub tag, no npm publish.** `pnpm release <x.y.z>` is the release path; the central market card is frozen at 0.109.0 and is not updated for a git tag. |
+| Unreleased work | None staged; 0.110.0 carries the distribution migration and the Electrical Designer rebase onto OpenCadElectrical tag `v0.11.0` (22 tools, modules, templates, `ecad:drift`). |
 | Surface | **228 declared tools** (l5x 59, ftview 53, mwi 24, optix 35, migration 8, plc5 15, slc 10, engineering-resources 2, electrical 22), **203 default-on**. 10 rows. |
 | Generated reference | `docs/reference/tools.md` + `tools.json`: **193 tools** in 24 groups (the 32 vendored Optix tools are not generated). |
 | Context budget | `defaultOnTools` **203**; `defaultOnSchemaCharacters` ceiling **168,843** (raised 2026-12-08 with `ecad_module`). |

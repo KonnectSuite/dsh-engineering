@@ -141,8 +141,14 @@ try {
 
   packDir = mkdtempSync(join(tmpdir(), 'dsh-engineering-release-'));
   const packOutput = run('npm', ['pack', '--json', '--ignore-scripts', '--pack-destination', packDir]);
-  const packJson = JSON.parse(packOutput.slice(packOutput.indexOf('{'), packOutput.lastIndexOf('}') + 1));
-  tarball = join(packDir, (Array.isArray(packJson) ? packJson[0] : Object.values(packJson)[0]).filename);
+  // npm 11 prints an array (`[{"id":…,"filename":…}]`); older versions print an
+  // object keyed by package name. Slice from whichever bracket opens the payload
+  // and keep both shapes.
+  const jsonStart = packOutput.search(/[[{]/);
+  const jsonEnd = Math.max(packOutput.lastIndexOf(']'), packOutput.lastIndexOf('}')) + 1;
+  const packJson = JSON.parse(packOutput.slice(jsonStart, jsonEnd));
+  const packEntry = Array.isArray(packJson) ? packJson[0] : Object.values(packJson)[0];
+  tarball = join(packDir, packEntry.filename);
   const checksum = createHash('sha256').update(readFileSync(tarball)).digest('hex');
   writeFileSync(`${tarball}.sha256`, `${checksum}  ${tarball.split(/[\\/]/).pop()}\n`);
   console.log(`  tarball ${tarball}`);
