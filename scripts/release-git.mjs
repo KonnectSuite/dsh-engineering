@@ -53,7 +53,9 @@ function run(command, commandArgs, options = {}) {
   return typeof output === 'string' ? output.trim() : '';
 }
 function git(...gitArgs) {
-  return run('git', gitArgs);
+  // `git` is a real executable on every platform. Letting the Windows shell
+  // re-parse the arguments splits a `-m` message on spaces into pathspecs.
+  return run('git', gitArgs, { shell: false });
 }
 function pnpmRun(script) {
   return run('pnpm', ['run', script], { stdio: 'inherit' });
