@@ -250,7 +250,7 @@ const markdownPath = join(referenceDir, 'tools.md')
 const inventoryPath = join(referenceDir, 'tools.json')
 
 /** Write or check both generated files. */
-async function main(): Promise<void> {
+export async function main(): Promise<void> {
   const check = process.argv.includes('--check')
   const groups = collectTools()
   const markdown = renderMarkdown(groups)

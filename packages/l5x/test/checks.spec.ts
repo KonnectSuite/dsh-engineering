@@ -619,6 +619,27 @@ describe('an export with encrypted routine bodies', () => {
   })
 })
 
+describe('module name findings', () => {
+  it('does not flag a normal unnamed chassis module', async () => {
+    const text = new TextDecoder().decode(fixtureBytes()).replace('<Module Name="DI_Module"', '<Module')
+    const l5x = harness(new Map([['u.l5x', new TextEncoder().encode(text)]]))
+    const open = await l5x.call('l5x_open_project', { path: 'u.l5x' })
+    expect(open.error).toBeUndefined()
+    const result = await l5x.call('l5x_run_checks', { rule: 'MODULE_NAME_ILLEGAL', limit: 50 })
+    expect(result.data?.findings).toEqual([])
+  })
+
+  it('still flags an explicit colon in the Name attribute', async () => {
+    const text = new TextDecoder().decode(fixtureBytes()).replace('<Module Name="DI_Module"', '<Module Name="Local:1"')
+    const l5x = harness(new Map([['c.l5x', new TextEncoder().encode(text)]]))
+    const open = await l5x.call('l5x_open_project', { path: 'c.l5x' })
+    expect(open.error).toBeUndefined()
+    const result = await l5x.call('l5x_run_checks', { rule: 'MODULE_NAME_ILLEGAL', limit: 50 })
+    expect((result.data?.findings as { message: string }[]).length).toBe(1)
+    expect((result.data?.findings as { message: string }[])[0]?.message).toContain('Local:1')
+  })
+})
+
 describe('the l5x_run_checks description', () => {
   it('states the rule count the tool actually has, twice', () => {
     // The count used to be hand-written prose: it said 41 while the tool carried 42, and no test could see it

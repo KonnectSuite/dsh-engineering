@@ -210,7 +210,7 @@ export function controllerTools(session: ProjectSession, state: StudioState, ctx
     }),
     tool({
       name: 'l5x_download_project',
-      description: 'Download only an ACD built and reviewed by l5x_verify_offline_l5x or l5x_build_acd_from_draft in this chat, using its verification_id. Requires per-call human approval; never changes mode automatically.',
+      description: 'Download only an ACD built and reviewed by l5x_verify_offline_l5x, l5x_build_acd_from_draft, or l5x_edit_io_descriptions in this chat, using its verification_id. Requires per-call human approval; never changes mode automatically.',
       parameters: object({
         verification_id: string('Verification id returned by a passed offline build. Example: "b1f2...".'),
         ip_address: string('Controller IPv4 address the human named.'),
@@ -224,7 +224,7 @@ export function controllerTools(session: ProjectSession, state: StudioState, ctx
           throw new L5xError(
             'UNVERIFIED_ACD',
             'No successful SDK build and baseline review exists for this verification_id in this chat.',
-            'Run l5x_verify_offline_l5x or l5x_build_acd_from_draft until it returns download_ready true, then use that verification_id.',
+            'Run l5x_verify_offline_l5x, l5x_build_acd_from_draft, or l5x_edit_io_descriptions until it returns download_ready true, then use that verification_id.',
           )
         }
         const commPath = await resolveControllerRoute(ip, verified.baselinePath, exec.signal)

@@ -1,19 +1,19 @@
 # Handoff
 
-Current state of this tree on 2026-12-08. History belongs to [CHANGELOG.md](CHANGELOG.md), not here.
+Current state of this tree on 2026-12-10. History belongs to [CHANGELOG.md](CHANGELOG.md), not here.
 
 ## Right now
 
 | | |
 | --- | --- |
-| Branch | `main`, at the v0.110.0 release commit (`449a319`); tag `v0.110.0` points at it. |
-| Version | **0.110.0** (2026-12-08), released as a GitHub tag; no version has been published to npm. |
+| Branch | `main`, at the v0.111.0 release commit; tag `v0.111.0` points at it. |
+| Version | **0.111.0** (2026-12-10), released as a GitHub tag; no version has been published to npm. |
 | Release state | **GitHub tag, no npm publish.** `pnpm release <x.y.z>` is the release path; the central market card is frozen at 0.109.0 and is not updated for a git tag. |
-| Unreleased work | None staged; 0.110.0 carries the distribution migration and the Electrical Designer rebase onto OpenCadElectrical tag `v0.11.0` (22 tools, modules, templates, `ecad:drift`). |
-| Surface | **228 declared tools** (l5x 59, ftview 53, mwi 24, optix 35, migration 8, plc5 15, slc 10, engineering-resources 2, electrical 22), **203 default-on**. 10 rows. |
-| Generated reference | `docs/reference/tools.md` + `tools.json`: **193 tools** in 24 groups (the 32 vendored Optix tools are not generated). |
-| Context budget | `defaultOnTools` **203**; `defaultOnSchemaCharacters` ceiling **168,843** (raised 2026-12-08 with `ecad_module`). |
-| Skill budget | `packages/l5x/SKILL.md` body **15,938 / 16,000** characters. |
+| Unreleased work | None staged; 0.111.0 carries the L5X safety-guard removal, `l5x_edit_io_descriptions`, and the unnamed-module check fix. |
+| Surface | **229 declared tools** (l5x 60, ftview 53, mwi 24, optix 35, migration 8, plc5 15, slc 10, engineering-resources 2, electrical 22), **204 default-on**. 10 rows. |
+| Generated reference | `docs/reference/tools.md` + `tools.json`: **194 tools** in 24 groups (the 32 vendored Optix tools are not generated). |
+| Context budget | `defaultOnTools` **204**; `defaultOnSchemaCharacters` ceiling **170,772** (raised 2026-12-10 with `l5x_edit_io_descriptions`). |
+| Skill budget | `packages/l5x/SKILL.md` body **15,999 / 16,000** characters. |
 | Starters | `optix_template` offers **two** starters, `arya-optix-ipc` and `arya-optix-panel`, both blank. The branded `arya-optix-app` starter was retired in 0.106.0. |
 | Optix toolchain on this host | ftx-mcp **1.0.9** installed at `C:\Users\KNPhu\ftx-mcp` (venv + two scheduled tasks with no triggers), service on `:8765`/`:8766`, CDP Chrome on `:9222`, bridge on `:8768`. The AryaAI-managed 1.0.7 install was removed. The plugin starts the service on the first bridge call. |
 

@@ -1,8 +1,8 @@
 /**
- * Safety detection: what makes an offline build pointless.
+ * Safety detection: what marks an export as safety, and the rule that no plugin policy refuses it.
  */
 import { describe, expect, it } from 'vitest'
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { safetyEvidence, isSafetyProject } from '../src/tools/studio.ts'
@@ -43,22 +43,25 @@ describe('safety detection', () => {
 })
 
 describe('l5x_verify_offline_l5x on a safety controller', () => {
-  it('refuses before the SDK imports it and names the evidence', async () => {
-    const l5x = harness(new Map([
-      ['base.l5x', fixtureBytes()],
-      ['safety.l5x', safetyBytes()],
-    ]), { studio: true })
-    const base = await l5x.call('l5x_open_project', { path: 'base.l5x' })
-    const safety = await l5x.call('l5x_open_project', { path: 'safety.l5x' })
+  it('does not refuse the safety project before the SDK sees it', async () => {
+    // A safety project is still a project. The plugin must reach the SDK's own revision gate
+    // instead of returning a safety-policy refusal first.
+    const bytes = new TextDecoder().decode(safetyBytes()).replace('SoftwareRevision="33.00"', 'SoftwareRevision="20.00"')
+    const dir = mkdtempSync(join(tmpdir(), 'l5x-safety-'))
+    const source = join(dir, 'safety.l5x')
+    writeFileSync(source, bytes)
+    const l5x = harness(new Map([[source, new TextEncoder().encode(bytes)]]), { studio: true })
+    const base = await l5x.call('l5x_open_project', { path: source })
+    const safety = await l5x.call('l5x_open_project', { path: source })
     expect(safety.error).toBeUndefined()
-    const output = join(mkdtempSync(join(tmpdir(), 'l5x-safety-')), 'Built.ACD')
+    const output = join(dir, 'Built.ACD')
     const result: Envelope = await l5x.call('l5x_verify_offline_l5x', {
       project_id: safety.data?.project_id as string,
       baseline_id: base.data?.project_id as string,
       output_path: output,
     })
-    expect(result.error?.code).toBe('SAFETY_PROJECT_OFFLINE_VERIFY')
-    expect(result.error?.message).toContain('Class="Safety"')
-    expect(result.error?.fix).toContain('Studio 5000')
+    expect(result.error?.code).not.toBe('SAFETY_PROJECT_OFFLINE_VERIFY')
+    // It reaches the ordinary provenance gate instead, which is not a safety policy.
+    expect(result.error?.code).toBe('BASELINE_NOT_EXPORTED_IN_CHAT')
   })
 })

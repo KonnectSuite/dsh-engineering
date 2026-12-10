@@ -7,6 +7,7 @@
  * dies becoming a named failure instead of a hang.
  */
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
@@ -88,6 +89,6 @@ test('discovery prefers an explicit executable and records the candidates it tri
   const missing = discoverEditor({ exe: 'C:\\no\\such\\OpenCADStudio.exe' })
   // An explicit path that does not exist falls through to the standard install
   // folder when this host has one; either way the candidate is recorded.
-  assert.ok(typeof missing.exe === 'string' && missing.exe.length > 0)
+  assert.ok(missing.exe === undefined || existsSync(missing.exe))
   assert.ok(missing.tried.some(path => path.includes('no\\such\\OpenCADStudio.exe')))
 })

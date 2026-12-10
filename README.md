@@ -11,7 +11,7 @@ ships as **AryaCode**; the two names are the same host and this page applies to 
 [![licence](https://img.shields.io/github/license/KonnectSuite/dsh-engineering)](LICENSE)
 [![Arya plugin market](https://img.shields.io/badge/market-Arya_Plugin_Market-2f6f4e)](https://github.com/KonnectSuite/dsh-arya-market)
 
-**One bundle: 10 component rows · 228 tools · 7 products · every component is beta**
+**One bundle: 10 component rows · 229 tools · 7 products · every component is beta**
 
 The bundle is one installable package with one install surface. Installs come from `main` on GitHub:
 the built payload is committed, so the host mounts it without a build step. Inside the package, each
@@ -29,7 +29,7 @@ then open the page for the product you have in front of you.
 
 | Product | Tools | Default | Stability | What it adds | Needs |
 |---|---|---|---|---|---|
-| **Studio 5000 L5X** | 59 | on | beta | Read, check, compare and document an L5X/ACD; stage ladder edits as a new file; optional Logix Designer SDK work; live EtherNet/IP reads and two approval-gated writes; `l5x_docs` over the authored corpus and the installed Studio help index, with revision guards | Node; a Logix Designer SDK only for SDK builds; a controller only for live |
+| **Studio 5000 L5X** | 60 | on | beta | Read, check, compare and document an L5X/ACD; stage ladder edits as a new file; edit module and channel descriptions through the SDK; optional Logix Designer SDK work; live EtherNet/IP reads and two approval-gated writes; `l5x_docs` over the authored corpus and the installed Studio help index, with revision guards | Node; a Logix Designer SDK only for SDK builds; a controller only for live |
 | **FactoryTalk View ME** | 53 | on | beta | Read an ME export, run structural checks, edit displays, tags and objects, validate against the vendor schema, stage a Studio import handoff, and search `ftview_docs` | Node; FactoryTalk View Studio ME for discovery and the handoff |
 | **FactoryTalk Optix** | 35 | on | beta | Read and author a loaded Optix Studio project through a bridge, draw operator screens, write and compile NetLogic C#, drive the emulator preview | Optix Studio; .NET 8 SDK for compile checks; Tesseract for OCR |
 | **Electrical Designer** | 22 | on | beta | Drive OpenCAD Studio over its MCP server: probe the editor and plugin, read and write parts, terminals, wires and ratings, harvest circuits, report and verify the drawing records, and draft the CAD layer (draw, edit, annotate, layers, blocks, layout, plot, measure) | OpenCAD Studio 2026.48–2026.49 with the OpenCadElectrical plugin 0.9.0–0.11.0 |
@@ -160,7 +160,7 @@ ships off rather than claiming a result. Both stay listed, so one switch enables
 reinstall.
 
 The default-on surface is budgeted, not accidental: `components.json` records the tools a fresh install
-may mount (203 tools), the characters of model-visible schema a loaded row sends (167,257), and the
+may mount (204 tools), the characters of model-visible schema a loaded row sends (170,772), and the
 characters the idle skill catalog costs (2,392). A component that would exceed a ceiling ships off until
 the ceiling is raised with its measurement. The budget and the field set are documented in the
 [component contract](https://github.com/KonnectSuite/dsh-engineering/blob/main/docs/reference/components.md#context-budget).

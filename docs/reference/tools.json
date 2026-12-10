@@ -42,6 +42,7 @@
     "l5x_export_acd_to_l5x",
     "l5x_verify_offline_l5x",
     "l5x_build_acd_from_draft",
+    "l5x_edit_io_descriptions",
     "l5x_studio_review_evidence",
     "l5x_controller_approval_status",
     "l5x_capture_controller_snapshot",
@@ -290,9 +291,10 @@
         "l5x_export_acd_to_l5x",
         "l5x_verify_offline_l5x",
         "l5x_build_acd_from_draft",
+        "l5x_edit_io_descriptions",
         "l5x_studio_review_evidence"
       ],
-      "contextChars": 4460
+      "contextChars": 6253
     },
     {
       "product": "L5X",
@@ -306,7 +308,7 @@
         "l5x_change_controller_mode",
         "l5x_download_project"
       ],
-      "contextChars": 4378
+      "contextChars": 4405
     },
     {
       "product": "L5X",
@@ -565,9 +567,9 @@
     }
   ],
   "context": {
-    "characters": 186526,
+    "characters": 188346,
     "byProduct": {
-      "L5X": 58836,
+      "L5X": 60656,
       "Migration": 10825,
       "PLC-5": 10922,
       "RSLogix 500": 6761,

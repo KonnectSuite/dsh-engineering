@@ -55,7 +55,7 @@ surface row:
 
 | id | entry | mounts | config (default) | tools |
 |---|---|---|---|---|
-| `l5x` | `entries/l5x.js` | read, `l5x_docs`, `rockwell-l5x`, drafts, Studio SDK, live EtherNet/IP | `editing` on, `studio` on, `live` on, `allowWrites` on, `allowedAddresses` empty | 59 |
+| `l5x` | `entries/l5x.js` | read, `l5x_docs`, `rockwell-l5x`, drafts, Studio SDK, live EtherNet/IP | `editing` on, `studio` on, `live` on, `allowWrites` on, `allowedAddresses` empty | 60 |
 | `ftview` | `entries/ftview.js` | read, `ftview_docs`, guidance, staged edits, Studio handoff | `edit` on, `studio` on | 53 |
 | `mwi` | `entries/mwi.js` | session, read, verify, guidance, edits | `workspace` empty, `edit` on | 24 |
 | `viewers` | package root (`lib/index.js`) | the three document previews, the settings pages, the drawing Remote service | — | 0 |

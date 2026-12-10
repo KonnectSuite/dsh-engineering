@@ -24,6 +24,7 @@ describe('studio registration', () => {
       'l5x_export_acd_to_l5x',
       'l5x_verify_offline_l5x',
       'l5x_build_acd_from_draft',
+      'l5x_edit_io_descriptions',
       'l5x_studio_review_evidence',
       'l5x_controller_approval_status',
       'l5x_capture_controller_snapshot',

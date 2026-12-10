@@ -4,7 +4,7 @@ using RockwellAutomation.LogixDesigner.Logging;
 // Deliberately narrow: no online edits, tag setters, forces, bit toggles, or data writes.
 // The plugin obtains human approval before invoking upload, mode change, or download.
 if (args.Length < 3 || args.Length > 9
-    || !new[] { "edit-routine", "verify", "export-l5x", "read-mode", "read-dint", "read-tag", "sample-tags", "get-comm-path", "upload-new", "go-online", "change-mode", "download" }.Contains(args[0]))
+    || !new[] { "edit-routine", "edit-modules", "verify", "export-l5x", "read-mode", "read-dint", "read-tag", "sample-tags", "get-comm-path", "upload-new", "go-online", "change-mode", "download" }.Contains(args[0]))
 {
     Console.Error.WriteLine("Unsupported Studio bridge command or argument count.");
     return 2;
@@ -59,6 +59,56 @@ if (args[0] == "edit-routine")
     catch (Exception error)
     {
         Console.Error.WriteLine($"OFFLINE_ACD_EDIT_FAILED: {error.GetType().Name}: {error.Message}");
+        return 1;
+    }
+}
+
+// Offline-only module import. A module target carries its channel Comments and
+// EngineeringUnits; the SDK partial import is the only route that accepts it, because
+// PartialExportToXmlFileAsync has no module XPath and a full L5X import was observed to
+// abort with XMLSrv_E_IMPORT_ABORTED_NO_CHANGES.
+if (args[0] == "edit-modules")
+{
+    if (args.Length != 8 || !Path.GetExtension(args[1]).Equals(".acd", StringComparison.OrdinalIgnoreCase)
+        || !Path.GetExtension(args[2]).Equals(".l5x", StringComparison.OrdinalIgnoreCase)
+        || !Path.GetExtension(args[3]).Equals(".acd", StringComparison.OrdinalIgnoreCase)
+        || !Path.GetExtension(args[5]).Equals(".l5x", StringComparison.OrdinalIgnoreCase)
+        || !System.Text.RegularExpressions.Regex.IsMatch(args[4], "^[A-Za-z0-9_: .-]+$")
+        || !System.Text.RegularExpressions.Regex.IsMatch(args[6], "^[a-fA-F0-9]{64}$")
+        || !System.Text.RegularExpressions.Regex.IsMatch(args[7], "^[a-fA-F0-9]{64}$")) return 2;
+    string working = Path.GetFullPath(args[3]);
+    if (File.Exists(working) || File.Exists(args[5]) || !File.Exists(args[2])) return 2;
+    try
+    {
+        string Hash(string file) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file)));
+        if (!Hash(args[1]).Equals(args[6], StringComparison.OrdinalIgnoreCase)
+            || !Hash(args[2]).Equals(args[7], StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Source changed before offline edit");
+        File.Copy(args[1], working, false);
+        if (!Hash(working).Equals(args[6], StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Copied ACD hash mismatch");
+        using LogixProject edit = await LogixProject.OpenLogixProjectAsync(working, new StdOutEventLogger());
+        await edit.GoOfflineAsync();
+        async Task<string> Signature()
+        {
+            try { return await edit.GetSafetySignatureAsync() ?? ""; }
+            catch { return ""; }
+        }
+        string before = await Signature();
+        Console.WriteLine($"BEFORE_SAFETY_SIGNATURE={before}");
+        string xpath = $"Controller/Modules/Module[@Name='{args[4]}']";
+        Console.WriteLine("OFFLINE_MODULE_IMPORT_STARTED");
+        await edit.PartialImportFromXmlFileAsync(xpath, args[2], LogixProject.ImportCollisionOptions.OverwriteOnColl, false);
+        await edit.BuildAsync(LogixProject.RequestedBuildTarget.DefaultTarget);
+        string after = await Signature();
+        Console.WriteLine($"AFTER_SAFETY_SIGNATURE={after}");
+        await edit.SaveAsync();
+        await edit.SaveAsAsync(Path.GetFullPath(args[5]), true, true);
+        if (!Hash(args[1]).Equals(args[6], StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Original ACD changed during edit");
+        Console.WriteLine("OFFLINE_MODULE_EDIT_SUCCEEDED");
+        return 0;
+    }
+    catch (Exception error)
+    {
+        Console.Error.WriteLine($"OFFLINE_MODULE_EDIT_FAILED: {error.GetType().Name}: {error.Message}");
         return 1;
     }
 }

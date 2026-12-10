@@ -1,4 +1,5 @@
 import { compareProjects, type Change } from './review.ts'
+import { moduleConfigurations } from './configuration.ts'
 import { EngineeringError, type ProjectSnapshot } from '../session.ts'
 
 function safetyPrograms(project: ProjectSnapshot): string[] {
@@ -56,8 +57,7 @@ export function reviewDownloadSource(baseline: ProjectSnapshot, source: ProjectS
   if (baseline.document.controller.name !== source.document.controller.name || baseline.document.controller.processorType !== source.document.controller.processorType) blockers.push('Controller identity or processor type differs from baseline')
   if (baseline.softwareRevision !== source.softwareRevision) blockers.push('Studio project revision differs from baseline')
   if (differences.changes.length === 0) blockers.push('No engineering change was found relative to baseline; refusing an unchanged backup download')
-  if (safetyChanged) blockers.push('Safety task, program, routine, tag, or safety metadata differs; use Studio 5000 safety review')
-  if (differences.changes.some(change => change.component === 'module')) blockers.push('I/O module configuration differs from baseline; review in Studio 5000')
+  if (JSON.stringify(moduleConfigurations(baseline.document)) !== JSON.stringify(moduleConfigurations(source.document))) blockers.push('I/O module configuration differs from baseline; review in Studio 5000')
   if (JSON.stringify(encodedDefinitions(baseline)) !== JSON.stringify(encodedDefinitions(source))) blockers.push('Encoded or source-protected definition changed')
   return {
     baseline_sha256: baseline.sha256, source_sha256: source.sha256,

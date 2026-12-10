@@ -1,9 +1,10 @@
 # Studio 5000 L5X
 
-`@aryacode/dsh-engineering` ships 59 tools that read a Studio 5000 `.L5X` export, follow a tag through
+`@aryacode/dsh-engineering` ships 60 tools that read a Studio 5000 `.L5X` export, follow a tag through
 the logic, run evidence-backed review rules, draft rungs and tags into a new file, build an offline
-`.ACD` with the Logix Designer SDK, and read or write declared scalars on a live controller over
-EtherNet/IP — all without opening Studio for the read-only work.
+`.ACD` with the Logix Designer SDK, edit module and channel descriptions through the SDK, and read or
+write declared scalars on a live controller over EtherNet/IP — all without opening Studio for the
+read-only work.
 
 The component is a beta product: the read and review path is measured on a Logix Designer 37.11 project,
 and the Studio SDK and live-controller paths carry the narrower, honest limits recorded below.
@@ -15,7 +16,7 @@ and the Studio SDK and live-controller paths carry the narrower, honest limits r
 | Component id | `l5x` — *Studio 5000 L5X* |
 | Capability class | `offline-file` (it reads an export; seven tools also read a live controller over EtherNet/IP) |
 | Stability | beta, since `v0.4.4` |
-| Tools | 59, all `l5x_`-prefixed (`l5x_open_project`, `l5x_draft_apply`, `l5x_export_rungs`) |
+| Tools | 60, all `l5x_`-prefixed (`l5x_open_project`, `l5x_draft_apply`, `l5x_export_rungs`) |
 | Package / entry | `packages/l5x` → `entries/l5x.js` and its editing, Studio and live rows |
 | Skill | `rockwell-l5x` (`packages/l5x/SKILL.md`, 16,000-character budget; the controller upload and download steps live there) |
 | Evidence gate | `l5x_compare_projects` — an export claim is checked against a second export |
@@ -104,7 +105,7 @@ The surface groups by the job, not by the alphabet.
 | Document | `l5x_list_instructions`, `l5x_document_project` | the instruction catalog the composer validates, with operand kinds and ranges; a handover bundle in a new folder — project summary, I/O list, tag CSVs, per-program rung documentation, FBD/SFC decoding, AOI routines, and one printable report whose ladder is drawn inside the page |
 | Preview and diagram | `l5x_rung_preview`, `l5x_compose_logic`, `l5x_routine_diagram`, `l5x_diagram` | paste-ready Studio ladder text for proposed rungs; chat-only composition when no project is open; drawn routines and whole-project schematic pages |
 | Draft edits | 20 `draft_*`/export tools (`l5x_compose_rung`, `l5x_compose_batch` and `l5x_export_rungs` included) | stage rungs, ST bodies, FBD sheets, SFC charts, routines, tags, data types, programs, schedules, UDT members and comments; validate; then write one new file |
-| Studio SDK | `l5x_studio_sdk_status`, `l5x_studio_capabilities`, `l5x_export_acd_to_l5x`, `l5x_verify_offline_l5x`, `l5x_build_acd_from_draft`, `l5x_studio_review_evidence` | prove the SDK service is there; export an `.ACD`; import an `.L5X` into a new offline `.ACD` and build it; edit one existing routine and build; quote the evidence behind a claim |
+| Studio SDK | `l5x_studio_sdk_status`, `l5x_studio_capabilities`, `l5x_export_acd_to_l5x`, `l5x_verify_offline_l5x`, `l5x_build_acd_from_draft`, `l5x_edit_io_descriptions`, `l5x_studio_review_evidence` | prove the SDK service is there; export an `.ACD`; import an `.L5X` into a new offline `.ACD` and build it; edit one existing routine and build; edit one module's description and its channel comments or engineering units, build and export; quote the evidence behind a claim |
 | Controller | `l5x_controller_approval_status`, `l5x_controller_identity`, `l5x_capture_controller_snapshot`, `l5x_go_online`, `l5x_read_controller_mode`, `l5x_read_live_tag`, `l5x_change_controller_mode`, `l5x_download_project` | approval policy; a controller's identity over CIP with no project and no approval; an upload, by `linx_route` or by a route project; a read-only online session; mode and live reads; a mode change and a download, both approval-gated |
 | Live EtherNet/IP | `l5x_poll_live_tags`, `l5x_read_live_tags`, `l5x_read_controller_clock`, `l5x_discover_controllers`, `l5x_start_plc_trend`, `l5x_write_live_tag`, `l5x_write_controller_clock` | sweeps of up to 64 declared scalars in one request, up to 16 tags per sweep with a 50 ms floor, a bounded trend job, broadcast discovery, the wall clock on L8x, and two writes that also need `allowWrites` |
 
@@ -137,9 +138,14 @@ child element a real export uses.
 - The instruction surface, controller families and Studio revisions beyond Logix Designer 37.11 are
   unmeasured; a wider instruction set can reach constructs the checks do not model.
 - FBD and SFC are decoded and wired-checked, but their execution semantics are not exercised.
-- `l5x_build_acd_from_draft` edits one existing RLL or ST routine. It refuses new routines, tag changes,
-  safety routines and protected targets, and each edit took about 18–26 s when verified on 2026-10-01
-  against a generated 5069-L320ER project.
+- `l5x_build_acd_from_draft` edits one existing RLL or ST routine. It refuses new routines, tag changes and
+  protected targets; a safety routine is attempted and the SDK's own refusal is reported rather than a
+  plugin refusal. Each edit took about 18–26 s when verified on 2026-10-01 against a generated
+  5069-L320ER project.
+- `l5x_edit_io_descriptions` edits one module's `<Description>` and its per-channel comments or
+  engineering units. It does not change configuration, ranges, wiring or safety attributes; it builds a
+  module-target partial import and needs the same revision-37 SDK as the other build paths. A channel
+  edit is addressed by exact operand (`.CH00.DATA`, `.PT00.DATA`) or by zero-based channel index.
 - `l5x_verify_offline_l5x` builds from an `.L5X` written by `l5x_export_acd_to_l5x` in the same chat, and
   that file does import: the gate exists because the SDK build spends itself before it reports that the
   baseline came from anywhere else. What the SDK does refuse is a **second** import of a controller name it
@@ -215,7 +221,7 @@ Three write paths exist, and each says where it writes.
 | --- | --- | --- |
 | Draft tools | nothing until `l5x_draft_apply`, which writes one new `.L5X` beside the source and never overwrites | `editing` switch; the output path must not exist |
 | Documentation and previews | a new folder (`l5x_document_project`) or an image file (diagram and preview tools) | nothing beyond the row; the export is never modified |
-| SDK builds | a new `.ACD` and a new result `.L5X`; the source `.ACD` hash is unchanged | `studio` switch and an installed, licensed Logix Designer |
+| SDK builds | a new `.ACD` and a new result `.L5X`; the source `.ACD` hash is unchanged; `l5x_edit_io_descriptions` writes description text only | `studio` switch and an installed, licensed Logix Designer |
 | Controller traffic | an upload to a new `.ACD`; a mode change; a program download; one live tag or clock write | `allowWrites` for the two writes, plus per-call human approval; a download needs the `verification_id` of a build this chat produced and both hashes unchanged |
 
 Approval is a per-call decision, not a setting: `l5x_change_controller_mode`, `l5x_capture_controller_snapshot`

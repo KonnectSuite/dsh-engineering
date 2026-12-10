@@ -112,11 +112,12 @@ call, and it writes nothing.
 
 ## Safety controllers
 
-A safety controller is outside every path on this page. `l5x_verify_offline_l5x` refuses it before
-attempting a build, because the SDK importer aborts a safety import
-(`XMLSrv_E_IMPORT_ABORTED_NO_CHANGES`); a bench upload answers `RxE_NOT_FOUND`; and there is no
-download path for a safety project in this bundle. Use Studio 5000's own safety workflow, with its
-own verification, and keep the safety task out of any session that edits a standard task in the same
+A safety controller is read, reviewed and drafted like any other project. The plugin does not add a
+safety-policy refusal: `l5x_verify_offline_l5x` attempts the build and reports the SDK's own result, and
+the draft tools stage a safety program, routine, tag or module description until an SDK operation
+refuses it. The SDK may remove a safety signature when it imports; the result reports the before and
+after signature instead of forging one. Use Studio 5000's own safety workflow for the signature and
+final verification, and keep the safety task out of any session that edits a standard task in the same
 project.
 
 ## Before you point any of this at a machine

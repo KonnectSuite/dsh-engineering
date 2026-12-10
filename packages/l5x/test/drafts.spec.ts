@@ -409,34 +409,31 @@ describe('built-in structure tags', () => {
 const SAFETY_DRAFT_L5X = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<RSLogix5000Content SchemaRevision=\"1.0\" SoftwareRevision=\"37.00\" TargetType=\"Controller\" ContainsContext=\"false\">\n  <Controller Name=\"SafetyDraft\" ProcessorType=\"1756-L8\" MajorRev=\"37\" MinorRev=\"0\">\n    <Tags><Tag Name=\"A\" TagType=\"Base\" DataType=\"BOOL\"/><Tag Name=\"B\" TagType=\"Base\" DataType=\"BOOL\"/></Tags>\n    <Programs><Program Name=\"Safe\" MainRoutineName=\"R\"><Routines>\n      <Routine Name=\"R\" Type=\"RLL\"><RLLContent><Rung Number=\"0\" Type=\"N\"><Text><![CDATA[XIC(A)OTE(B);]]></Text></Rung></RLLContent></Routine>\n    </Routines></Program></Programs>\n    <Tasks>\n      <Task Name=\"SafetyTask\" Type=\"PERIODIC\" Rate=\"20\" Priority=\"10\" Class=\"Safety\"><ScheduledPrograms><ScheduledProgram Name=\"Safe\"/></ScheduledPrograms></Task>\n    </Tasks>\n  </Controller>\n</RSLogix5000Content>"
 
 describe('editing a safety-scheduled program', () => {
-  it('is refused before anything is written', async () => {
-    // On the real Seco export, l5x_draft_rung staged and l5x_draft_validate refused with
-    // "Safety programs cannot be changed". The same contract is pinned here; whichever step owns the
-    // check, the edit must never reach l5x_draft_apply.
+  it('stages the edit and leaves the safety rule to the SDK', async () => {
+    // Safety is not a plugin policy. The edit is staged and applied like any other; the Studio
+    // SDK reports whether it can build the result. The plugin must not refuse it first.
     const l5x = harness(new Map([['s.l5x', new TextEncoder().encode(SAFETY_DRAFT_L5X)]]), { editing: true })
     expect((await l5x.call('l5x_open_project', { path: 's.l5x' })).error).toBeUndefined()
     const staged = await l5x.call('l5x_draft_rung', { program: 'Safe', routine: 'R', rung: 0, mode: 'replace', text: 'XIC(B)OTE(B);' })
-    // Refused at staging: a draft never holds an operation that cannot apply.
-    expect(staged.error?.code).toBe('PROTECTED_TARGET')
-    expect(String(staged.error?.message)).toContain('safety task')
-    expect(staged.data?.draft_id).toBeUndefined()
+    expect(staged.error).toBeUndefined()
+    expect(staged.data?.draft_id).toBeTruthy()
+    const applied = await l5x.call('l5x_draft_apply', { output_path: 's-out.L5X' })
+    expect(applied.error?.code).not.toBe('PROTECTED_TARGET')
   })
 
-  it('refuses a structured text edit, a new tag and a new routine there too', async () => {
-    // One helper guards every staging path, so a draft cannot accumulate safety work in pieces.
+  it('stages structured text, a tag, a routine and the composers there too', async () => {
     const l5x = harness(new Map([['s.l5x', new TextEncoder().encode(SAFETY_DRAFT_L5X)]]), { editing: true })
     await l5x.call('l5x_open_project', { path: 's.l5x' })
     const st = await l5x.call('l5x_draft_st', { program: 'Safe', routine: 'R', code: 'A := 1;' })
-    expect(st.error?.code).toBe('PROTECTED_TARGET')
+    expect(st.error).toBeUndefined()
     const tag = await l5x.call('l5x_draft_tag', { scope: 'Safe', name: 'T1', data_type: 'DINT', description: 'x' })
-    expect(tag.error?.code).toBe('PROTECTED_TARGET')
-    const routine = await l5x.call('l5x_draft_routine', { program: 'Safe', name: 'X1', language: 'ST' })
-    expect(routine.error?.code).toBe('PROTECTED_TARGET')
-    // The composer is a staging tool too, and it was the one that still got through.
+    expect(tag.error).toBeUndefined()
+    const routine = await l5x.call('l5x_draft_routine', { program: 'Safe', name: 'X1', language: 'ST', code: 'A := 1;' })
+    expect(routine.error).toBeUndefined()
     const composed = await l5x.call('l5x_compose_rung', { program: 'Safe', routine: 'R', rung: 0, mode: 'replace', spec_json: JSON.stringify({ series: [{ instr: 'XIC', args: ['B'] }, { instr: 'OTE', args: ['B'] }] }) })
-    expect(composed.error?.code).toBe('PROTECTED_TARGET')
+    expect(composed.error).toBeUndefined()
     const batch = await l5x.call('l5x_compose_batch', { program: 'Safe', routine: 'R', rung: 1, rungs_json: JSON.stringify([{ spec: { series: [{ instr: 'XIC', args: ['A'] }, { instr: 'OTE', args: ['B'] }] } }]) })
-    expect(batch.error?.code).toBe('PROTECTED_TARGET')
+    expect(batch.error).toBeUndefined()
   })
 })
 

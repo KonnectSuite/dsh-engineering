@@ -1,3 +1,36 @@
+## [Unreleased]
+
+## 0.111.0 - 2026-12-10
+
+### Added
+
+- **`l5x_edit_io_descriptions` edits a module's description and its per-channel comments and
+  engineering units, then builds a new offline ACD.** It reads the module's existing
+  `<Description>` and the `<Comment>`/`<EngineeringUnit>` operands inside `<InputTag>`/`<OutputTag>`,
+  writes a module-target partial import, and imports it through the Logix Designer SDK's
+  `PartialImportFromXmlFileAsync`. A channel can be addressed by exact operand (`.CH00.DATA`,
+  `.PT00.DATA`) or by zero-based index; the tool reports the module description and every changed
+  channel, and the review now distinguishes `module_description` and `io_point` changes from module
+  configuration changes. Requires revision 37 or later and the studio switch.
+
+### Changed
+
+- **The L5X tools no longer refuse safety projects, safety tasks, safety programs, safety routines or
+  safety tags by policy.** Staging and drafting succeed; only the vendor's own limits are reported —
+  encoded/source-protected data and vendor-owned types stay unreadable/uneditable, and an SDK import or
+  build that refuses a safety edit returns its own diagnostic. `l5x_verify_offline_l5x` attempts the
+  build instead of returning `SAFETY_PROJECT_OFFLINE_VERIFY`; the result reports the safety signature
+  before and after an SDK edit rather than blocking on it. This is the user-facing fix for a GuardLogix
+  session that could not edit a safety program at all.
+
+### Fixed
+
+- **`MODULE_NAME_ILLEGAL` no longer fires on unnamed chassis modules.** Studio writes child I/O
+  modules without a `Name` attribute; the model synthesizes `parent:slot` for them, and the check
+  treated that label as an explicit illegal Name. Twelve unnamed modules in one real project produced
+  twelve false critical findings. The rule now skips `unnamed` modules and still catches an explicit
+  `Name` containing punctuation.
+
 ## 0.110.0 - 2026-12-08
 
 ### Added
