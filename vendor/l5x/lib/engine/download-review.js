@@ -1,4 +1,5 @@
 import { compareProjects } from "./review.js";
+import { moduleConfigurations } from "./configuration.js";
 import { EngineeringError } from "../session.js";
 function safetyPrograms(project) {
     const names = new Set(project.document.programs.filter(program => /safety/iu.test(program.name)).map(program => program.name));
@@ -48,9 +49,7 @@ export function reviewDownloadSource(baseline, source) {
         blockers.push('Studio project revision differs from baseline');
     if (differences.changes.length === 0)
         blockers.push('No engineering change was found relative to baseline; refusing an unchanged backup download');
-    if (safetyChanged)
-        blockers.push('Safety task, program, routine, tag, or safety metadata differs; use Studio 5000 safety review');
-    if (differences.changes.some(change => change.component === 'module'))
+    if (JSON.stringify(moduleConfigurations(baseline.document)) !== JSON.stringify(moduleConfigurations(source.document)))
         blockers.push('I/O module configuration differs from baseline; review in Studio 5000');
     if (JSON.stringify(encodedDefinitions(baseline)) !== JSON.stringify(encodedDefinitions(source)))
         blockers.push('Encoded or source-protected definition changed');

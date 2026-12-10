@@ -1,5 +1,3 @@
-/** Shared static source analysis. Connections express dependencies, never runtime causality. */
-import type { L5xDocument } from '../model/types.ts';
 import type { ProjectSnapshot } from '../session.ts';
 /** Stable location within the source snapshot identified by its project hash. */
 export interface SourceLocation {
@@ -131,5 +129,3 @@ export declare function traceDependencies(project: ProjectSnapshot, symbol: stri
         kind: "operand" | "condition_candidate";
     }[];
 };
-/** Program names whose logic is safety: declared safety, named "safety", or scheduled by a safety task. */
-export declare function safetyProgramNames(document: L5xDocument): ReadonlySet<string>;

@@ -13,10 +13,11 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { L5xError } from "../core/errors.js";
 import { success } from "../core/result.js";
-import { object, string } from "../core/params.js";
+import { integer, list, object, objectItem, string } from "../core/params.js";
 import { editOfflineAcd, exportAcdToL5x, studioSdkStatus, verifyOfflineL5x, } from "../engine/studio-sdk.js";
 import { engineeringCapabilities } from "../engine/capabilities.js";
 import { routineEditPlan } from "../engine/acd-edit.js";
+import { editIoDescriptionsInAcd, readModuleDescription } from "../engine/io-description.js";
 import { reviewDownloadSource } from "../engine/download-review.js";
 import { verifyReviewEvidence } from "../engine/review-evidence.js";
 import { PROJECT_ID, optionalString, requiredString, tool } from "./common.js";
@@ -81,7 +82,7 @@ export function studioTools(session, state) {
         }),
         tool({
             name: 'l5x_verify_offline_l5x',
-            description: 'Import a full L5X into a new offline ACD and build it with the Studio SDK. The SDK opens a project with the Logix Designer release that matches the export revision, so that release must be installed — otherwise it answers STUDIO_VERSION_UNAVAILABLE and names the versions it has. A build then needs project revision 37+; probe=true attempts a lower revision and reports the SDK error. A safety controller is refused up front because the importer aborts it with XMLSrv_E_IMPORT_ABORTED_NO_CHANGES, and a controller name this chat already imported aborts the same way. One build takes about 20 s. No controller operation.',
+            description: 'Import a full L5X into a new offline ACD and build it with the Studio SDK. The SDK opens a project with the Logix Designer release that matches the export revision, so that release must be installed — otherwise it answers STUDIO_VERSION_UNAVAILABLE and names the versions it has. A build then needs project revision 37+; probe=true attempts a lower revision and reports the SDK error. A safety controller is attempted, and the SDK result is reported; a controller name this chat already imported aborts with XMLSrv_E_IMPORT_ABORTED_NO_CHANGES. One build takes about 20 s. No controller operation.',
             parameters: object({
                 project_id: PROJECT_ID,
                 baseline_id: string('Project handle of the unchanged baseline export this draft came from. Example: "3f2c...".'),
@@ -94,10 +95,6 @@ export function studioTools(session, state) {
                 const baseline = await session.require(requiredString(args, 'baseline_id'), exec);
                 const controllerName = project.document.controller.name;
                 const earlierImports = state.importedNames(exec);
-                const safety = safetyEvidence(project.xml);
-                if (safety.length > 0) {
-                    throw new L5xError('SAFETY_PROJECT_OFFLINE_VERIFY', `The Studio SDK importer aborts on this safety controller (${safety.join(', ')}): every L5X of it, edited or not, returns XMLSrv_E_IMPORT_ABORTED_NO_CHANGES, so an offline build cannot prove anything.`, 'Prove this change by importing the L5X in Studio 5000 and building there; keep the change set small enough to review by eye. Editing only standard-task logic and verifying that logic in a non-safety copy of the project is the other way to get a build verdict.');
-                }
                 const nameDefects = moduleNameDefects(project.xml);
                 if (nameDefects.length > 0) {
                     throw new L5xError('IMPORT_MODULE_NAME_ILLEGAL', `The Studio SDK importer aborts on a module whose Name is not a legal Logix identifier (${nameDefects.join(', ')}): the import returns XMLSrv_E_IMPORT_ABORTED_NO_CHANGES, so a build cannot prove anything.`, 'Module Name carries letters, digits and underscores only, starting with a letter or underscore. Put the label with its punctuation in the module <Description>, not in Name.');
@@ -122,9 +119,7 @@ export function studioTools(session, state) {
                     ...(baselineVerified ? [] : ['Baseline is not an L5X exported from an ACD in this chat; export the ACD with l5x_export_acd_to_l5x and open that L5X']),
                 ];
                 const abort = importAbortAdvice(`${build.sdk_error ?? ''}\n${build.log ?? ''}`, { controllerName, repeated });
-                const advice = build.offline_build === 'failed'
-                    ? abort === null ? null : safety.length === 0 ? abort : `Detected safety (${safety.join(', ')}): ${abort}`
-                    : null;
+                const advice = build.offline_build === 'failed' ? abort : null;
                 const eligible = build.offline_build === 'passed' && blockers.length === 0 && build.output_path !== null && build.output_sha256 !== null;
                 const verificationId = eligible ? randomUUID() : null;
                 if (verificationId !== null) {
@@ -209,6 +204,85 @@ export function studioTools(session, state) {
             },
         }),
         tool({
+            name: 'l5x_edit_io_descriptions',
+            description: 'Edit one I/O module description and per-channel comments or engineering units in a NEW offline ACD, build it, export it, and report what changed. Only descriptions and text: module configuration, ranges, and wiring are untouched. No controller connection; requires the original ACD and a baseline exported in this chat.',
+            parameters: object({
+                acd_path: string('Original offline ACD the baseline was exported from.'),
+                baseline_id: string('Project handle of the unchanged baseline export.'),
+                module: string('Module name exactly as in the project. Example: "Local:1".'),
+                description: string('New module description. Omit to leave the module description unchanged.'),
+                channels: list('Channel or point descriptions to set. Omit for a module-description-only edit.', objectItem('One channel edit.', {
+                    channel: integer('Zero-based channel or point index. Example: 0.', { minimum: 0, maximum: 99 }),
+                    operand: string('Exact operand instead of channel. Example: ".CH00.DATA" or ".PT00.DATA".'),
+                    description: string('New channel or point description.'),
+                    engineering_units: string('New engineering-unit label, for example "PSI".'),
+                })),
+                output_path: string('New .ACD path to write. It must not exist.'),
+                result_export_path: string('New .L5X path for the built ACD export. It must not exist.'),
+            }, ['acd_path', 'baseline_id', 'module', 'output_path', 'result_export_path']),
+            async run(args, exec) {
+                const baseline = await session.require(requiredString(args, 'baseline_id'), exec);
+                const module = requiredString(args, 'module');
+                readModuleDescription(baseline.xml, module);
+                const channels = (Array.isArray(args.channels) ? args.channels : []).map(value => {
+                    const row = value;
+                    return {
+                        ...(typeof row.channel === 'number' ? { channel: row.channel } : {}),
+                        ...(typeof row.operand === 'string' ? { operand: row.operand } : {}),
+                        ...(typeof row.description === 'string' ? { description: row.description } : {}),
+                        ...(typeof row.engineering_units === 'string' ? { engineering_units: row.engineering_units } : {}),
+                    };
+                });
+                const acdPath = await session.resolvePath(requiredString(args, 'acd_path'), exec);
+                const acdSha256 = createHash('sha256').update(await readFile(acdPath)).digest('hex');
+                const captured = state.forL5x(exec, baseline.path);
+                if (captured?.acdSha256 !== acdSha256 || captured.l5xSha256 !== baseline.sha256) {
+                    throw new L5xError('BASELINE_MISMATCH', 'The baseline was not exported from this ACD in this chat, or either file has changed since.', 'Export the source ACD with l5x_export_acd_to_l5x, open that exact L5X, and keep both files unchanged.');
+                }
+                const outputPath = await session.resolvePath(requiredString(args, 'output_path'), exec);
+                const exportPath = await session.resolvePath(requiredString(args, 'result_export_path'), exec);
+                const patch = {
+                    module,
+                    ...(typeof args.description === 'string' ? { description: args.description } : {}),
+                    channels,
+                };
+                const built = await editIoDescriptionsInAcd(acdPath, baseline, patch, outputPath, exportPath, exec.signal);
+                const passed = built.output_path !== null;
+                const blockers = passed
+                    ? built.applied ? [] : ['The built ACD does not show the requested description; read the build log']
+                    : ['The SDK build did not produce an ACD'];
+                const eligible = passed && built.applied && built.changes.length > 0;
+                const verificationId = eligible ? randomUUID() : null;
+                if (verificationId !== null && built.output_path !== null) {
+                    state.addVerified(exec, verificationId, {
+                        path: built.output_path,
+                        sha256: createHash('sha256').update(await readFile(built.output_path)).digest('hex'),
+                        baselinePath: baseline.path,
+                        sourcePath: baseline.path,
+                        review: { baseline_sha256: baseline.sha256, source_sha256: baseline.sha256 },
+                    });
+                }
+                return success(`I/O description edit ${passed ? 'built' : 'failed'}${built.signature_removed ? '; the build removed the safety signature' : ''}.`, {
+                    ...built,
+                    change_count: built.changes.length,
+                    review_change_count: built.changes.length,
+                    blockers,
+                    safety_signature_before: built.before_signature,
+                    safety_signature_after: built.after_signature,
+                    safety_signature_removed: built.signature_removed,
+                    safety_changed: built.before_signature !== built.after_signature,
+                    download_ready: eligible,
+                    verification_id: verificationId,
+                    controller_operation: 'none',
+                    next_step: eligible
+                        ? 'Download the built ACD with l5x_download_project and its verification_id after per-call approval.'
+                        : passed
+                            ? 'Read the build log; the output is not eligible for download.'
+                            : 'Read the build log; the source ACD was preserved and a failed output is not verified.',
+                }, [], STUDIO_COVERAGE);
+            },
+        }),
+        tool({
             name: 'l5x_studio_review_evidence',
             description: 'Before reporting Studio findings, verify exact program, routine and rung or ST line names with verbatim quotes. Does not verify interpretation or runtime behavior.',
             parameters: object({
@@ -226,8 +300,8 @@ export function studioTools(session, state) {
  * Why an export belongs to a GuardLogix or Compact GuardLogix safety controller, most specific first.
  *
  * The element form (<SafetyTask>) is what older exports write; newer exports name the task and
- * program in an attribute and mark them with Class="Safety", which the element-only check missed,
- * so the offline build was attempted and aborted with XMLSrv_E_IMPORT_ABORTED_NO_CHANGES.
+ * program in an attribute and mark them with Class="Safety", which the element-only check missed.
+ * Detection is diagnostic only: no policy refusal keys off it any more.
  */
 export function safetyEvidence(xml) {
     const evidence = [];

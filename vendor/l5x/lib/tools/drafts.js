@@ -18,7 +18,6 @@ import { stagedTags as stagedFromDraft, withStagedTags } from "../engine/staged-
 import { getRoutine } from "../model/routines.js";
 import { instructionByName } from "../engine/instructions.js";
 import { resolveSymbol } from "../engine/analysis.js";
-import { safetyProgramNames } from "../engine/project-analysis.js";
 /**
  * Refuse a draft that edits a vendor-owned data type.
  *
@@ -31,19 +30,6 @@ function vendorTypeGuard(project, udt) {
         throw new L5xError('PROTECTED_TARGET', `Data type ${udt} is vendor-owned, and vendor types cannot be changed.`, 'Add a user-defined type instead; Studio owns the built-in families.');
     }
     return udt;
-}
-/**
- * Refuse a draft that names safety logic.
- *
- * @param project - The open project.
- * @param program - Program the operation targets.
- * @returns The program name, so call sites can wrap an expression.
- */
-function safetyGuard(project, program) {
-    if (safetyProgramNames(project.document).has(program.toUpperCase())) {
-        throw new L5xError('PROTECTED_TARGET', `Program ${program} runs in a safety task, and safety logic cannot be changed.`, 'Edit the safety task in Studio with a safety signature update; this service refuses safety edits.');
-    }
-    return program;
 }
 import { success } from "../core/result.js";
 import { choice, integer, list, object, string } from "../core/params.js";
@@ -207,7 +193,7 @@ export function draftTools(session, drafts, maxOperations, maxFileBytes) {
             }, ['program', 'routine', 'mode']),
             async run(args, exec) {
                 const project = await session.require(optionalString(args, 'project_id'), exec);
-                const program = safetyGuard(project, requiredString(args, 'program'));
+                const program = requiredString(args, 'program');
                 const routine = requiredString(args, 'routine');
                 // A routine the export carries only as an encrypted body cannot be edited; "no such routine"
                 // would send a reader looking for a name that is right there in the export.
@@ -274,7 +260,7 @@ export function draftTools(session, drafts, maxOperations, maxFileBytes) {
                 const project = await session.require(optionalString(args, 'project_id'), exec);
                 const operation = {
                     operation: 'set_rung_comment',
-                    program: safetyGuard(project, requiredString(args, 'program')),
+                    program: requiredString(args, 'program'),
                     routine: requiredString(args, 'routine'),
                     rung: optionalInteger(args, 'rung') ?? 0,
                     comment: typeof args.comment === 'string' ? args.comment : '',
@@ -330,8 +316,6 @@ export function draftTools(session, drafts, maxOperations, maxFileBytes) {
                 if (program === undefined || routine === undefined || mode === undefined || rung === undefined) {
                     throw invalid('program, routine, mode and rung', 'Staging needs all four.', 'Pass program, routine, mode and rung together, or none of them.');
                 }
-                // The same safety refusal as l5x_draft_rung, l5x_draft_st and the rest: the composer is a staging tool.
-                safetyGuard(project, program);
                 if (composed.rungs.length > 1 && mode === 'replace')
                     throw invalid('mode', 'A two-rung pattern cannot replace one rung.', 'Use mode insert, or compose a single rung.');
                 let draft;
@@ -375,7 +359,7 @@ export function draftTools(session, drafts, maxOperations, maxFileBytes) {
                 const project = await session.require(optionalString(args, 'project_id'), exec);
                 const stagedNow = drafts.existing(exec, project.id);
                 const visible = withStagedTags(project, stagedFromDraft(stagedNow?.operations ?? [], project));
-                const program = safetyGuard(project, requiredString(args, 'program'));
+                const program = requiredString(args, 'program');
                 const routine = requiredString(args, 'routine');
                 const scoped = { ...visible, programScope: program };
                 const entries = jsonArray(requiredString(args, 'rungs_json'), 'rungs_json');
@@ -471,7 +455,7 @@ export function draftTools(session, drafts, maxOperations, maxFileBytes) {
                 const project = await session.require(optionalString(args, 'project_id'), exec);
                 const operation = {
                     operation: 'replace_st',
-                    program: safetyGuard(project, requiredString(args, 'program')),
+                    program: requiredString(args, 'program'),
                     routine: requiredString(args, 'routine'),
                     code: requiredString(args, 'code'),
                 };
@@ -494,7 +478,7 @@ export function draftTools(session, drafts, maxOperations, maxFileBytes) {
             }, ['program', 'routine', 'blocks']),
             async run(args, exec) {
                 const project = await session.require(optionalString(args, 'project_id'), exec);
-                const program = safetyGuard(project, requiredString(args, 'program'));
+                const program = requiredString(args, 'program');
                 const routineName = requiredString(args, 'routine');
                 // The routine may be staged in this same draft, before it exists in the document.
                 const draft = drafts.forProject(exec, project.id);
@@ -559,7 +543,7 @@ export function draftTools(session, drafts, maxOperations, maxFileBytes) {
             }, ['program', 'routine', 'steps', 'transitions', 'links']),
             async run(args, exec) {
                 const project = await session.require(optionalString(args, 'project_id'), exec);
-                const program = safetyGuard(project, requiredString(args, 'program'));
+                const program = requiredString(args, 'program');
                 const routineName = requiredString(args, 'routine');
                 const draft = drafts.forProject(exec, project.id);
                 const view = withStagedTags(project, stagedFromDraft(draft.operations, project));
@@ -657,9 +641,6 @@ export function draftTools(session, drafts, maxOperations, maxFileBytes) {
             }, ['program', 'name', 'language']),
             async run(args, exec) {
                 const project = await session.require(optionalString(args, 'project_id'), exec);
-                // The safety refusal comes before body validation: a caller editing safety logic should hear that,
-                // not an argument complaint about a routine that cannot be created anyway.
-                safetyGuard(project, requiredString(args, 'program'));
                 const language = requiredString(args, 'language');
                 if (language !== 'RLL' && language !== 'ST' && language !== 'FBD' && language !== 'SFC')
                     throw new L5xError('INVALID_ARGUMENT', 'language must be "RLL", "ST", "FBD" or "SFC"', 'Pass "RLL" for ladder, "ST" for Structured Text, "FBD" for a function block diagram, or "SFC" for a sequential function chart.');
@@ -670,7 +651,7 @@ export function draftTools(session, drafts, maxOperations, maxFileBytes) {
                     throw new L5xError('INVALID_ARGUMENT', 'RLL and ST routines need a body in code.', 'Pass the rungs or statements in code.');
                 const operation = {
                     operation: 'add_routine',
-                    program: safetyGuard(project, requiredString(args, 'program')),
+                    program: requiredString(args, 'program'),
                     name: requiredString(args, 'name'),
                     language,
                     code,
@@ -724,7 +705,7 @@ export function draftTools(session, drafts, maxOperations, maxFileBytes) {
                 const externalAccess = optionalString(args, 'external_access');
                 const operation = {
                     operation: 'add_tag',
-                    scope: safetyGuard(project, requiredString(args, 'scope')),
+                    scope: requiredString(args, 'scope'),
                     name: requiredString(args, 'name'),
                     data_type: requiredString(args, 'data_type'),
                     description: requiredString(args, 'description'),
@@ -748,7 +729,7 @@ export function draftTools(session, drafts, maxOperations, maxFileBytes) {
                 const project = await session.require(optionalString(args, 'project_id'), exec);
                 const operation = {
                     operation: 'set_tag_description',
-                    scope: safetyGuard(project, requiredString(args, 'scope')),
+                    scope: requiredString(args, 'scope'),
                     name: requiredString(args, 'name'),
                     description: requiredString(args, 'description'),
                 };

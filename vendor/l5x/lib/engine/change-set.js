@@ -348,9 +348,9 @@ const escape = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
 const cdata = (value) => `<![CDATA[${value.replaceAll(']]>', ']]]]><![CDATA[>')}]]>`;
 const replace = (xml, start, end, value) => xml.slice(0, start) + value + xml.slice(end);
 function editable(region) {
-    const protectedRegion = (region) => region.kind === 'EncodedData' || /safety/iu.test(region.attributes.Class ?? '') || Object.entries(region.attributes).some(([name, value]) => /Encrypted|SourceProtected/iu.test(name) && value.toLowerCase() !== 'false') || region.children.some(protectedRegion);
+    const protectedRegion = (region) => region.kind === 'EncodedData' || Object.entries(region.attributes).some(([name, value]) => /Encrypted|SourceProtected/iu.test(name) && value.toLowerCase() !== 'false') || region.children.some(protectedRegion);
     if (protectedRegion(region))
-        throw new EngineeringError('PROTECTED_TARGET', 'Safety or protected target cannot be changed');
+        throw new EngineeringError('PROTECTED_TARGET', 'Encoded or protected target cannot be changed');
 }
 function insert(xml, region, child) {
     if (!region.selfClosing)
@@ -380,13 +380,7 @@ function applyOperation(xml, operation, context) {
     let root = uniqueRegion(xmlRegions(xml), 'RSLogix5000Content');
     let controller = uniqueRegion(root.children, 'Controller');
     const program = (name) => {
-        const found = uniqueRegion(uniqueRegion(controller.children, 'Programs').children, 'Program', name);
-        if (/safety/iu.test(found.attributes.Class ?? '') || /^safety$/iu.test(name))
-            throw new EngineeringError('PROTECTED_TARGET', 'Safety programs cannot be changed');
-        const tasks = controller.children.find(child => child.kind === 'Tasks');
-        if (tasks?.children.some(task => /safety/iu.test(`${task.attributes.Type ?? ''} ${task.attributes.Class ?? ''}`) && task.children.some(child => child.kind === 'ScheduledPrograms' && child.children.some(program => program.attributes.Name?.toLowerCase() === name.toLowerCase()))))
-            throw new EngineeringError('PROTECTED_TARGET', 'Safety-scheduled programs cannot be changed');
-        return found;
+        return uniqueRegion(uniqueRegion(controller.children, 'Programs').children, 'Program', name);
     };
     if (operation.operation === 'add_udt') {
         requireIdentifier(operation.name, 'Data type');
@@ -413,8 +407,6 @@ function applyOperation(xml, operation, context) {
     }
     if (operation.operation === 'add_program') {
         requireIdentifier(operation.name, 'Program');
-        if (/^safety$/iu.test(operation.name))
-            throw new EngineeringError('PROTECTED_TARGET', 'A program named Safety reads as safety logic and is not created here');
         const existing = controller.children.find(child => child.kind === 'Programs');
         if (existing?.children.some(program => program.kind === 'Program' && program.attributes.Name?.toLowerCase() === operation.name.toLowerCase())) {
             throw new EngineeringError('NAME_COLLISION', 'Program already exists in this controller');
@@ -449,8 +441,6 @@ function applyOperation(xml, operation, context) {
         const task = tasks.children.find(candidate => candidate.kind === 'Task' && candidate.attributes.Name?.toLowerCase() === operation.task.toLowerCase());
         if (task === undefined)
             throw new EngineeringError('COMPONENT_NOT_FOUND', `No task named ${operation.task}; this controller declares ${tasks.children.filter(child => child.kind === 'Task').map(child => child.attributes.Name ?? '?').join(', ') || 'no tasks'}.`, 'Pass the name of an existing task, or create the program without scheduling.');
-        if (/safety/iu.test(task.attributes.Class ?? '') || /^safety$/iu.test(operation.task))
-            throw new EngineeringError('PROTECTED_TARGET', 'Safety tasks cannot be changed');
         // The program must exist before the schedule entry points at it, so a typo is caught here
         // rather than by Studio's import.
         program(operation.program);

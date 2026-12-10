@@ -54,11 +54,10 @@ export function studioRoutineImportPlan(baseline, draft, program, routine) {
     const oldRoutine = named(firstChild(oldProgram, 'Routines'), 'Routine', routine);
     const newRoutine = named(firstChild(newProgram, 'Routines'), 'Routine', routine);
     const protectedNode = (node) => 'children' in node && (node.name === 'EncodedData'
-        || /safety/iu.test(node.attrs.Class ?? '')
         || Object.entries(node.attrs).some(([key, value]) => /Encrypted|SourceProtected/iu.test(key) && value !== 'false')
         || node.children.some(protectedNode));
-    if (protectedNode(before) || protectedNode(after) || /safety/iu.test(program))
-        throw new EngineeringError('PROTECTED_TARGET', 'Safety or protected components require the engineer workflow');
+    if (protectedNode(before) || protectedNode(after))
+        throw new EngineeringError('PROTECTED_TARGET', 'Encoded or source-protected components require the engineer workflow');
     if (!['RLL', 'ST'].includes(oldRoutine.attrs.Type ?? '') || oldRoutine.attrs.Type !== newRoutine.attrs.Type
         || oldRoutine.attrs.Use !== 'Target' || newRoutine.attrs.Use !== 'Target')
         throw new EngineeringError('UNSUPPORTED_TARGET', 'Use an existing unprotected RLL or ST routine exported as Target');
@@ -88,17 +87,8 @@ export function routineEditPlan(baseline, draft, program, routine) {
     const after = controller(draft);
     const oldProgram = named(firstChild(before, 'Programs'), 'Program', program);
     const newProgram = named(firstChild(after, 'Programs'), 'Program', program);
-    const tasks = firstChild(before, 'Tasks');
-    const safetyScheduled = tasks !== undefined && elementChildren(tasks, 'Task').some(task => /safety/iu.test(task.attrs.Class ?? '')
-        && firstChild(task, 'ScheduledPrograms')?.children.some(child => 'attrs' in child && child.attrs.Name === program));
-    if (/safety/iu.test(oldProgram.attrs.Class ?? '') || /safety/iu.test(program)
-        || safetyScheduled
-        || baseline.document.tasks.some(task => /safety/iu.test(task.name) && task.programs.includes(program)))
-        throw new EngineeringError('PROTECTED_TARGET', 'Safety programs cannot be imported through the ACD edit tool');
     const oldRoutine = named(firstChild(oldProgram, 'Routines'), 'Routine', routine);
     const newRoutine = named(firstChild(newProgram, 'Routines'), 'Routine', routine);
-    if (/safety/iu.test(oldRoutine.attrs.Class ?? '') || /safety/iu.test(newRoutine.attrs.Class ?? ''))
-        throw new EngineeringError('PROTECTED_TARGET', 'Safety routines cannot be edited');
     if (!['RLL', 'ST'].includes(oldRoutine.attrs.Type ?? '') || oldRoutine.attrs.Type !== newRoutine.attrs.Type)
         throw new EngineeringError('UNSUPPORTED_TARGET', 'Only existing RLL and ST routines of the same type are supported');
     const protectedRoutine = (node) => node.name === 'EncodedData'

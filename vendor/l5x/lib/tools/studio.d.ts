@@ -23,8 +23,8 @@ export declare function studioTools(session: ProjectSession, state: StudioState)
  * Why an export belongs to a GuardLogix or Compact GuardLogix safety controller, most specific first.
  *
  * The element form (<SafetyTask>) is what older exports write; newer exports name the task and
- * program in an attribute and mark them with Class="Safety", which the element-only check missed,
- * so the offline build was attempted and aborted with XMLSrv_E_IMPORT_ABORTED_NO_CHANGES.
+ * program in an attribute and mark them with Class="Safety", which the element-only check missed.
+ * Detection is diagnostic only: no policy refusal keys off it any more.
  */
 export declare function safetyEvidence(xml: string): string[];
 /** True when the export belongs to a GuardLogix or Compact GuardLogix safety controller. */

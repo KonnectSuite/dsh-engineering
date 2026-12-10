@@ -1,5 +1,6 @@
 import { evidenceOf, resolveSymbol } from "./analysis.js";
 import { engineeringTags, moduleConfigurations } from "./configuration.js";
+import { moduleDescriptions } from "./io-description.js";
 import { MNEMONIC_RENAME_MAJOR, mnemonicMismatchesIn, mnemonicsIn } from "./mnemonics.js";
 import { INSTRUCTIONS, instructionByName } from "./instructions.js";
 import { validateDiagram, validateSfcDiagram } from "./fbd.js";
@@ -115,6 +116,8 @@ export function compareProjects(before, after) {
     const hasLocal = (rows) => rows.some(row => row.name === 'Local');
     const modulesBefore = oldModules;
     const modulesAfter = hasLocal(oldModules) ? newModules : newModules.filter(row => row.name !== 'Local');
+    const oldDescriptions = moduleDescriptions(before.xml);
+    const newDescriptions = hasLocal(oldDescriptions) ? moduleDescriptions(after.xml) : moduleDescriptions(after.xml).filter(row => row.name !== 'Local');
     const controllerBefore = effectiveController(a.controller);
     const controllerAfter = effectiveController(b.controller);
     const oldRoutines = allRoutines(a);
@@ -126,6 +129,8 @@ export function compareProjects(before, after) {
         ...changes('udt', userTypes(a), userTypes(b), v => v.name),
         ...changes('aoi', a.aois.map(({ routines: _routines, ...rest }) => rest), b.aois.map(({ routines: _routines, ...rest }) => rest), v => v.name),
         ...changes('module', modulesBefore, modulesAfter, v => v.name),
+        ...changes('module_description', oldDescriptions.map(({ points: _points, ...rest }) => rest), newDescriptions.map(({ points: _points, ...rest }) => rest), v => v.name),
+        ...changes('io_point', oldDescriptions.flatMap(module => module.points.map(point => ({ module: module.name, ...point }))), newDescriptions.flatMap(module => module.points.map(point => ({ module: module.name, ...point }))), v => v.module + '::' + v.operand),
         ...changes('alarm', a.alarms, b.alarms, v => v.name),
         ...changes('routine', oldRoutines.map(({ body: _body, ...rest }) => rest), newRoutines.map(({ body: _body, ...rest }) => rest), v => `${v.program}::${v.name}`),
     ];
@@ -600,7 +605,9 @@ export function runChecks(project, baseline) {
     // XMLSrv_E_IMPORT_ABORTED_NO_CHANGES, and no rule saw it: 318 findings passed, the
     // importer refused. Studio refuses to import this export, so it is critical.
     for (const module of doc.modules) {
-        if (module.name === '' || /^[A-Za-z_][A-Za-z0-9_]*$/u.test(module.name))
+        // Unnamed chassis modules are normal: the model synthesizes their identity as parent:slot.
+        // Only an explicit Name is the identifier Studio validates.
+        if (module.unnamed === true || module.name === '' || /^[A-Za-z_][A-Za-z0-9_]*$/u.test(module.name))
             continue;
         report('MODULE_NAME_ILLEGAL', 'critical', `Module Name "${module.name}" is not a legal Logix identifier; Studio refuses to import an export carrying this defect (the import aborts with XMLSrv_E_IMPORT_ABORTED_NO_CHANGES).`, { module: module.name, catalogNumber: module.catalogNumber }, 'high');
     }

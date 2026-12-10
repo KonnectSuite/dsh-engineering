@@ -376,6 +376,51 @@ export async function editOfflineAcd(acdPath, draft, program, routine, outputPat
         partial_output_path: !passed && existsSync(output) ? output : null, import_errors: importErrors,
         failure_stage: passed ? null : result.output.includes('Build succeeded') ? 'save_or_export' : result.output.includes('Build started') ? 'build' : result.output.includes('OFFLINE_COMPONENT_IMPORT_STARTED') ? 'component_import' : 'open_or_prepare_component' };
 }
+/**
+ * Edit a module's description and channel text through the SDK's partial module import.
+ *
+ * This is deliberately separate from `editOfflineAcd`: a module is not a routine, the
+ * import target is the module element, and the bridge needs the module name to report
+ * which signature it found before and after the build.
+ */
+export async function editModulesInAcd(acdPath, draft, moduleExportXml, moduleName, outputPath, exportPath, signal) {
+    const availability = await studioSdkStatus();
+    checkProject(draft, availability);
+    if (Number.parseInt(draft.softwareRevision, 10) < MIN_BUILD_REVISION)
+        throw new EngineeringError('SDK_BUILD_UNSUPPORTED', `Offline ACD edit/build requires project revision ${MIN_BUILD_REVISION} or later because the SDK selects the engine by project revision (observed: "${BUILD_REVISION_OBSERVED}"). Use Studio 5000 for a revision ${draft.softwareRevision} project.`);
+    const source = resolve(acdPath);
+    const output = resolve(outputPath);
+    const exported = resolve(exportPath);
+    if (extname(source).toLowerCase() !== '.acd' || extname(output).toLowerCase() !== '.acd' || extname(exported).toLowerCase() !== '.l5x')
+        throw new EngineeringError('INVALID_OUTPUT', 'Source/output must be ACD and result export must be L5X');
+    for (const path of [output, exported, `${output}.module.l5x`]) {
+        if (existsSync(path))
+            throw new EngineeringError('OUTPUT_EXISTS', `Output must be new: ${path}`);
+        await createOutputFolder(path);
+    }
+    const sourceHash = createHash('sha256').update(await readFile(source)).digest('hex');
+    if (createHash('sha256').update(await readFile(draft.path)).digest('hex') !== draft.sha256)
+        throw new EngineeringError('STALE_EXPORT', 'Draft changed since l5x_open_project');
+    const modulePath = `${output}.module.l5x`;
+    await writeFile(modulePath, moduleExportXml, 'utf8');
+    await ensureBridge(availability, signal);
+    const result = await run('dotnet', [bridgeDllFor(bridgeTargetFramework), 'edit-modules', source, modulePath, output, moduleName, exported, sourceHash, createHash('sha256').update(moduleExportXml).digest('hex')], 240_000, signal);
+    const summary = /<Summary Warnings="(\d+)" Errors="(\d+)"\s*\/>/u.exec(result.output);
+    const importErrors = summary === null ? null : Number(summary[2]);
+    const before = /^BEFORE_SAFETY_SIGNATURE=(.*)$/mu.exec(result.output)?.[1]?.trim() ?? '';
+    const after = /^AFTER_SAFETY_SIGNATURE=(.*)$/mu.exec(result.output)?.[1]?.trim() ?? '';
+    const passed = result.code === 0 && result.output.includes('OFFLINE_MODULE_EDIT_SUCCEEDED') && existsSync(output) && existsSync(exported) && (importErrors ?? 0) === 0;
+    return {
+        output_path: passed ? output : null,
+        result_export_path: passed ? exported : null,
+        before_signature: before === '' ? null : before,
+        after_signature: after === '' ? null : after,
+        signature_removed: before !== '' && after === '',
+        log: sdkDiagnosticLines(result.output).slice(-80).join('\n').slice(-24_000),
+        failure_stage: passed ? null : result.output.includes('Build succeeded') ? 'save_or_export' : result.output.includes('Build started') ? 'build' : result.output.includes('OFFLINE_MODULE_IMPORT_STARTED') ? 'module_import' : 'open_or_prepare_module',
+        import_errors: importErrors,
+    };
+}
 export async function readControllerMode(project, commPath, signal, snapshotPath) {
     const availability = await studioSdkStatus();
     checkProject(project, availability);

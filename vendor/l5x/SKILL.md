@@ -124,6 +124,7 @@ when that is the source of truth. Never write to `<workspace>/_backups`.
   Rename a draft's controller by editing its `ProjectProperties` route, not by hand-editing the XML
   declaration.
 - `l5x_build_acd_from_draft` imports one changed routine into a new ACD, builds it and exports.
+- `l5x_edit_io_descriptions` edits module/channel text.
 - `l5x_studio_review_evidence` checks names and verbatim quotes before you report.
 - `l5x_controller_approval_status` says whether this session can ask. If it says controller actions
   cannot be requested, **stop and ask the engineer to switch the session to a preset that asks for

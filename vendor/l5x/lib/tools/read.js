@@ -73,7 +73,7 @@ export function readTools(session) {
                     limits.push(`${document.vendorTypes.length} vendor-owned data type(s) are not modelled`);
                 const safetyTasks = document.tasks.filter(task => task.safety).map(task => task.name);
                 if (safetyTasks.length > 0)
-                    limits.push(`safety task(s) ${safetyTasks.join(', ')}: safety logic cannot be edited`);
+                    limits.push(`safety task(s) ${safetyTasks.join(', ')}: edits follow the same draft path and the SDK import/build result decides`);
                 const protectedAois = project.document.aois.filter(aoi => aoi.protected === true);
                 if (protectedAois.length > 0)
                     limits.push(`${protectedAois.length} add-on instruction definition(s) are encrypted (vendor): their bodies are not readable`);

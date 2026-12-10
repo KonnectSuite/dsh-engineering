@@ -73,6 +73,24 @@ export declare function editOfflineAcd(acdPath: string, draft: ProjectSnapshot, 
     failure_stage: string | null;
     import_errors: number | null;
 }>;
+export interface ModuleEditSdkResult {
+    readonly output_path: string | null;
+    readonly result_export_path: string | null;
+    readonly before_signature: string | null;
+    readonly after_signature: string | null;
+    readonly signature_removed: boolean;
+    readonly log: string;
+    readonly failure_stage: string | null;
+    readonly import_errors: number | null;
+}
+/**
+ * Edit a module's description and channel text through the SDK's partial module import.
+ *
+ * This is deliberately separate from `editOfflineAcd`: a module is not a routine, the
+ * import target is the module element, and the bridge needs the module name to report
+ * which signature it found before and after the build.
+ */
+export declare function editModulesInAcd(acdPath: string, draft: ProjectSnapshot, moduleExportXml: string, moduleName: string, outputPath: string, exportPath: string, signal?: AbortSignal): Promise<ModuleEditSdkResult>;
 export declare function readControllerMode(project: ProjectSnapshot, commPath: string, signal?: AbortSignal, snapshotPath?: string): Promise<object>;
 /** Read the exported Controller attribute, never an instruction string or a guessed route. */
 export declare function savedL5xCommPath(xml: string): string;
