@@ -147,6 +147,13 @@ export declare function readCompoundFile(path: string): ReadonlyMap<string, Buff
  * messageCount`, `u16` pad, the message records, then the trailer that carries
  * the `<alarm>` header values.
  *
+ * The message-section header has two observed encodings, both version 16: a
+ * populated database writes `[count u32][pad u16]` (pad 0), and a near-empty
+ * one writes `[count u16][reserved u32]` (reserved holds the no-trigger
+ * sentinel). Both consume six bytes, so the records start at the same offset
+ * either way; a count that cannot fit in the remaining bytes is the marker for
+ * the narrow form.
+ *
  * @param buf - `Alarms` stream bytes.
  * @returns Records in file order.
  */

@@ -157,6 +157,13 @@ function cursor(buf) {
  * messageCount`, `u16` pad, the message records, then the trailer that carries
  * the `<alarm>` header values.
  *
+ * The message-section header has two observed encodings, both version 16: a
+ * populated database writes `[count u32][pad u16]` (pad 0), and a near-empty
+ * one writes `[count u16][reserved u32]` (reserved holds the no-trigger
+ * sentinel). Both consume six bytes, so the records start at the same offset
+ * either way; a count that cannot fit in the remaining bytes is the marker for
+ * the narrow form.
+ *
  * @param buf - `Alarms` stream bytes.
  * @returns Records in file order.
  */
@@ -174,8 +181,13 @@ export function parseAlarmsStream(buf) {
             pairs.push([read.str(), read.str()]);
         triggers.push({ slot, exp, ints, pairs, labelId: read.u32() });
     }
-    const messageCount = read.u32();
-    const pad = read.u16();
+    const countWide = read.u32();
+    const padWide = read.u16();
+    // The smallest message record is two strings and six u32s: 28 bytes, so a
+    // wide count that cannot fit in what remains is the narrow form reinterpreted.
+    const narrow = countWide * 28 > read.remaining();
+    const messageCount = narrow ? countWide & 0xffff : countWide;
+    const pad = narrow ? (countWide >>> 16) | (padWide << 16) : padWide;
     const messages = [];
     for (let index = 0; index < messageCount; index++) {
         const slot = read.str();

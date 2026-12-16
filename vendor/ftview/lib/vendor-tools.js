@@ -48,7 +48,7 @@ export function vendorTools(fs, session) {
     return [
         tool({
             name: 'ftview_apps',
-            description: 'List the FactoryTalk View ME applications installed on this host, through the vendor export server. Requires FactoryTalk View ME on the machine. This is for joining an application that already exists; a new build starts from the brief, the published patterns and the standards, not from what happens to be installed (CRAFT-ORD-01).',
+            description: 'List the FactoryTalk View ME applications installed on this host, through the vendor export server; each row carries the last-modified date of its application database (`modified`), so recency picks the application. Requires FactoryTalk View ME on the machine. This is for joining an application that already exists; a new build starts from the brief, the published patterns and the standards, not from what happens to be installed (CRAFT-ORD-01).',
             parameters: object({
                 filter: string('Case-insensitive substring matched against the application name.'),
             }, []),

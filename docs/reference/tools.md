@@ -4,7 +4,7 @@
 
 The engineering bundle registers **194 tools** for L5X and Migration and PLC-5 and RSLogix 500 and Engineering resources and FactoryTalk View and MotionWorks IEC and Electrical Designer. Each tool answers with a summary,
 structured data and suggested next calls; expected failures return a code, a message and a fix.
-Those 194 definitions total **189521 characters** of model-visible JSON — name, description and
+Those 194 definitions total **189637 characters** of model-visible JSON — name, description and
 parameter schema — which is the cost the [component contract](components.md) budgets for a default-on row.
 See [Examples](../examples.md) for end-to-end usage and the [README](../../README.md) for components and switches.
 
@@ -1347,7 +1347,7 @@ No parameters.
 
 #### `ftview_apps`
 
-List the FactoryTalk View ME applications installed on this host, through the vendor export server. Requires FactoryTalk View ME on the machine. This is for joining an application that already exists; a new build starts from the brief, the published patterns and the standards, not from what happens to be installed (CRAFT-ORD-01).
+List the FactoryTalk View ME applications installed on this host, through the vendor export server; each row carries the last-modified date of its application database (`modified`), so recency picks the application. Requires FactoryTalk View ME on the machine. This is for joining an application that already exists; a new build starts from the brief, the published patterns and the standards, not from what happens to be installed (CRAFT-ORD-01).
 
 | Parameter | Type | Required | Meaning |
 |---|---|---|---|

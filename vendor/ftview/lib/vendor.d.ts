@@ -22,6 +22,8 @@ export interface MeApplication {
     readonly platform?: string;
     /** Version string when the engine reports one. */
     readonly version?: string;
+    /** Last-modified date of the application database (`<name>.med`), when the store holds one. */
+    readonly modified?: string;
 }
 /** Result of one vendor call. */
 export interface VendorResult<T> {
@@ -45,6 +47,17 @@ export declare function vendorFailure(stderr: string): string;
  * @returns Applications, or the reason the engine could not be reached.
  */
 export declare function listApplications(): Promise<VendorResult<readonly MeApplication[]>>;
+/**
+ * Stamp each application with the last-modified date of its database. The
+ * engine's list carries no timestamp, and the `.med` mtime is the recency
+ * signal an engineer picks an application by; an application whose store holds
+ * no database keeps the field absent.
+ *
+ * @param apps - Applications as the engine listed them.
+ * @param documentsRoot - Public Documents folder, injectable for tests.
+ * @returns The same applications, each carrying `modified` when known.
+ */
+export declare function withDatabaseRecency(apps: readonly MeApplication[], documentsRoot?: string): MeApplication[];
 /**
  * Export one application's displays and global objects into a new folder.
  *

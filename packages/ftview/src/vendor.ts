@@ -30,6 +30,8 @@ export interface MeApplication {
   readonly platform?: string
   /** Version string when the engine reports one. */
   readonly version?: string
+  /** Last-modified date of the application database (`<name>.med`), when the store holds one. */
+  readonly modified?: string
 }
 
 /** Result of one vendor call. */
@@ -149,10 +151,29 @@ export async function listApplications(): Promise<VendorResult<readonly MeApplic
   if (result.code !== 0) return { error: `The ME export server is unavailable: ${reason}` }
   try {
     const parsed = JSON.parse(result.stdout) as { apps?: readonly MeApplication[] }
-    return { value: parsed.apps ?? [] }
+    return { value: withDatabaseRecency(parsed.apps ?? []) }
   } catch {
     return { error: 'The ME export server returned an unreadable answer.' }
   }
+}
+
+/**
+ * Stamp each application with the last-modified date of its database. The
+ * engine's list carries no timestamp, and the `.med` mtime is the recency
+ * signal an engineer picks an application by; an application whose store holds
+ * no database keeps the field absent.
+ *
+ * @param apps - Applications as the engine listed them.
+ * @param documentsRoot - Public Documents folder, injectable for tests.
+ * @returns The same applications, each carrying `modified` when known.
+ */
+export function withDatabaseRecency(apps: readonly MeApplication[], documentsRoot?: string): MeApplication[] {
+  return apps.map(app => {
+    const folder = projectFolder(app.name, documentsRoot)
+    if (folder === undefined) return app
+    const database = join(folder, `${app.name}.med`)
+    return existsSync(database) ? { ...app, modified: modifiedOn(database) } : app
+  })
 }
 
 /**

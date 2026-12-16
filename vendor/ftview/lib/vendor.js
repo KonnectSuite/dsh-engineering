@@ -122,11 +122,30 @@ export async function listApplications() {
         return { error: `The ME export server is unavailable: ${reason}` };
     try {
         const parsed = JSON.parse(result.stdout);
-        return { value: parsed.apps ?? [] };
+        return { value: withDatabaseRecency(parsed.apps ?? []) };
     }
     catch {
         return { error: 'The ME export server returned an unreadable answer.' };
     }
+}
+/**
+ * Stamp each application with the last-modified date of its database. The
+ * engine's list carries no timestamp, and the `.med` mtime is the recency
+ * signal an engineer picks an application by; an application whose store holds
+ * no database keeps the field absent.
+ *
+ * @param apps - Applications as the engine listed them.
+ * @param documentsRoot - Public Documents folder, injectable for tests.
+ * @returns The same applications, each carrying `modified` when known.
+ */
+export function withDatabaseRecency(apps, documentsRoot) {
+    return apps.map(app => {
+        const folder = projectFolder(app.name, documentsRoot);
+        if (folder === undefined)
+            return app;
+        const database = join(folder, `${app.name}.med`);
+        return existsSync(database) ? { ...app, modified: modifiedOn(database) } : app;
+    });
 }
 /**
  * Export one application's displays and global objects into a new folder.

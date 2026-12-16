@@ -15,6 +15,10 @@
   does not stage. Symbol/tag replacement (the 101-tag placeholder migration) is a different
   machine and ships in 0.113.0; until then the skill documents the proven interim route
   (scratch-folder script + compare + Studio build).
+- **`ftview_apps` reports when each application was last touched.** The engine's list carries no
+  timestamp, and a real session compared `.med` files by hand to pick the newest application.
+  Every row now carries `modified` — the last-modified date of the application database
+  (`<name>.med`) — so the authoring flow picks by recency instead of disk archaeology.
 
 - **The structure-tag dialect is now knowledge; `l5x_draft_tag_update` is recorded for 0.113.0.**
   A real session's preset work hit the "Radix not supported" / "Data type mismatch" class twice:
