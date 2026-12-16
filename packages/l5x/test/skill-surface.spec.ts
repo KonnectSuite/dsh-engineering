@@ -40,7 +40,7 @@ const HOST_TOOLS = new Set([
   'l5x_studio_sdk_status',
   'l5x_verify_offline_l5x',
 ])
-const PARAMETERS = new Set(['project_id', 'spec_json', 'arguments_json', 'paste_text', 'neutral_text', 'linx_route'])
+const PARAMETERS = new Set(['project_id', 'spec_json', 'arguments_json', 'data_type', 'paste_text', 'neutral_text', 'linx_route'])
 
 describe('the skill surface', () => {
   it('fits the component budget', () => {
