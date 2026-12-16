@@ -54,7 +54,6 @@ const PRODUCT_ORDER = [
     { product: 'ftview', title: 'FactoryTalk View ME' },
     { product: 'mwi', title: 'MotionWorks IEC' },
     { product: 'optix', title: 'FactoryTalk Optix' },
-    { product: 'electrical', title: 'Electrical Designer' },
     { product: 'legacy', title: 'RSLogix 500 / 5 migration' },
     { product: 'shared', title: 'Shared' },
 ];
@@ -303,12 +302,6 @@ export const MANIFEST = [
         guidance: 'Run this bundle\u2019s install-ftx-mcp.ps1 (private venv under %LOCALAPPDATA%\\ftx-mcp, one scheduled task, no administrator prompt).',
         script: 'install-ftx-mcp.ps1', uninstallable: true,
         probe: probeService,
-    },
-    {
-        id: 'opencad', product: 'electrical', title: 'OpenCAD Studio + OpenCadElectrical plugin', required: true, order: 11,
-        enables: 'every ecad_* tool — the drafting surface and the Electrical plugin, reached through the editor\u2019s own MCP server.',
-        guidance: 'Install OpenCAD Studio and the OpenCadElectrical plugin from their own distribution. The bundle never installs or bundles the editor.',
-        probe: vendorProductProbe(/opencad/i),
     },
     {
         id: 'rslogix500', product: 'legacy', title: 'RSLogix 500 (SLC 500 / MicroLogix)', required: true, order: 12,

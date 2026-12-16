@@ -23,8 +23,7 @@ export const COMPONENTS = [
   "optix",
   "migration",
   "plc5",
-  "slc",
-  "electrical"
+  "slc"
 ]
 
 /**

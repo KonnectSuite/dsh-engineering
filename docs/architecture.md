@@ -34,14 +34,13 @@ packages/{l5x,viewer}           L5X host tools, the rockwell-l5x skill, CIP work
 packages/{ftview,ftview-viewer} FactoryTalk View host tools and skill; ME display preview face
 packages/ecad                   the DXF/DWG engine, DWG converter and the drawing pane (viewer payload)
 packages/{mwi,resources}        MotionWorks host tools and skill; standards corpus, index and profile
-packages/electrical             the Electrical Designer tools, the five skills, the pinned plugin corpus and contract.json
 packages/{migration,plc5,slc}    legacy assessment/lint/compare/resolver/report; RSLogix 5 and RSLogix 500 headless readers
 packages/optix                  the published Optix build, tracked as source: no source here
 presets/                        billion-context: the bili compaction gate adapter
 scripts/{build-client,assemble}.mjs  fold the four faces into lib/client.js and render the Typert
-                                artifact; copy nine built components, plus the drawing viewer payload,
+                                artifact; copy eight built components, plus the drawing viewer payload,
                                 into the vendor/ tree
-vendor/                         the committed install payload: nine components plus the drawing viewer payload, written by `pnpm assemble`
+vendor/                         the committed install payload: eight components plus the drawing viewer payload, written by `pnpm assemble`
 ```
 
 `lib/client.js` is committed and a test fails when it is stale; `vendor/` is generated and ignored.
@@ -50,7 +49,7 @@ vendored as a published build, so its tree is the source of truth for that row.
 
 ## Row model
 
-The patch inserts ten rows with stable ids — seven product rows, two support-component rows and one
+The patch inserts nine rows with stable ids — six product rows, two support-component rows and one
 surface row:
 
 | id | entry | mounts | config (default) | tools |
@@ -64,7 +63,6 @@ surface row:
 | `plc5` | `entries/plc5.js` | `.RSP` reader, ladder text, search, I/O census, chassis, data files, processor, six text readers, `plc5_docs`. **Ships off**; writes nothing | — | 15 |
 | `slc` | `entries/slc.js` | RSLogix 500 text reads, I/O census, database, processor, `slc500_docs`. **Ships off**; writes nothing | — | 10 |
 | `optix` | `entries/optix.js` | the prebuilt Studio engine (reads, authoring, preview, NetLogic) and the NetLogic reader | `allowWrites`, `allowDestructive`, `allowInvoke`, `preview`, `netlogic` on; `bridgeUrls` `http://127.0.0.1:8768` | 35 |
-| `ecad` | `entries/ecad.js` | the electrical records (status, profile, project, drawings, symbols, place, device, wire, report, verify, capture, harvest, docs) and the CAD surface (draw, edit, annotate, layers, blocks, layout, plot, measure), over the OpenCAD Studio MCP server | `cad`, `electrical`, `managed`, `allowLaunch`, `skill` on | 21 |
 
 Ids are the contract: profiles, patches and the Plugins page address a row by id, so a row's
 implementation can be rebuilt without resetting the user's enabled state. A **product row** is a

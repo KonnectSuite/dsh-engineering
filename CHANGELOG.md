@@ -46,6 +46,21 @@
   budget, so its live-read guidance stayed in the sections it already had (`Live reads`, `Controller:
   identity`) and the MPiec caveat lives on the dependency board.
 
+### Removed
+
+- **The Electrical Designer component is retired; the read-only DXF/DWG drawing preview stays.** The
+  `ecad` row and its whole surface are gone — the 22 OpenCAD Studio tools (`ecad_*` drawing records and
+  the CAD drafting layer), the five skills (`ecad-electrical-designer`, `cad-drafting`, `cad-sheet-set`,
+  `ecad-symbol-authoring`, `ecad-project-books`), `packages/electrical` with its pinned OpenCadElectrical
+  contract, the row entry, the tests and the product docs — removed together per the retirement
+  checklist, down to the generated tool reference and the lockfile. The DXF/DWG drawing preview is a
+  different component: the `viewers` surface's `packages/ecad`, which renders the drawing pane and its
+  Remote service, and it is untouched, because a preview reads and shows drawings the retired tool set
+  drove but does not own. Electrical-drawing authoring now belongs to AryaCAD Electrical through the
+  owner's own MCP row. The bundle goes from 10 rows and 230 declared tools to 9 rows and 208 (183
+  default-on, 173 in the generated reference); the acadrust/ACadSharp and `@mlightcad/data-model` notices
+  stay with the viewer they belong to.
+
 ## 0.112.1 - 2026-12-16
 
 ### Changed

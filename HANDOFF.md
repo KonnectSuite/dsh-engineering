@@ -6,13 +6,13 @@ Current state of this tree on 2026-12-16. History belongs to [CHANGELOG.md](CHAN
 
 | | |
 | --- | --- |
-| Branch | `main`, at the v0.112.0 release commit `3673514`; the staged dependency-board + MotionWorks batch commits on top (unreleased). Tag `v0.112.0` points at the release commit. |
-| Version | **0.112.0 released** (2026-12-16, GitHub tag + Release with tarball and sha256 `ff8b3dae…`; nothing published to npm). An unreleased batch — the dependency board + MotionWorks IEC fixes — is staged under `## [Unreleased]`. |
+| Branch | `main`, on top of the v0.112.1 release commit `073276a`; the dependency-board + MotionWorks batch and the ECAD retirement are committed on top (unreleased, not pushed). Tag `v0.112.1` points at the release commit. |
+| Version | **0.112.1 released** (2026-12-16, on origin/main; nothing published to npm). An unreleased batch — the dependency board, the MotionWorks IEC fixes and the ECAD retirement — is staged under `## [Unreleased]`. |
 | Release state | **GitHub tag, no npm publish.** `pnpm release <x.y.z>` is the release path; the central market card is frozen at 0.109.0 and is not updated for a git tag. |
-| Unreleased work | The dependency board + MotionWorks IEC fixes batch (below), staged under `## [Unreleased]`; not released, no tag. |
-| Surface | **230 declared tools** (l5x 60, ftview 53, mwi 24, optix 35, migration 8, plc5 15, slc 10, engineering-resources 3, electrical 22), **205 default-on** — `engineering_dependencies` added. 10 rows. |
-| Generated reference | `docs/reference/tools.md` + `tools.json`: **195 tools** in 24 groups (the 32 vendored Optix tools are not generated). |
-| Context budget | `defaultOnTools` **205**; `defaultOnSchemaCharacters` ceiling **173,544** (raised 2026-12-16 for `engineering_dependencies`; dated measurements in `components.json`). |
+| Unreleased work | The dependency board + MotionWorks IEC fixes batch and the ECAD retirement (below), staged under `## [Unreleased]`; not released, no tag. |
+| Surface | **208 declared tools** (l5x 60, ftview 53, mwi 24, optix 35, migration 8, plc5 15, slc 10, engineering-resources 3), **183 default-on** — `engineering_dependencies` added, the Electrical Designer (electrical 22) retired. 9 rows. |
+| Generated reference | `docs/reference/tools.md` + `tools.json`: **173 tools** in 22 groups (the 32 vendored Optix tools are not generated). |
+| Context budget | `defaultOnTools` **183** (the ECAD retirement removed 22 default-on tools); `defaultOnSchemaCharacters` ceiling **173,544** (a valid upper bound after the removal; dated measurements in `components.json`). |
 | Skill budget | `packages/l5x/SKILL.md` **15,933 / 16,000**; `packages/ftview/SKILL.md` **10,357 / 10,400** (raised 2026-12-16; measured count noted in `components.json`). |
 | Starters | `optix_template` offers **two** starters, `arya-optix-ipc` and `arya-optix-panel`, both blank. The branded `arya-optix-app` starter was retired in 0.106.0. |
 | Optix toolchain on this host | ftx-mcp **1.0.9** installed at `C:\Users\KNPhu\ftx-mcp` (venv + two scheduled tasks with no triggers), service on `:8765`/`:8766`, CDP Chrome on `:9222`, bridge on `:8768`. The AryaAI-managed 1.0.7 install was removed. The plugin starts the service on the first bridge call. |
@@ -46,6 +46,8 @@ Benefits: no new row, namespace, COMPONENTS entry or patch change; the row's act
 spans the product skills; the face key is `@aryacode/dsh-engineering#engineering-resources`. The
 manifest also dropped pycomm3 and PyMuPDF — they are not bundle dependencies, and pycomm3 was a
 workaround for the L5X discovery gap the live-read tools and the frontmatter now answer.
+
+**Also in this unreleased batch: the ECAD retirement.** The Electrical Designer component (the `ecad` row, `packages/electrical`, its 22 tools and 5 skills) is retired — row, entry, package, tests, docs and the generated tool reference removed together per the retirement checklist — while the read-only DXF/DWG drawing preview (`packages/ecad`, on the `viewers` surface) is kept. Detail in the CHANGELOG `[Unreleased]` → Removed.
 
 **Host question for the owner (record beside the ftview `exec.cwd` item).** `exec.cwd` reaches the pwsh
 and ftview tool calls but not the mwi ones — the MotionWorks tools got `undefined` and fell back to
@@ -338,12 +340,6 @@ above. Its authoring scripts live outside the checkout, in
    (native capture + OCR or the served page).
 
 ## Not proved — do not read these as working
-
-- **Electrical Designer live pair.** No OpenCAD Studio session was started on this host, so there is no
-  live `ecad_status`, placement or plot transcript. The row is **beta**; `docs/capabilities.md` records it
-  as `not-runnable`, and the offline substitute is `test/electrical.spec.mjs` plus `test/ecad-drift.spec.mjs`
-  (contract↔tag↔knowledge agreement, 22 tool schemas, parsers, drift diff). Run `ecad_status` once on a
-  machine with the editor and plugin, then record the pair here.
 
 - **Optix sign-in.** The overlay opens, both fields take text, `Session.ChangeUser` is implemented, but a
   `Button` inside an overlay `Rectangle` never fires its click in this bridge build and `wire_event` cannot

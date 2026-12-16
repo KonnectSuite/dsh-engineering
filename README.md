@@ -6,11 +6,10 @@
 
 **Automation-engineering tools, skills and file viewers for DeepSeek Harness / AryaCode.** One
 install gives an agent the surfaces an automation engineer works in: Studio 5000, FactoryTalk
-View ME, FactoryTalk Optix, MotionWorks IEC 3, OpenCAD Studio with the OpenCadElectrical plugin,
-RSLogix 5 and RSLogix 500 reads, SLC 500 / PLC-5 to Logix migration, and a read-only DXF/DWG
-drawing preview.
+View ME, FactoryTalk Optix, MotionWorks IEC 3, RSLogix 5 and RSLogix 500 reads, SLC 500 / PLC-5
+to Logix migration, and a read-only DXF/DWG drawing preview.
 
-**One bundle: 10 component rows · 230 tools · 7 products · every component is beta**
+**One bundle: 9 component rows · 208 tools · 6 products · every component is beta**
 
 ## What it does
 
@@ -19,7 +18,6 @@ drawing preview.
 | **Studio 5000 L5X** | 60 | on | beta | [L5X](docs/products/l5x.md) | Read, check, compare and document an L5X/ACD; stage ladder edits as a new file; edit module and channel descriptions through the SDK; optional Logix Designer SDK work; live EtherNet/IP reads and two approval-gated writes; `l5x_docs` over the authored corpus and the installed Studio help index, with revision guards |
 | **FactoryTalk View ME** | 53 | on | beta | [FactoryTalk View](docs/products/ftview/README.md) · [Cross-referencing HMI to PLC](docs/products/ftview/cross-reference.md) | Read an ME export, run structural checks, edit displays, tags and objects, validate against the vendor schema, stage a Studio import handoff, and search `ftview_docs` |
 | **FactoryTalk Optix** | 35 | on | beta | [Optix](docs/products/optix/README.md) · [NetLogic](docs/products/optix/netlogic.md) · [Screens](docs/products/optix/screens.md) · [Project model](docs/products/optix/project.md) · [Artwork](docs/products/optix/artwork.md) · [Production readiness](docs/products/optix/production.md) · [Design-loop contract](docs/products/optix/design-loop-contract.md) | Read and author a loaded Optix Studio project through a bridge, draw operator screens, write and compile NetLogic C#, drive the emulator preview |
-| **Electrical Designer** | 22 | on | beta | [Electrical Designer](docs/products/electrical-designer.md) · [Electrical reference](docs/reference/electrical.md) · [Surface decision](docs/decisions/electrical-skill-surface.md) | Drive OpenCAD Studio over its MCP server: probe the editor and plugin, read and write parts, terminals, wires and ratings, harvest circuits, report and verify the drawing records, and draft the CAD layer (draw, edit, annotate, layers, blocks, layout, plot, measure) |
 | **MotionWorks IEC** | 24 | on | beta | [MotionWorks IEC](docs/products/mwi.md) | Operate a running MotionWorks IEC 3 Pro IDE on the real project files: read, edit, compile, diagnose, verify - and report honestly when the IDE is absent |
 | **SLC 500 and PLC-5 to Logix migration** | 8 | on | beta | [Migration](docs/products/migration.md) | Assess a legacy program, lint the `.L5K` the migration wizard writes, resolve its conversion markers, write the report a person signs off from, and search `migration_docs` |
 | **RSLogix 5 (PLC-5) program reads** | 15 | off | beta | [PLC-5](docs/products/plc5.md) | Open a `.RSP` hidden and read program files, ladder, symbols, I/O footprint, chassis configuration and processor identity; six read-only text-export readers and `plc5_docs` |
@@ -54,7 +52,6 @@ all ship on except the two marked off by default.
 | `plc5` | RSLogix 5 (PLC-5) read-only product row | **off by default** |
 | `slc` | RSLogix 500 (SLC 500 / MicroLogix) read-only product row | **off by default** |
 | `optix` | FactoryTalk Optix project and NetLogic surfaces | on |
-| `ecad` | OpenCAD Studio drafting surface and the OpenCadElectrical plugin | on |
 
 Turn any row off from its Configure page when the profile is read-only or the request budget is
 tight. PLC-5 and SLC 500 are read-only surfaces on a legacy platform, so they ship listed and

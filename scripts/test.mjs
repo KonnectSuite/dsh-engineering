@@ -69,9 +69,7 @@ const BUNDLE = [
   'test/optix-toolchain.spec.mjs',
   'test/optix-reference.spec.mjs',
   'test/skill-engagement.spec.mjs',
-  'test/electrical.spec.mjs',
-  'test/ecad-drift.spec.mjs',
-  'test/ecad-mcp.spec.mjs',
+
   'test/entry-tool-contract.spec.mjs',
   'test/resources.spec.mjs',
   'test/dependencies.spec.mjs',

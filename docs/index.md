@@ -30,7 +30,6 @@ adds, what it needs installed, the order to work in, and where it stops.
 | Studio 5000 L5X | [L5X](products/l5x.md) |
 | FactoryTalk View ME | [FactoryTalk View](products/ftview/README.md) · [Cross-referencing HMI to PLC](products/ftview/cross-reference.md) |
 | FactoryTalk Optix | [Optix](products/optix/README.md) · [NetLogic](products/optix/netlogic.md) · [Screens and layout](products/optix/screens.md) · [Project model](products/optix/project.md) · [Artwork](products/optix/artwork.md) · [Production readiness](products/optix/production.md) · [Design-loop contract](products/optix/design-loop-contract.md) |
-| Electrical Designer | [Electrical Designer](products/electrical-designer.md) · [Tool reference](reference/electrical.md) |
 | MotionWorks IEC | [MotionWorks IEC](products/mwi.md) |
 | SLC 500 / PLC-5 → Logix migration | [Migration](products/migration.md) |
 | RSLogix 5 (PLC-5) reads | [PLC-5](products/plc5.md) |
@@ -47,7 +46,6 @@ adds, what it needs installed, the order to work in, and where it stops.
 | [Tools](reference/tools.md) | Every generated tool, its parameters and its coverage — gated by `docs:check` |
 | [Components](reference/components.md) | The manifest: each row, its tools, its skill, its maturity, its probe and its gate, and the growth policy |
 | [HMI design](reference/hmi-design.md) | The shared screen grammar for both HMI products: the loop, the layout rules, the palette, and the rule-to-tool map |
-| [Electrical tools](reference/electrical.md) | The `ecad_` electrical and CAD tools, their actions, what each writes, and the record model |
 | [Standards checks](reference/standards-checks.md) | The rule IDs the checks cite, and the corpus they come from |
 | [Knowledge plane](reference/knowledge.md) | The docs-tool contract: one source many compiled copies, the five actions, the envelope, BM25 constants, revision rules and licensing posture |
 | [Handbook](handbook/engineering-handbook.pdf) | The whole surface as a printable document, with the editable DOCX and HTML beside it |
