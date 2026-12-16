@@ -37,11 +37,38 @@ function scopesDeclaring(table: ReadonlyMap<string, Declaration>, name: string):
 }
 
 const integerWidths: Readonly<Record<string, number>> = { SINT: 8, INT: 16, DINT: 32, LINT: 64 }
+/**
+ * Built-in structure members, with the types Studio writes for them.
+ *
+ * TIMER, TIMER_T, COUNTER and STRING come from the published structure shapes; PID and
+ * CONTROL were taken from the owner's own Studio exports (the Slitter 10 project: the
+ * `Unwind_Tension_PID` Decorated structure and the `R6` CONTROL array), because a live
+ * session needed `Loop.SP/.ERR/.OUT/.CTL` and the read path refused them although its own
+ * error message promised "one scalar member". The PID `ArrayMember DATA` is deliberately
+ * absent: it is not a scalar, and reads refuse it by name instead of guessing a type.
+ */
 const builtins: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   TIMER: { EN: 'BOOL', TT: 'BOOL', DN: 'BOOL', PRE: 'DINT', ACC: 'DINT' },
   TIMER_T: { EN: 'BOOL', TT: 'BOOL', DN: 'BOOL', PRE: 'TIME', ACC: 'TIME' },
   COUNTER: { CU: 'BOOL', CD: 'BOOL', DN: 'BOOL', OV: 'BOOL', UN: 'BOOL', PRE: 'DINT', ACC: 'DINT' },
   STRING: { LEN: 'DINT', DATA: 'SINT' },
+  PID: {
+    CTL: 'DINT',
+    EN: 'BOOL', CT: 'BOOL', CL: 'BOOL', PVT: 'BOOL', DOE: 'BOOL', SWM: 'BOOL', CA: 'BOOL',
+    MO: 'BOOL', PE: 'BOOL', NDF: 'BOOL', NOBC: 'BOOL', NOZC: 'BOOL', INI: 'BOOL', SPOR: 'BOOL',
+    OLL: 'BOOL', OLH: 'BOOL', EWD: 'BOOL', DVNA: 'BOOL', DVPA: 'BOOL', PVLA: 'BOOL', PVHA: 'BOOL',
+    SP: 'REAL', KP: 'REAL', KI: 'REAL', KD: 'REAL', BIAS: 'REAL', MAXS: 'REAL', MINS: 'REAL',
+    DB: 'REAL', SO: 'REAL', MAXO: 'REAL', MINO: 'REAL', UPD: 'REAL', PV: 'REAL', ERR: 'REAL',
+    OUT: 'REAL', PVH: 'REAL', PVL: 'REAL', DVP: 'REAL', DVN: 'REAL', PVDB: 'REAL', DVDB: 'REAL',
+    MAXI: 'REAL', MINI: 'REAL', TIE: 'REAL', MAXCV: 'REAL', MINCV: 'REAL', MINTIE: 'REAL', MAXTIE: 'REAL',
+  },
+  CONTROL: { LEN: 'DINT', POS: 'DINT', EN: 'BOOL', EU: 'BOOL', DN: 'BOOL', EM: 'BOOL', ER: 'BOOL', UL: 'BOOL', IN: 'BOOL', FD: 'BOOL' },
+}
+
+/** The member names one built-in structure declares, for reference-path validation. */
+export function builtinMemberNames(type: string): ReadonlySet<string> | undefined {
+  const members = builtins[type.toUpperCase()]
+  return members === undefined ? undefined : new Set(Object.keys(members))
 }
 const declarations = new WeakMap<L5xDocument, ReadonlyMap<string, Declaration>>()
 const key = (scope: string, name: string): string => `${scope.toLowerCase()}::${name.toLowerCase()}`

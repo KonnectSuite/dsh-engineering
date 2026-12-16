@@ -37,6 +37,20 @@ export type PollFrame = { type: 'identity'; controller: PollIdentity } | ({ type
 export interface PollHandle { cancel(): void; done: Promise<PollFrame[]> }
 
 /**
+ * The one address shape the live read surface accepts: a declared tag, one scalar member
+ * path (`Timer.PRE`), or one array element of a scalar array (`F8[39]`, up to three
+ * dimensions — the shape the CIP driver's own tag parser splits on). The workers re-check
+ * this; keep the two regexes in step.
+ */
+export const POLL_NAME = /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*(?:\[\d+(?:,\d+){0,2}\])?$/u
+
+/** The bracket suffix of one array-element address, when present. */
+export const ELEMENT_SUFFIX = /\[(\d+(?:,\d+){0,2})\]$/u
+
+/** The declared tag name an address hangs off: brackets and member path stripped. */
+export const baseNameOf = (name: string): string => name.replace(/\[[^\]]*\]$/u, '').split('.')[0] ?? name
+
+/**
  * Resolve declared scalar tags and bounds before making any network connection.
  * @param project - Fresh export snapshot.
  * @param input - Model arguments.
@@ -64,13 +78,15 @@ export function pollingRequest(project: ProjectSnapshot, input: Readonly<Record<
   const seen = new Set<string>()
   const tags = raw.map((entry: unknown): PollTag => {
     if (!entry || typeof entry !== 'object' || !('name' in entry) || typeof entry.name !== 'string'
-      || !/^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$/u.test(entry.name) || !Object.keys(entry).every(key => key === 'name' || key === 'scope'))
-      throw new EngineeringError('INVALID_POLL', 'Each tag needs an exact scalar name and optional scope only')
+      || !POLL_NAME.test(entry.name) || !Object.keys(entry).every(key => key === 'name' || key === 'scope'))
+      throw new EngineeringError('INVALID_POLL', 'Each tag needs an exact scalar name, scalar member or array element, and optional scope only')
     const scope = 'scope' in entry ? entry.scope : 'controller'
     if (typeof scope !== 'string' || (scope !== 'controller' && !/^[A-Za-z_][A-Za-z0-9_]*$/u.test(scope)))
       throw new EngineeringError('INVALID_POLL', 'scope must be controller or an exact program name')
-    // A trend may watch one scalar member (Timer.PRE); the declaration lives on the base tag.
-    const base = entry.name.split('.')[0] ?? entry.name
+    // A read may watch one scalar member (Timer.PRE) or one array element (F8[39]); the
+    // declaration lives on the base tag the member path or index hangs off.
+    const element = ELEMENT_SUFFIX.exec(entry.name)
+    const base = baseNameOf(entry.name)
     const declared = project.document.tags.find(tag => tag.name === base && tag.scope === scope)
     const controller = controllerElementOf(project.document)
     const programs = firstChild(controller, 'Programs')
@@ -87,17 +103,51 @@ export function pollingRequest(project: ProjectSnapshot, input: Readonly<Record<
       const resolution = resolveTag(project.document, scope, entry.name)
       if (resolution.resolved && resolution.data_type !== undefined && scalars.includes(resolution.data_type)) type = resolution.data_type
     }
-    if (!declared || type === '' || (dimensions !== '' && dimensions !== '0'))
-      throw new EngineeringError('UNSUPPORTED_POLL_TAG', 'Select a declared scalar BOOL, INT, DINT, or REAL, or one scalar member (aliases are read through; arrays are refused)')
+    if (element !== null) {
+      // One array element: the declared array must have exactly the index count given, every
+      // index must sit inside its dimension, and the element type must be one the worker can
+      // encode. The CIP driver parses the index itself; this is the export's own bound.
+      const dims = dimensions === '' || dimensions === '0' ? [] : dimensions.split(/[,\s]+/u).map(Number)
+      const indices = element[1].split(',').map(Number)
+      if (declared === undefined || type === '' || dims.length !== indices.length || indices.some((value, position) => value >= (dims[position] ?? 0)))
+        throw new EngineeringError('UNSUPPORTED_POLL_TAG',
+          declared === undefined
+            ? `${entry.name} names an array element, but ${base} is not a declared tag in this export`
+            : type === ''
+              ? `${entry.name} names an element of ${base}, whose elements are ${declared.dataType || 'not scalar'}; this read accepts BOOL, INT, DINT and REAL elements`
+              : dims.length !== indices.length
+                ? `${base} is declared with ${String(dims.length)} dimension(s) ([${dims.join(', ')}]), and ${entry.name} gives ${String(indices.length)}`
+                : `${entry.name} is out of range; the export declares ${base} as [${dims.join(', ')}]`,
+          'Read the element the export declares, or read the value in Studio.')
+      const key = `${scope}::${entry.name}`.toLowerCase()
+      if (seen.has(key)) throw new EngineeringError('INVALID_POLL', 'Duplicate watch tag')
+      seen.add(key)
+      return { name: entry.name, ...(scope === 'controller' ? {} : { program: scope }), data_type: type as PollTag['data_type'] }
+    }
+    if (declared === undefined)
+      throw new EngineeringError('UNSUPPORTED_POLL_TAG', `${entry.name} is not a declared tag in this export`, 'Open the export that declares it, or check the name with l5x_list_components kind="tag".')
+    if (type === '')
+      throw new EngineeringError('UNSUPPORTED_POLL_TAG',
+        `${entry.name} is ${declared.dataType || 'an undeclared type'}; this read accepts scalar tags, scalar members of TIMER, COUNTER, PID, CONTROL or STRING structures, and scalar array elements`,
+        'Read a BOOL, INT, DINT or REAL tag, one of its scalar members (Timer.PRE, Loop.SP), or one element (F8[39]).')
+    if (dimensions !== '' && dimensions !== '0')
+      throw new EngineeringError('UNSUPPORTED_POLL_TAG',
+        `${entry.name} is an array (${dimensions}); this read takes one scalar at a time`,
+        `Read one element as ${base}[i], or read the array in Studio.`)
     const key = `${scope}::${entry.name}`.toLowerCase()
     if (seen.has(key)) throw new EngineeringError('INVALID_POLL', 'Duplicate watch tag')
     seen.add(key)
     return { name: entry.name, ...(scope === 'controller' ? {} : { program: scope }), data_type: type as PollTag['data_type'] }
   })
   const request: PollRequest = { ip, slot, tags, samples, interval, timeout: config.requestTimeoutMs }
-  return { request, evidence: tags.map(tag => ({ tag: tag.name, scope: tag.program ?? 'controller',
-    references: findReferences(project, tag.name).filter(reference => reference.resolved?.toLowerCase() === `${tag.program ?? 'controller'}::${tag.name}`.toLowerCase()),
-    reference_completeness: 'static_partial' })) }
+  return { request, evidence: tags.map(tag => {
+    // References are written against the declared tag; an element index is an addressing
+    // detail the export's reference list does not carry, so evidence looks up the base.
+    const refName = tag.name.includes('[') ? tag.name.replace(/\[.*$/u, '') : tag.name
+    return { tag: tag.name, scope: tag.program ?? 'controller',
+      references: findReferences(project, refName).filter(reference => reference.resolved?.toLowerCase() === `${tag.program ?? 'controller'}::${refName}`.toLowerCase()),
+      reference_completeness: 'static_partial' }
+  }) }
 }
 
 /** Validate frames crossing the worker boundary. @param value - Worker message. @returns A bounded scalar frame. */

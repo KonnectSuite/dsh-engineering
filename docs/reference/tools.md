@@ -4,7 +4,7 @@
 
 The engineering bundle registers **194 tools** for L5X and Migration and PLC-5 and RSLogix 500 and Engineering resources and FactoryTalk View and MotionWorks IEC and Electrical Designer. Each tool answers with a summary,
 structured data and suggested next calls; expected failures return a code, a message and a fix.
-Those 194 definitions total **188434 characters** of model-visible JSON — name, description and
+Those 194 definitions total **188589 characters** of model-visible JSON — name, description and
 parameter schema — which is the cost the [component contract](components.md) budgets for a default-on row.
 See [Examples](../examples.md) for end-to-end usage and the [README](../../README.md) for components and switches.
 
@@ -650,27 +650,27 @@ Direct EtherNet/IP reads with no Studio, FactoryTalk Linx or ACD snapshot.
 
 #### `l5x_poll_live_tags`
 
-Read declared scalar PLC tags or scalar members directly over EtherNet/IP without Studio, FactoryTalk Linx, an ACD upload or the SDK. Explicit controller IPv4 and slot required. Returns timestamped sweeps, quality and controller identity; no writes.
+Read declared scalar PLC tags, scalar members or array elements directly over EtherNet/IP without Studio, FactoryTalk Linx, an ACD upload or the SDK. Explicit controller IPv4 and slot required. Returns timestamped sweeps, quality and controller identity; no writes.
 
 | Parameter | Type | Required | Meaning |
 |---|---|---|---|
 | `project_id` | string | no | Handle returned by l5x_open_project. Omit when exactly one project is open in this chat. |
 | `ip_address` | string | yes | Controller IPv4 address the human named. Example: "192.168.1.10". |
 | `slot` | integer | no | CPU slot, 0 to 31. Default 0. |
-| `tags` | array | yes | Controller-scoped scalar tags or scalar members to read, 1 to 16. Each entry names the tag and optionally its program. |
+| `tags` | array | yes | Controller-scoped scalar tags, scalar members or array elements to read, 1 to 16. Each entry names the tag and optionally its program. |
 | `sample_count` | integer | no | Number of sweeps to read. Default 1. |
 | `interval_ms` | integer | no | Requested interval between sweeps. Default 200. |
 
 #### `l5x_read_live_tags`
 
-Read up to 64 declared scalar tags or scalar members in ONE EtherNet/IP request (CIP tag group). Faster than polling for a one-shot snapshot; no writes, no Studio, no Linx, no SDK.
+Read up to 64 declared scalar tags, scalar members or array elements in ONE EtherNet/IP request (CIP tag group). Faster than polling for a one-shot snapshot; no writes, no Studio, no Linx, no SDK.
 
 | Parameter | Type | Required | Meaning |
 |---|---|---|---|
 | `project_id` | string | no | Handle returned by l5x_open_project. Omit when exactly one project is open in this chat. |
 | `ip_address` | string | yes | Controller IPv4 address the human named. Example: "192.168.1.10". |
 | `slot` | integer | no | CPU slot, 0 to 31. Default 0. |
-| `tags` | array | yes | Declared scalar tags or scalar members to read together, 1 to 64. Each entry names the tag and optionally its program. |
+| `tags` | array | yes | Declared scalar tags, scalar members or array elements to read together, 1 to 64. Each entry names the tag and optionally its program. |
 
 #### `l5x_read_controller_clock`
 
@@ -723,14 +723,14 @@ Set the controller wall clock (L8x only), then read it back. Requires the row's 
 
 #### `l5x_start_plc_trend`
 
-Start a bounded, read-only PLC trend as a session-owned background job. Explicit IPv4, slot and declared scalars or scalar members required. SDK-independent EtherNet/IP; the chart follows the job without a model call per sample.
+Start a bounded, read-only PLC trend as a session-owned background job. Explicit IPv4, slot and declared scalars, members or elements required. SDK-independent EtherNet/IP; the chart follows the job without a model call per sample.
 
 | Parameter | Type | Required | Meaning |
 |---|---|---|---|
 | `project_id` | string | no | Handle returned by l5x_open_project. Omit when exactly one project is open in this chat. |
 | `ip_address` | string | yes | Controller IPv4 address the human named. Example: "192.168.1.10". |
 | `slot` | integer | no | CPU slot, 0 to 31. Default 0. |
-| `tags` | array | yes | Controller-scoped scalar tags or scalar members to read, 1 to 16. Each entry names the tag and optionally its program. |
+| `tags` | array | yes | Controller-scoped scalar tags, scalar members or array elements to read, 1 to 16. Each entry names the tag and optionally its program. |
 | `sample_count` | integer | no | Number of sweeps in the trend. Default 300. |
 | `interval_ms` | integer | no | Requested interval between sweeps. Default 200. |
 

@@ -2,7 +2,7 @@ import type { L5xDocument, L5xRoutine, L5xTag } from '../model/types.ts'
 import { controllerElementOf } from '../model/parse.ts'
 import { elementChildren, firstChild, type XmlElement } from '../model/xml.ts'
 import { memberOf } from './details.ts'
-import { resolveTag } from './tag-resolution.ts'
+import { builtinMemberNames, resolveTag } from './tag-resolution.ts'
 import type { ProjectSnapshot } from '../session.ts'
 
 export type Access = 'read' | 'write' | 'read_write' | 'call' | 'unknown'
@@ -30,11 +30,6 @@ const SOURCE_DEST_OPS = new Set(['MOV', 'MOVE', 'FLL', 'COP', 'ADD', 'SUB', 'MUL
 // Leaving ONS out made all ten of a production project's one-shot references "unknown".
 const READ_WRITE_OPS = new Set(['TON', 'TOF', 'RTO', 'CTU', 'CTD', 'RES', 'ONS', 'OSF', 'OSR'])
 const KEYWORDS = new Set(['IF', 'THEN', 'ELSE', 'ELSIF', 'END_IF', 'FOR', 'TO', 'DO', 'END_FOR', 'WHILE', 'END_WHILE', 'RETURN', 'TRUE', 'FALSE', 'AND', 'OR', 'NOT', 'MOD'])
-const BUILTIN_MEMBERS: Readonly<Record<string, ReadonlySet<string>>> = {
-  TIMER: new Set(['EN', 'TT', 'DN', 'PRE', 'ACC']),
-  TIMER_T: new Set(['EN', 'TT', 'DN', 'PRE', 'ACC']),
-  COUNTER: new Set(['CU', 'CD', 'DN', 'OV', 'UN', 'PRE', 'ACC']),
-}
 /** Integer types that expose bit addresses as `Tag.bit`. */
 const INTEGER_TYPES = new Set(['SINT', 'INT', 'DINT', 'LINT', 'USINT', 'UINT', 'UDINT', 'ULINT'])
 
@@ -180,7 +175,7 @@ function resolveSymbolDirect(document: L5xDocument, scope: string, symbol: strin
         type = 'BOOL'
         continue
       }
-      if (type !== undefined && BUILTIN_MEMBERS[type.toUpperCase()]?.has(part.toUpperCase())) {
+      if (type !== undefined && builtinMemberNames(type)?.has(part.toUpperCase())) {
         if (index !== path.length - 1) return undefined
         continue
       }

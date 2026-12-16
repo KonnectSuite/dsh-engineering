@@ -37,6 +37,22 @@
   lesson: a hand-authored structure for a safety-scope
   TIMER is refused (Studio owns that encoding), and a TIMER with no `Data` imports but fails verify.
 
+- **Live reads resolve built-in structure members and single array elements.** A real session
+  needed `Unwind_Tension_PID.SP/.ERR/.OUT/.CTL` and `F8[39]` live, and the read surface refused
+  them — although its own error promised "one scalar member" — because the member table covered
+  only TIMER, COUNTER and STRING. PID and CONTROL members now resolve exactly as Studio's own
+  exports write them (the `Unwind_Tension_PID` Decorated structure and the `R6` CONTROL array of
+  that same project); the PID `DATA` ArrayMember is deliberately absent, so reads refuse it by
+  name instead of guessing a type. Array elements (`F8[39]`, up to three dimensions — the shape
+  the CIP driver's own tag parser splits on) read one element: the export proves the bound
+  (dimension count, index range, scalar element type), and whole arrays, structure elements and
+  element writes are refused with messages naming the tag, the declared bound and the form to
+  write. `UNSUPPORTED_POLL_TAG` no longer emits one generic sentence: every refusal states what
+  was refused and why. The poll worker's own name check was stricter than the validator
+  (`Timer.PRE` died before a socket opened); both workers now re-check the parent's address
+  shape. Live proof against 192.168.1.10 is deferred — the controller was unreachable from the
+  workstation on 2026-12-16 — and is recorded in HANDOFF.md.
+
 ## 0.111.0 - 2026-12-10
 
 ### Added
