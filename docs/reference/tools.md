@@ -4,7 +4,7 @@
 
 The engineering bundle registers **194 tools** for L5X and Migration and PLC-5 and RSLogix 500 and Engineering resources and FactoryTalk View and MotionWorks IEC and Electrical Designer. Each tool answers with a summary,
 structured data and suggested next calls; expected failures return a code, a message and a fix.
-Those 194 definitions total **189637 characters** of model-visible JSON — name, description and
+Those 194 definitions total **189770 characters** of model-visible JSON — name, description and
 parameter schema — which is the cost the [component contract](components.md) budgets for a default-on row.
 See [Examples](../examples.md) for end-to-end usage and the [README](../../README.md) for components and switches.
 
@@ -1176,7 +1176,7 @@ Read one display or one HMI tag in full: a display exposes its named objects; a 
 
 #### `ftview_cross_reference`
 
-Join the HMI tags of one opened export to the tags and logic of a Studio 5000 L5X: device address to PLC tag, display usage, logic usage, and the tags that exist on only one side.
+Join the HMI tags of one opened export to the tags and logic of a Studio 5000 L5X: device address to PLC tag, display usage, logic usage, and the tags that exist on only one side. SLC data-table addresses (`F9:014`, `F9[14]`, `B13[0].10`) join to their file root, with the element reported as structural context.
 
 | Parameter | Type | Required | Meaning |
 |---|---|---|---|

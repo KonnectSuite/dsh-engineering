@@ -4,6 +4,8 @@ export interface PlcTag {
     readonly name: string;
     readonly dataType: string;
     readonly scope: string;
+    /** Product of the declared dimensions, when the tag is an array. */
+    readonly dimensions?: number;
 }
 /** What the L5X reader kept from the export. */
 export interface PlcSide {
@@ -18,7 +20,9 @@ export interface CrossRow {
     readonly displays: number;
     readonly alarms: number;
     readonly plcUses: number;
-    readonly status: 'linked' | 'memory' | 'unlinked' | 'unsupported';
+    readonly status: 'linked' | 'root_linked' | 'memory' | 'unlinked' | 'unsupported';
+    /** Structural context for a root link: the declared size and the element. */
+    readonly note?: string;
 }
 /** A finding the caller has to act on. */
 export interface CrossFinding {
@@ -34,6 +38,8 @@ export interface CrossReport {
     readonly counts: {
         readonly hmiTags: number;
         readonly linked: number;
+        /** PLC tags a data-table address joins to by its file root. */
+        readonly rootLinked: number;
         readonly memory: number;
         readonly unlinked: number;
         readonly unsupported: number;
@@ -60,10 +66,18 @@ export interface CrossOptions {
 export declare function readL5x(text: string): PlcSide;
 /** Count whole-word occurrences of a name in the texts. */
 export declare function uses(texts: readonly string[], name: string): number;
+/** One data-table element an HMI address carries past its file root. */
+export interface AddressElement {
+    /** The element index as written; SLC octal addressing is not reinterpreted. */
+    readonly index: number;
+    /** The bit within the element, when the address names one. */
+    readonly bit?: number;
+}
 /** The PLC tag an HMI device address points at, or null when it is not a name. */
 export declare function addressRoot(address: string | null): {
     root: string | null;
     unsupported: boolean;
+    element?: AddressElement;
 };
 export interface AlarmUsage {
     readonly triggers: number;

@@ -218,7 +218,7 @@ export function ftviewTools(session: ViewSession, read?: (path: string) => Promi
     }),
     tool({
       name: 'ftview_cross_reference',
-      description: 'Join the HMI tags of one opened export to the tags and logic of a Studio 5000 L5X: device address to PLC tag, display usage, logic usage, and the tags that exist on only one side.',
+      description: 'Join the HMI tags of one opened export to the tags and logic of a Studio 5000 L5X: device address to PLC tag, display usage, logic usage, and the tags that exist on only one side. SLC data-table addresses (`F9:014`, `F9[14]`, `B13[0].10`) join to their file root, with the element reported as structural context.',
       parameters: object({
         view_id: VIEW_ID,
         l5x_path: string('Path to the .L5X export the HMI talks to. Example: "C:/Projects/Line/Line.L5X".'),
@@ -261,7 +261,7 @@ export function ftviewTools(session: ViewSession, read?: (path: string) => Promi
         const report = crossReference(app, plc, { limit, includeMemory: optionalString(args, 'include_memory') === 'yes', displays, alarms })
         const { counts } = report
         return success(
-          `${counts.linked} of ${counts.hmiTags} HMI tags resolve to ${counts.plcTags} PLC tags: ${counts.unlinked} unlinked, ${counts.memory} memory, ${counts.unsupported} data-table; ${counts.plcUnreferencedByHmi} PLC tags are neither referenced by logic nor pointed at${counts.alarmTriggers === 0 ? '' : `; ${counts.alarmTriggers} alarm trigger(s) watch tags, ${counts.alarmOnly.length} of them on no display${counts.alarmUnresolved.length === 0 ? '' : `, and ${counts.alarmUnresolved.length} watch ${counts.alarmUnresolved.length === 1 ? 'a tag' : 'tags'} the tag CSV does not declare (${counts.alarmUnresolved.slice(0, 3).join(', ')})`}`}.`,
+          `${counts.linked} of ${counts.hmiTags} HMI tags resolve to ${counts.plcTags} PLC tags${counts.rootLinked === 0 ? '' : ` (${counts.rootLinked} by data-table file root)`}: ${counts.unlinked} unlinked, ${counts.memory} memory, ${counts.unsupported} unsupported; ${counts.plcUnreferencedByHmi} PLC tags are neither referenced by logic nor pointed at${counts.alarmTriggers === 0 ? '' : `; ${counts.alarmTriggers} alarm trigger(s) watch tags, ${counts.alarmOnly.length} of them on no display${counts.alarmUnresolved.length === 0 ? '' : `, and ${counts.alarmUnresolved.length} watch ${counts.alarmUnresolved.length === 1 ? 'a tag' : 'tags'} the tag CSV does not declare (${counts.alarmUnresolved.slice(0, 3).join(', ')})`}`}.`,
           report,
           [
             { tool: 'ftview_cross_reference', args: { view_id: view.id, l5x_path: path, include_memory: 'yes' }, why: 'Include the memory tags to see every HMI tag at once.' },
@@ -272,6 +272,7 @@ export function ftviewTools(session: ViewSession, read?: (path: string) => Promi
             unverified: [
               'PLC read/write direction: the L5X text is counted, not typed, so a tag can be both read and written.',
               'Device address shortcuts are not resolved to a controller; only the tag path after the brackets is compared.',
+              'Data-table element indices are compared as written; SLC octal addressing is not reinterpreted.',
               'Members and array elements join to their root tag; no member-level typing is verified.',
               'AOI-internal tags and Add-On Instruction parameters are not expanded.',
             ],

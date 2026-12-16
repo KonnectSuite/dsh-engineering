@@ -21,6 +21,8 @@ export interface PlcTag {
   readonly name: string
   readonly dataType: string
   readonly scope: string
+  /** Product of the declared dimensions, when the tag is an array. */
+  readonly dimensions?: number
 }
 
 /** What the L5X reader kept from the export. */
@@ -37,7 +39,9 @@ export interface CrossRow {
   readonly displays: number
   readonly alarms: number
   readonly plcUses: number
-  readonly status: 'linked' | 'memory' | 'unlinked' | 'unsupported'
+  readonly status: 'linked' | 'root_linked' | 'memory' | 'unlinked' | 'unsupported'
+  /** Structural context for a root link: the declared size and the element. */
+  readonly note?: string
 }
 
 /** A finding the caller has to act on. */
@@ -55,6 +59,8 @@ export interface CrossReport {
   readonly counts: {
     readonly hmiTags: number
     readonly linked: number
+    /** PLC tags a data-table address joins to by its file root. */
+    readonly rootLinked: number
     readonly memory: number
     readonly unlinked: number
     readonly unsupported: number
@@ -93,7 +99,17 @@ export function readL5x(text: string): PlcSide {
   const take = (list: unknown, scope: string): void => {
     for (const entry of (list as Record<string, any>[] | undefined) ?? []) {
       if (typeof entry?.Name !== 'string') continue
-      tags.push({ name: entry.Name, dataType: String(entry.DataType ?? ''), scope })
+      // Dimensions are space separated ("256", "4 2"); the product is the one
+      // number an element-index note can compare against.
+      const dimensions = typeof entry.Dimensions === 'string'
+        ? entry.Dimensions.split(/\s+/u).map(Number).filter(value => Number.isFinite(value)).reduce((total, value) => total * value, 1)
+        : undefined
+      tags.push({
+        name: entry.Name,
+        dataType: String(entry.DataType ?? ''),
+        scope,
+        ...(dimensions === undefined || dimensions < 1 ? {} : { dimensions }),
+      })
     }
   }
   take(controller.Tags?.Tag, 'controller')
@@ -131,13 +147,38 @@ export function uses(texts: readonly string[], name: string): number {
   return total
 }
 
+/** One data-table element an HMI address carries past its file root. */
+export interface AddressElement {
+  /** The element index as written; SLC octal addressing is not reinterpreted. */
+  readonly index: number
+  /** The bit within the element, when the address names one. */
+  readonly bit?: number
+}
+
 /** The PLC tag an HMI device address points at, or null when it is not a name. */
-export function addressRoot(address: string | null): { root: string | null; unsupported: boolean } {
+export function addressRoot(address: string | null): { root: string | null; unsupported: boolean; element?: AddressElement } {
   if (address === null || address.trim() === '') return { root: null, unsupported: false }
-  const match = /^::\[[^\]]*\](.+)$/u.exec(address.trim())
+  // The `::` marker is what the tag browser writes; the alarm-system writer in a
+  // real migration export left it off, so the prefix is optional here.
+  const match = /^(?:::)?\[[^\]]*\](.+)$/u.exec(address.trim())
   if (!match) return { root: null, unsupported: true }
   const path = (match[1] ?? '').trim()
-  // A data-table address (F260:0, N7:5/2) is not a Logix tag name.
+  // The SLC data-table dialect, in both spellings a real export carries:
+  // `FILE:element`, `FILE:element/bit` (the older tag browser) and
+  // `FILE[element]`, `FILE[element].bit` (the newer one). The file root is the
+  // tag the L5X declares; the element is structural context, not a verified
+  // Logix element, so it rides along instead of deciding the link.
+  const dataTable = /^([A-Za-z_][A-Za-z0-9_]*)(?::(\d+)(?:\/(\d+))?|\[(\d+)\](?:\.(\d+))?)/u.exec(path)
+  if (dataTable !== null) {
+    const index = Number(dataTable[2] ?? dataTable[4] ?? '0')
+    const bit = dataTable[3] ?? dataTable[5]
+    return {
+      root: dataTable[1] ?? '',
+      unsupported: false,
+      element: bit === undefined ? { index } : { index, bit: Number(bit) },
+    }
+  }
+  // A leftover colon or slash is a dialect this reader does not know.
   if (path.includes(':') || path.includes('/')) return { root: null, unsupported: true }
   const root = /^[A-Za-z_][A-Za-z0-9_]*/u.exec(path)?.[0]
   if (!root) return { root: null, unsupported: true }
@@ -201,18 +242,21 @@ export function crossReference(app: Application, plc: PlcSide, options: CrossOpt
   const findings: CrossFinding[] = []
   const texts = options.displays
   const linked = new Set<string>()
+  const rootLinked = new Set<string>()
   const alarms = options.alarms === undefined ? undefined : readAlarms(options.alarms)
   const alarmCount = (name: string): number => alarms?.byTag.get(name.toLowerCase())?.length ?? 0
   let memory = 0
   let unlinked = 0
   let unsupported = 0
   for (const tag of app.tags) {
-    const address = tag.raw.DevAddress?.trim() || null
+    // The wizard's tag CSV names the device address column `Address`; a hand-made
+    // or older export may carry `DevAddress`. Read both, Address first.
+    const address = (tag.raw.Address ?? tag.raw.DevAddress)?.trim() || null
     const parsed = addressRoot(address)
     if (parsed.unsupported) {
       unsupported += 1
       rows.push({ hmiTag: tag.name, address, plcTag: null, displays: displaysUsing(app, tag.name, texts), alarms: alarmCount(tag.name), plcUses: 0, status: 'unsupported' })
-      findings.push({ code: 'ADDRESS_UNSUPPORTED', severity: 'info', subject: tag.name, detail: `${address} is a data-table address, not a Logix tag name; the link is not verified.` })
+      findings.push({ code: 'ADDRESS_UNSUPPORTED', severity: 'info', subject: tag.name, detail: `${address} is not an address this reader can resolve to a Logix tag name; the link is not verified.` })
       continue
     }
     if (parsed.root === null) {
@@ -224,10 +268,22 @@ export function crossReference(app: Application, plc: PlcSide, options: CrossOpt
     if (target === undefined) {
       unlinked += 1
       rows.push({ hmiTag: tag.name, address, plcTag: null, displays: displaysUsing(app, tag.name, texts), alarms: alarmCount(tag.name), plcUses: 0, status: 'unlinked' })
-      findings.push({ code: 'HMI_TAG_NOT_IN_PLC', severity: 'warning', subject: tag.name, detail: `points at ${parsed.root}, which no tag in this L5X declares.` })
+      findings.push({ code: 'HMI_TAG_NOT_IN_PLC', severity: 'warning', subject: tag.name, detail: `points at ${address ?? parsed.root}, whose root ${parsed.root} no tag in this L5X declares.` })
       continue
     }
     linked.add(target.name.toLowerCase())
+    if (parsed.element !== undefined) {
+      // The SLC data-table dialect joins on the file root; the element and bit
+      // are structural context, compared against the declared size as written.
+      rootLinked.add(target.name.toLowerCase())
+      const element = parsed.element
+      const tail = `element ${element.index}${element.bit === undefined ? '' : `, bit ${element.bit}`}`
+      const note = target.dimensions === undefined
+        ? `${target.name} is declared ${target.dataType} (scalar); the address carries ${tail}`
+        : `${target.name} is declared ${target.dataType}[${target.dimensions}]; ${tail} ${element.index < target.dimensions ? 'within range' : 'outside the declared size'}`
+      rows.push({ hmiTag: tag.name, address, plcTag: target.name, displays: displaysUsing(app, tag.name, texts), alarms: alarmCount(tag.name), plcUses: uses(plc.texts, target.name), status: 'root_linked', note })
+      continue
+    }
     rows.push({ hmiTag: tag.name, address, plcTag: target.name, displays: displaysUsing(app, tag.name, texts), alarms: alarmCount(tag.name), plcUses: uses(plc.texts, target.name), status: 'linked' })
   }
   const unused = plc.tags.filter(tag => !linked.has(tag.name.toLowerCase()))
@@ -253,6 +309,7 @@ export function crossReference(app: Application, plc: PlcSide, options: CrossOpt
     counts: {
       hmiTags: app.tags.length,
       linked: [...linked].length,
+      rootLinked: [...rootLinked].length,
       memory,
       unlinked,
       unsupported,

@@ -137,6 +137,16 @@
   node filesystem — invisible to a fake or cached service filesystem. The sheet now reads
   rasters the way they are written. The ftview package suite is not part of the root gate,
   which is how the drift went unseen; the suite is green (40 files, 346 tests).
+- **The cross-reference reports real links for SLC data-table addresses instead of "0 of 254".**
+  `ftview_cross_reference` read only a `DevAddress` column and only `::[driver]`-prefixed
+  addresses, but the wizard's tag CSV names the column `Address`, and the alarm-system writer
+  in a real migration export left the `::` marker off — so every data-table address
+  (`::[slc1]F9:014`, `[slc1]B3[0].4`) came back unsupported and the Slitter HMI reported
+  "0 of 254" against Kim's L5X. The reader now takes `Address` (or `DevAddress`), the optional
+  `::`, and both data-table spellings — `FILE:element`, `FILE:element/bit`, `FILE[element]`,
+  `FILE[element].bit` — joining to the file root the L5X declares, reporting the element as
+  structural context against the declared array size. Run against the real Slitter export and
+  Kim's L5X: 11 name-linked and 9 root-linked PLC tags, 4 genuinely undeclared, 0 unsupported.
 
 ## 0.111.0 - 2026-12-10
 
