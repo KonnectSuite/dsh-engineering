@@ -13,13 +13,13 @@ terminal where **ME Station** runs it.
 The bundle that ships this knowledge does not drive the Studio UI. It reads the
 documented interchange formats that Studio and the ME tools produce:
 
-- **Display XML** â€” one XML file per graphic display, written by the Graphics
+- **Display XML** — one XML file per graphic display, written by the Graphics
   Import Export Wizard, with a `BatchImport_<application>.xml` file that lists the
   display files for a batch import.
-- **HMI tag CSV** â€” the tag export from the Tags editor.
-- **Project folders on disk** â€” the `.med` application folder, including the tag
+- **HMI tag CSV** — the tag export from the Tags editor.
+- **Project folders on disk** — the `.med` application folder, including the tag
   database files under `TAG` and the machine alarm file under `M_Alarms`.
-- **Installed Help** â€” a structural index of the locally installed ME and SE Help
+- **Installed Help** — a structural index of the locally installed ME and SE Help
   (titles, TOC sections and relative help paths), so a question can be pointed at
   the page a Studio operator would open.
 
@@ -57,19 +57,19 @@ landed.
 
 The authored pages cover the operator-facing parts of that loop:
 
-- `project-workflow` â€” an application folder, the `.med` file, and the folders
+- `project-workflow` — an application folder, the `.med` file, and the folders
   Studio creates beside it.
-- `display-workflow` â€” graphic displays, display settings and how displays are
+- `display-workflow` — graphic displays, display settings and how displays are
   stored versus exported.
-- `global-objects` â€” global object displays (`*.ggfx`), base objects, reference
+- `global-objects` — global object displays (`*.ggfx`), base objects, reference
   objects and global object parameters.
-- `tags` â€” the HMI tag database, tag types, folders, arrays and tag placeholders.
-- `export-import` â€” the display XML and batch import handoff, `importType`,
+- `tags` — the HMI tag database, tag types, folders, arrays and tag placeholders.
+- `export-import` — the display XML and batch import handoff, `importType`,
   UTF-8 and the two import modes.
-- `runtime-and-transfer` â€” creating `.mer` files, validation results and the ME
+- `runtime-and-transfer` — creating `.mer` files, validation results and the ME
   Transfer Utility.
-- `errors-and-fixes` â€” error codes and messages, plus the fixes that resolve them.
-- `what-xml-cannot-prove` â€” the honest limits of reading an export folder.
+- `errors-and-fixes` — error codes and messages, plus the fixes that resolve them.
+- `what-xml-cannot-prove` — the honest limits of reading an export folder.
 
 The other two collections (`ftview-me-help`, `ftview-se-help`) index the installed
 ME and SE Help by topic title, TOC section and relative path. Use `search` to find

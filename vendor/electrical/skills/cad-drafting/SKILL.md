@@ -8,11 +8,11 @@ whenToUse: The user asks to draw or edit geometry, set up layers or styles, defi
 
 A new build starts from the brief, our packaged templates and `engineering_reference` — not from what is installed, open or on disk; the host is read only when the operator points at it, or when the work is inside an existing project (`CRAFT-ORD-01`).
 
-The kernel does the geometry; this skill supplies the method and the house conventions. One tool call is one undo step, so a wrong batch is one undo away â€” but read the handles and verify before moving on.
+The kernel does the geometry; this skill supplies the method and the house conventions. One tool call is one undo step, so a wrong batch is one undo away — but read the handles and verify before moving on.
 
 ## Before drawing
 
-1. `ecad_status` â€” the editor must be reachable even when the Electrical plugin is absent; the CAD group does not need the plugin.
+1. `ecad_status` — the editor must be reachable even when the Electrical plugin is absent; the CAD group does not need the plugin.
 2. `ecad_profile` on an existing sheet of the same set when there is one. Layers, tag shapes and title-block labels come from the set, not from a default. If confidence is low or the sample is tiny, say so and confirm with the person.
 3. `ecad_layers` action ensure chooses the eight ECAD layers: wires, devices, tags, wire numbers, notes, dimensions, border and cross-reference. Read the table back; a host that already had a layer keeps its colour.
 4. Units and scale. Read the drawing's units before typing a coordinate; a 2.5 mm text at a 1:2 sheet is 5 drawing units. `ecad_measure` action query is the cheapest way to see what is already there.
@@ -38,7 +38,7 @@ A symbol is a block with attributes and records, never loose geometry. `ecad_blo
 
 ## Annotation
 
-`ecad_annotate` keeps text legible on paper: 2.5 mm minimum at the sheet scale, so a 1:2 sheet gets 5-unit text. Use text for a tag or a short note, mtext for a paragraph, a leader for a callout with a tail. Dimensions run the editor's DIM* commands (linear, aligned, baseline, continue); radius and diameter need an entity pick and are refused here â€” say so instead of faking a dimension with lines. Find and replace text through `ecad_measure` action text, and re-read the matches before replacing.
+`ecad_annotate` keeps text legible on paper: 2.5 mm minimum at the sheet scale, so a 1:2 sheet gets 5-unit text. Use text for a tag or a short note, mtext for a paragraph, a leader for a callout with a tail. Dimensions run the editor's DIM* commands (linear, aligned, baseline, continue); radius and diameter need an entity pick and are refused here — say so instead of faking a dimension with lines. Find and replace text through `ecad_measure` action text, and re-read the matches before replacing.
 
 ## Editing
 
@@ -52,4 +52,4 @@ A symbol is a block with attributes and records, never loose geometry. `ecad_blo
 
 ## Boundaries
 
-Do not draw over a sheet someone else owns without saying so. Do not change a customer drawing's geometry to make a symbol fit â€” that is the symbol-authoring loop. Stop when the units, the layer scheme or the tag shape is unknown and the person is not available to confirm.
+Do not draw over a sheet someone else owns without saying so. Do not change a customer drawing's geometry to make a symbol fit — that is the symbol-authoring loop. Stop when the units, the layer scheme or the tag shape is unknown and the person is not available to confirm.

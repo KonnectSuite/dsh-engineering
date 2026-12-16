@@ -291,6 +291,12 @@ above. Its authoring scripts live outside the checkout, in
    work under `## [Unreleased]`, and release in one batch when the owner says ship: bump once, `pnpm test`,
    `pnpm -r build`, `pnpm assemble`, `pnpm publish`, tag `vX.Y.Z`, then the market step. Versions are
    immutable; the registry lags minutes.
-7. **The board still carries repo-wide mojibake** — `CHANGELOG.md` has 1,242 `â€` sequences against 572 real
-   em dashes, and `packages/optix/SKILL.md` has 132 affected lines including its front matter. It predates
-   this work and wants its own cleanup commit.
+7. **Mojibake: the single-layer damage is repaired; the CHANGELOG's historical runs stay.** The
+   2026-12-16 cleanup repaired 43 single-layer cp1252 misreads across nine files (the Optix and
+   electrical skills, `AGENTS.md`, the migration engine comments, an ftview knowledge page, two test
+   files) and the four damaged `components.json` strings (the mwi version range now reads
+   "3.0.3 through 3.7.5"; three prose notes use the ASCII " - " default). `CHANGELOG.md` keeps its
+   historical runs: the repo's own analysis (`packages/optix/skills/gaps-and-refusals.md`) shows they
+   are compounded beyond the cp1252 model (the forward model matches 0 of 445 runs),
+   `scripts/repair-encoding.mjs` refuses them, and rewriting them would be guesswork. The literals
+   inside `repair-encoding.mjs` and the older notes above quote the damage to describe it and stay.

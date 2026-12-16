@@ -20,10 +20,10 @@ A symbol is data: one JSON manifest the loader scans, or a block the harvest wri
 
 Required: family and name. Then:
 
-- geometry â€” `lines` as coordinate pairs and an optional `circle`; or `block` naming an existing definition instead of generated geometry. Do not supply both.
-- terminals â€” the pin points, in the order the report and the terminal plan name them. A terminal must sit on the geometry; a terminal off the symbol body is a phantom the wire cannot reach.
-- ratings â€” key, type (number, enum, text), range or options, default. `ecad_device` action rate validates against this schema; an undeclared key or an out-of-range value is refused, which is the point.
-- tagPrefix and offsets â€” the family prefix and where the tag and description sit relative to the insertion point.
+- geometry — `lines` as coordinate pairs and an optional `circle`; or `block` naming an existing definition instead of generated geometry. Do not supply both.
+- terminals — the pin points, in the order the report and the terminal plan name them. A terminal must sit on the geometry; a terminal off the symbol body is a phantom the wire cannot reach.
+- ratings — key, type (number, enum, text), range or options, default. `ecad_device` action rate validates against this schema; an undeclared key or an out-of-range value is refused, which is the point.
+- tagPrefix and offsets — the family prefix and where the tag and description sit relative to the insertion point.
 
 Text on a symbol is 2.5 mm at 1:1 (the plugin's floor), scaled with the sheet. A symbol drawn at 2.5 mm on a 1:2 sheet is half-size on paper.
 

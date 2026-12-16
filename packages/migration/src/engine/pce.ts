@@ -8,7 +8,7 @@
  *
  * This module pairs each marked rung with the legacy rung it came from, reads
  * the legacy construct out of that rung, and answers with the work the rung
- * needs â€” classified `mechanical` when the answer follows from the two rung
+ * needs — classified `mechanical` when the answer follows from the two rung
  * texts, `review` when a decision is the engineer's.
  *
  * It reads text only: no Studio, no controller, and no claim that a repaired
@@ -148,7 +148,7 @@ function splitArgs(body: string): string[] {
   return parts.filter(part => part !== '')
 }
 
-/** Read the `NAME{ â€¦ }` calls of a legacy rung, in order. */
+/** Read the `NAME{ … }` calls of a legacy rung, in order. */
 export function legacyCalls(text: string): LegacyCall[] {
   const calls: LegacyCall[] = []
   for (const match of text.matchAll(/\b([A-Z][A-Z0-9_]*)\s*\{([^}]*)\}/gu)) {
@@ -159,7 +159,7 @@ export function legacyCalls(text: string): LegacyCall[] {
   return calls
 }
 
-/** Read the `NAME( â€¦ )` calls of a Logix rung, in order, matching nested parentheses. */
+/** Read the `NAME( … )` calls of a Logix rung, in order, matching nested parentheses. */
 export function logixCalls(text: string): LogixCall[] {
   const calls: LogixCall[] = []
   const pattern = /\b([A-Z][A-Z0-9_]*)\s*\(/gu

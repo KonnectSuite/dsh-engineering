@@ -171,16 +171,16 @@
       "requires": [
         {
           "of": "MotionWorks IEC 3 Pro",
-          "version": "3.0.3ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“3.7.5",
+          "version": "3.0.3 through 3.7.5",
           "for": "compile, live and profile paths; this host has no IDE, so those paths answer NOT_INSTALLED",
           "optional": false
         }
       ],
       "verified": {
-        "against": "MotionWorks IEC 3 Pro (3.x line), live evidence recorded on 2026-10-23 against a staged copy of a real project ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â not re-verified on this host",
+        "against": "MotionWorks IEC 3 Pro (3.x line), live evidence recorded on 2026-10-23 against a staged copy of a real project  -  not re-verified on this host",
         "where": "docs/products/mwi.md"
       },
-      "stabilityNote": "MotionWorks IEC is not installed on this host; compile, live and profile paths are not proved here ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â only fixture-tested logic, with honest NOT_INSTALLED answers.",
+      "stabilityNote": "MotionWorks IEC is not installed on this host; compile, live and profile paths are not proved here  -  only fixture-tested logic, with honest NOT_INSTALLED answers.",
       "namespace": {
         "prefixes": [
           "mw_"
@@ -254,7 +254,7 @@
         "against": "Studio 1.8.1.27 with the system .NET 8 SDK on a live project, and Studio 1.7.4.32 for the emulator",
         "where": "docs/products/optix/project.md"
       },
-      "stabilityNote": "The tool set still changes between releases (optix_screen, optix_ui, optix_nav and optix_model are recent), and no capture of the Studio bridge exists on this host. One full-day session on 2026-11-29 measured the gaps that matter ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â absolute screens, a silently crashed IDE, hand-written YAML instead of the design tools ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â and they are listed in the product README with the release contract the next vendor bump must satisfy.",
+      "stabilityNote": "The tool set still changes between releases (optix_screen, optix_ui, optix_nav and optix_model are recent), and no capture of the Studio bridge exists on this host. One full-day session on 2026-11-29 measured the gaps that matter  -  absolute screens, a silently crashed IDE, hand-written YAML instead of the design tools  -  and they are listed in the product README with the release contract the next vendor bump must satisfy.",
       "namespace": {
         "prefixes": [
           "optix_"

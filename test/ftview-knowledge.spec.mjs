@@ -11,7 +11,7 @@
  *   paths, identifiers) are committed; the page bodies are read from the local
  *   install at call time and never ship.
  *
- * The suite reads `packages/ftview/lib/` â€” the same output the bundle mounts â€”
+ * The suite reads `packages/ftview/lib/` — the same output the bundle mounts —
  * so a green run here is evidence about the shipped tool, not about a parallel
  * source tree. The installed-help reads are skipped on a machine without the
  * product help; everything else (authored knowledge, the committed indexes, the

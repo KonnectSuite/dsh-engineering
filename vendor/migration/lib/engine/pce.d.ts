@@ -8,7 +8,7 @@
  *
  * This module pairs each marked rung with the legacy rung it came from, reads
  * the legacy construct out of that rung, and answers with the work the rung
- * needs â€” classified `mechanical` when the answer follows from the two rung
+ * needs — classified `mechanical` when the answer follows from the two rung
  * texts, `review` when a decision is the engineer's.
  *
  * It reads text only: no Studio, no controller, and no claim that a repaired
@@ -92,9 +92,9 @@ interface LogixCall {
     readonly args: readonly string[];
     readonly start: number;
 }
-/** Read the `NAME{ â€¦ }` calls of a legacy rung, in order. */
+/** Read the `NAME{ … }` calls of a legacy rung, in order. */
 export declare function legacyCalls(text: string): LegacyCall[];
-/** Read the `NAME( â€¦ )` calls of a Logix rung, in order, matching nested parentheses. */
+/** Read the `NAME( … )` calls of a Logix rung, in order, matching nested parentheses. */
 export declare function logixCalls(text: string): LogixCall[];
 /** Remove every `PCE(code,label)` call, leaving a rung a caller can stage. */
 export declare function stripMarkers(text: string): string;

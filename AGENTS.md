@@ -1,4 +1,4 @@
-# AGENTS.md â€” dsh-engineering
+# AGENTS.md — dsh-engineering
 
 ## Documentation rule
 
@@ -48,7 +48,7 @@ A change is not finished until the documentation it invalidates is updated in th
 | `packages/_scaffold/**` | A compilable component skeleton; not a component, not in the patch, never assembled |
 | `docs/port/*.md` | Port decisions and measurements, kept as design history (`packaging-record.md` is the pre-registry packing record; `optix-template-library-handoff.md` is the Optix lane handoff) |
 | `HANDOFF.md` | The current state: version, commit, tarball digest, what was verified and how, known gaps, how to pick the work up |
-| `CONTRIBUTING.md` Â· `SECURITY.md` | How to contribute and how to report a vulnerability privately |
+| `CONTRIBUTING.md` · `SECURITY.md` | How to contribute and how to report a vulnerability privately |
 | `.github/workflows/ci.yml` | The gate on every push and pull request: install, build, `docs:check`, `check:package`, the suite |
 | `.github/workflows/release.yml` | A `v*` tag becomes a GitHub Release whose body is that version's changelog section |
 
@@ -69,7 +69,7 @@ A change is not finished until the documentation it invalidates is updated in th
 - a component's maturity is unstated or malformed: a stability outside `stable`/`beta`/`experimental`, a `since` that names no changelog release, a `stable` component with no recorded verification, or a `beta` one that does not say what is not proved yet,
 - the tarball needs a path at mount time that `files` does not ship, a row's export target is missing, `publishConfig.access` is not `public`, or the unpacked payload outgrows the market's cap.
 
-When one of these fails, fix the documentation â€” not the test â€” unless the documented behavior itself is what changed.
+When one of these fails, fix the documentation — not the test — unless the documented behavior itself is what changed.
 
 ## Contract, upgrade and release rules
 
@@ -100,7 +100,7 @@ This repository owns the engineering bundle, its rows, and the engineering produ
 
 ## Client UI (binding)
 
-A client face is part of the app, and the owner judges it that way. Every face â€” new or edited â€” follows the host's visual and interaction standards:
+A client face is part of the app, and the owner judges it that way. Every face — new or edited — follows the host's visual and interaction standards:
 
 - **Use the host theme.** Read the harness `docs/web-styling.md` and its `--dsw-*` tokens before choosing a colour, radius, depth or type scale; use the tokens (with fallbacks), never a new palette, literal brand colours, a component library, Tailwind or emoji icons.
 - **Both themes.** Light and dark come from tokens: no hardcoded backgrounds, text or borders, and state never depends on colour alone.
@@ -114,7 +114,7 @@ A client face is part of the app, and the owner judges it that way. Every face �
 - **Never change the installed AryaCode.** `%LOCALAPPDATA%\Programs\AryaCode` (payload, `app.asar`, runtime) and `~/.aryacode` (profiles, `node_modules`, `userData`) are the user's live product. Read them; do not write to them, patch them, or edit a profile's `package.json` to work around a bug. Do not stop, uninstall, or launch a second instance against that profile.
 - **Release in batches, and only on request.** Commit and test each change locally with its `CHANGELOG.md` entry under `## [Unreleased]`; do not bump, tag or touch the catalog until the owner says ship. Then release once with `pnpm release <x.y.z>`: it moves the changelog entry, rebuilds components, client and vendor, runs `docs:check`, `check:package` and the suite, commits the payload, tags `vX.Y.Z`, pushes `main` and the tag, and attaches the tarball and sha256 to the GitHub Release. There is no npm publish and no catalog write. `vendor/`, `lib/` and `entries/` are committed because `main` is the artifact a `github:` install mounts, and `scripts/assemble.mjs` refuses a component whose `lib/` is older than its `src/`. Tags are immutable — never move or reuse one.
 - **Test on Dev AryaCode**, `%LOCALAPPDATA%\AryaCode-dev\home`, never on the installed instance: install from `github:KonnectSuite/dsh-engineering` (bare spec) into a Dev profile, compose it, then boot; after a `main` commit, remove and reinstall to prove the lockfile moves.
-- **Harness fixes are not this repository's.** If a change requires editing the shell or a `@deepseek-ai` package, it belongs in `KonnectSuite/AryaCode`, verified on Dev AryaCode, and shipped as a harness patch release â€” not as a local edit here or in the installed app.
+- **Harness fixes are not this repository's.** If a change requires editing the shell or a `@deepseek-ai` package, it belongs in `KonnectSuite/AryaCode`, verified on Dev AryaCode, and shipped as a harness patch release — not as a local edit here or in the installed app.
 - **No in-place rescue.** If a fix seems to need touching the installed copy, that is the signal the change belongs upstream. Say so and take the release path.
 
 ## Releasing: a tag is the release

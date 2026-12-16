@@ -224,7 +224,7 @@ const uiYaml = await readFile(join(project, 'Nodes/UI/UI.yaml'), 'utf8')
 assert.match(uiYaml, new RegExp(`Value: ${width}(?:\\.0+)?\\b`, 'u'), `the starter's window does not carry width ${width}`)
 assert.match(uiYaml, new RegExp(`Value: ${height}(?:\\.0+)?\\b`, 'u'), `the starter's window does not carry height ${height}`)
 assert.match(uiYaml, /Name: WebPresentationEngine[\s\S]{0,400}?Value: 8081/u, 'the starter must serve the preview port')
-console.log(`bridge ${scaffolded.bridge_version} Ã‚Â· methods ${declared.join(', ')} Ã‚Â· canvas ${width}x${height} Ã‚Â· web engine on 8081`)
+console.log(`bridge ${scaffolded.bridge_version} Ã‚· methods ${declared.join(', ')} Ã‚· canvas ${width}x${height} Ã‚· web engine on 8081`)
 
 step('clean slate: a runtime left over from an earlier run must not be mistaken for this one')
 const cleared = await call('optix_emulator', { action: 'stop', project, force: true })

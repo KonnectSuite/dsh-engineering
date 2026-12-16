@@ -179,6 +179,14 @@
   hygiene with the delete-first recreate steps, the cross-reference dialect note and the same
   bounded refresh via `ftview_compare`. Compose-adjacent detail the knowledge pages already carry
   left the L5X body; the FactoryTalk View budget rose 9500 -> 10400 with the measured count noted.
+- **The single-layer mojibake is repaired, and the CHANGELOG's historical damage stays — with the
+  reason recorded.** Forty-three cp1252 misreads across nine live files (the Optix and electrical
+  skills, `AGENTS.md`, the migration engine comments, an ftview knowledge page, two test files) read
+  as the punctuation they came from, and the four damaged `components.json` strings were repaired to
+  the repository's own conventions (`3.0.3 through 3.7.5`; ASCII ` - ` for prose). The CHANGELOG's
+  historical runs stay: the shipped analysis (`packages/optix/skills/gaps-and-refusals.md`) shows they
+  are compounded beyond the cp1252 model, `repair-encoding.mjs` refuses them, and rewriting would be
+  guesswork. HANDOFF item 7 records the line between the two.
 
 ## 0.111.0 - 2026-12-10
 

@@ -259,14 +259,14 @@ drawn, mounted *and saved*; check the render for content only after `saved_after
 ## The screen has a language before it has a layout
 
 Every colour, radius, border and font size on a screen should come from one place: the design language
-the project is built in. Optix provides the mechanism â€” a `StyleSheet` object bound on the presentation
-engine â€” and `optix_ui` authors it. The default is `modern`; `isa101`, `isa101-hc`, `modern-dark`,
+the project is built in. Optix provides the mechanism — a `StyleSheet` object bound on the presentation
+engine — and `optix_ui` authors it. The default is `modern`; `isa101`, `isa101-hc`, `modern-dark`,
 `material-dark`, `minimal-light` and `kiosk` are selected by name when a brief asks for them (a process
 HMI under ISA-101, a wall display, a gloved-hand panel).
 
 1. `optix_ui { action: "languages" }` when the brief names a standard, or when you need to know what a
    language carries before choosing it.
-2. `optix_ui { action: "theme", mode: "plan", language }` â€” the answer names the sheet node, every
+2. `optix_ui { action: "theme", mode: "plan", language }` — the answer names the sheet node, every
    token and every named style, and how many engine pointer writes bind it. Nothing is written.
 3. `optix_ui { action: "theme", mode: "apply" }` with writes allowed. It validates strictly, dispatches
    one operation at a time, and **reads both engines back**: `engine_refs_verified` is the only claim
