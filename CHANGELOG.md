@@ -20,10 +20,22 @@
   a scalar `L5K` value on a timer is what Studio refused with *"Failed to set the 'Data' property
   (Data type mismatch)"*. `value` now stages the preset (`PRE`, a DINT) for `TIMER` and `COUNTER`, and
   the emitter writes the `Decorated` structure alone — the single-source choice the SFC tag emitter
-  already makes for `SFC_STEP`/`SFC_ACTION`. Other built-in structures (`PID`, `STRING`, `MESSAGE`, …)
-  still refuse a value; the refusal now names the path: declare the tag without a value, then set its
-  members in Studio or with `l5x_draft_tag_update`. Ground truth: `ERT_Delay`, `Ms_Clock` and the `C5`
-  counter array in the Studio-exported Slitter L5X.
+  already makes for `SFC_STEP`/`SFC_ACTION`. Every timer and counter tag carries the full structure,
+  even without a value: a TIMER tag with no `Data` at all imports but then fails verify with
+  *"Invalid kind of operand"* on the instruction, which a real session proved. Other built-in
+  structures (`PID`, `STRING`, `MESSAGE`, …) still refuse a value; the refusal now names the path:
+  declare the tag without a value, then set its members in Studio or with `l5x_draft_tag_update`.
+  Ground truth: `ERT_Delay`, `Ms_Clock` and the `C5` counter array in the Studio-exported Slitter L5X.
+
+- **The rung-timer and rung-counter idioms teach the forms that build.** `rung-timers.md` showed
+  `TON(Timer1,1000)` and `rung-counters.md` showed `CTU(Count1,10)` — two-operand rungs Studio
+  refuses with `RxCMP_E_AUDIT_INVALIDNOOFOPS`, and that `l5x_draft_rung`
+  refuses. The page now teaches the three-operand NeutralText (`TON(Timer1,1000,0)`, the form Studio's
+  own exports carry), the tunable-preset pattern a real safety session proved in the field
+  (`MOVE(source,Timer.PRE)` then `TON(Timer,Timer.PRE,0)`, preset adjustable online), that Studio's
+  copy-format `?` marker is refused by the draft tools and what to write instead, and the `<Data>`
+  lesson: a hand-authored structure for a safety-scope
+  TIMER is refused (Studio owns that encoding), and a TIMER with no `Data` imports but fails verify.
 
 ## 0.111.0 - 2026-12-10
 

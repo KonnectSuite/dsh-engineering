@@ -309,13 +309,52 @@ describe('TIMER and COUNTER tags with presets', () => {
     expect(validated.error?.message).toContain('l5x_draft_tag_update')
   })
 
-  it('still accepts a TIMER without a value', async () => {
+  it('writes the full default structure even without a value', async () => {
+    // A TIMER tag with no Data at all imports but then fails verify with "Invalid kind of
+    // operand" on the instruction (a real session proved it), so the structure is always
+    // emitted — preset zero until something sets it.
     const l5x = await opened()
     await l5x.call('l5x_draft_tag', { scope: 'controller', name: 'Bare_Timer', data_type: 'TIMER', description: 'No preset yet' })
     const applied = await l5x.call('l5x_draft_apply', { output_path: 'bare.L5X' })
     expect(applied.error).toBeUndefined()
     const written = l5x.written.get('bare.L5X') ?? ''
-    expect(written).toContain('<Tag Name="Bare_Timer" TagType="Base" DataType="TIMER"')
+    const tagElement = /<Tag Name="Bare_Timer"[\s\S]*?<\/Tag>/u.exec(written)?.[0] ?? ''
+    expect(tagElement).toContain('<Data Format="Decorated"><Structure DataType="TIMER">')
+    expect(tagElement).toContain('<DataValueMember Name="PRE" DataType="DINT" Radix="Decimal" Value="0"/>')
+    expect(tagElement).not.toContain('Format="L5K"')
+  })
+})
+
+describe('the tunable timer preset pattern', () => {
+  it('stages and validates MOVE-into-.PRE with a member preset operand', async () => {
+    // Kim's Slitter safety session found the robust house pattern: MOVE the tunable source into
+    // Timer.PRE, then run the timer against Timer.PRE. The preset stays adjustable online, and
+    // the accumulator follows Studio's own three-operand NeutralText (TON(Timer,2000,0)); the
+    // two-operand TON(Timer,1000) fails Studio with RxCMP_E_AUDIT_INVALIDNOOFOPS, and the
+    // rung-timers knowledge page used to teach exactly that.
+    const l5x = await opened()
+    await l5x.call('l5x_draft_tag', { scope: 'controller', name: 'Blink_Time', data_type: 'DINT', description: 'Tunable blink preset', value: 500 })
+    const staged = await l5x.call('l5x_draft_rung', {
+      program: 'MainProgram', routine: 'MainRoutine', mode: 'replace', rung: 0,
+      text: 'XIC(SystemRunning)MOVE(Blink_Time,MainTimer.PRE)TON(MainTimer,MainTimer.PRE,0)OTE(FaultActive);',
+    })
+    expect(staged.error).toBeUndefined()
+    const validated = await l5x.call('l5x_draft_validate', {})
+    expect(validated.error).toBeUndefined()
+  })
+
+  it('refuses the copy-format ? marker and says what to write instead', async () => {
+    // Studio's copy format shows an unconnected operand as ?, but the draft path refuses the
+    // marker: the canonical written form is the value Studio's own exports carry (0 for the
+    // accumulator), so the refusal names the replacement instead of passing the marker through.
+    const l5x = await opened()
+    await l5x.call('l5x_draft_tag', { scope: 'controller', name: 'Blink_Time', data_type: 'DINT', description: 'Tunable blink preset', value: 500 })
+    const staged = await l5x.call('l5x_draft_rung', {
+      program: 'MainProgram', routine: 'MainRoutine', mode: 'replace', rung: 0,
+      text: 'XIC(SystemRunning)MOVE(Blink_Time,MainTimer.PRE)TON(MainTimer,MainTimer.PRE,?)OTE(FaultActive);',
+    })
+    expect(staged.error?.code).toBe('INVALID_LADDER')
+    expect(staged.error?.fix).toContain('Replace every ?')
   })
 })
 

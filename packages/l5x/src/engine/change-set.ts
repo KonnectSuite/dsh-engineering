@@ -589,7 +589,10 @@ function applyOperation(xml: string, operation: Operation, context: ApplyContext
         // the order its own exports show (TIMER: PRE, ACC, EN, TT, DN; COUNTER: PRE, ACC, CU,
         // CD, DN, OV, UN). Its L5K form carries an opaque live status word, so the Decorated
         // form is emitted alone; a scalar L5K value is what Studio refused with "Failed to set
-        // the 'Data' property (Data type mismatch)".
+        // the 'Data' property (Data type mismatch)". The structure is emitted even without a
+        // value: a TIMER tag with no Data at all imports but then fails verify with "Invalid
+        // kind of operand" on the instruction (a real session proved it), so every timer and
+        // counter tag this tool creates carries the full default structure instead.
         const preset = operation.value ?? 0
         const member = (name: string, type: string, value: string, radix?: string): string =>
           `<DataValueMember Name="${name}" DataType="${type}"${radix === undefined ? '' : ` Radix="${radix}"`} Value="${value}"/>`
