@@ -4,7 +4,7 @@
   "title": "Offline L5X edit, compare and verify workflows",
   "source": "authored",
   "revisions": [],
-  "pageCount": 11,
+  "pageCount": 12,
   "pages": [
     {
       "id": "offline-compose-logic",
@@ -44,6 +44,20 @@
       "title": "Troubleshooting an offline edit that will not apply",
       "section": "Workflows",
       "body": "pages/offline-troubleshooting.md"
+    },
+    {
+      "id": "structure-tag-dialect",
+      "title": "Structure tag dialect: TIMER, COUNTER and PID presets in L5X",
+      "section": "Workflows",
+      "body": "pages/structure-tag-dialect.md",
+      "identifiers": [
+        "TIMER PRESET",
+        "COUNTER PRESET",
+        "PID MEMBERS",
+        "CONTROL MEMBERS",
+        "RADIX NOT SUPPORTED",
+        "DATA TYPE MISMATCH"
+      ]
     },
     {
       "id": "offline-acd-export",

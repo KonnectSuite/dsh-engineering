@@ -16,6 +16,20 @@
   machine and ships in 0.113.0; until then the skill documents the proven interim route
   (scratch-folder script + compare + Studio build).
 
+- **The structure-tag dialect is now knowledge; `l5x_draft_tag_update` is recorded for 0.113.0.**
+  A real session's preset work hit the "Radix not supported" / "Data type mismatch" class twice:
+  a hand-edited timer preset wrote a float into a DINT slot, and a scalar `L5K` value went onto a
+  timer. The `structure-tag-dialect` page in `l5x-offline-workflows` now carries the answer:
+  Studio's two-representation form (positional `L5K` `[status, PRE, ACC]` with an opaque status
+  word; member-addressable `Decorated` with `Radix="Decimal"` DINT slots), the PID and CONTROL
+  member tables taken from the Studio-exported Slitter structures, and the routes that work
+  today — the runtime `MOVE(source, Timer.PRE)` + `TON(Timer, Timer.PRE, 0)` pattern the field
+  proved, or Studio's tag dialog. The update tool itself needs Studio's positional `L5K` encoding
+  for arbitrary structures — the real PID writes a 47-value scientific-notation array with
+  Studio's own tab and newline layout — and reproducing that without a Studio verification loop
+  is the hand-edit class the page exists to prevent. It ships in 0.113.0; the page is the interim
+  route, and its skill pointer lands with the skill pass.
+
 ### Changed
 
 - **`UNCATALOGUED_INSTRUCTION` is now a `warning`, and it names the rungs it covers.** A real session
