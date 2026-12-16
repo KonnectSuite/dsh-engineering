@@ -7,6 +7,7 @@
  *
  * @module dsh-engineering-ftview/core
  */
+import { resolve as nodeResolve } from 'node:path';
 /** A failure the caller can usually repair. */
 export class EngineeringError extends Error {
     code;
@@ -119,6 +120,28 @@ export function object(properties, required = []) {
  */
 export function targetPath(target) {
     return typeof target === 'string' ? target : target.displayPath;
+}
+/**
+ * Resolve one writer path argument the way every ftview writer must.
+ *
+ * A relative path resolves against the call's working directory when the host
+ * provides one; a bare `resolve()` would use the server process cwd, which is
+ * not the session workspace, and the write would land beside the host instead
+ * of beside the session. When no working directory is provided a relative path
+ * cannot be placed at all, so it is refused rather than guessed.
+ *
+ * @param requested - The path the caller passed.
+ * @param cwd - The call's working directory, when the host provides one.
+ * @param what - The argument name, for the refusal message.
+ * @returns The absolute path the writer must use.
+ */
+export function resolveForSession(requested, cwd, what) {
+    if (/^[a-zA-Z]:[\\/]/u.test(requested) || requested.startsWith('/') || requested.startsWith('\\'))
+        return nodeResolve(requested);
+    if (cwd === undefined || cwd === '') {
+        throw new EngineeringError('OUTPUT_UNRESOLVABLE', `${what} ${JSON.stringify(requested)} is a relative path and this call provides no working directory to resolve it against.`, 'Pass an absolute path.');
+    }
+    return nodeResolve(cwd, requested);
 }
 /**
  * Present the harness filesystem with string paths.

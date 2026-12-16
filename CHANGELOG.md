@@ -155,6 +155,17 @@
   diffs each staged display's object names against the source, routes displays that add (or
   rename) objects to `create`, lists them at the top of `IMPORT.md` with the delete-first step
   that makes a create entry valid, and surfaces them in the summary and the `recreate` data.
+- **The ftview writers resolve relative paths against the call's working directory and always
+  report the absolute path written.** In the session, `ftview_export` with a relative
+  `output_root` wrote into the profile dir while `l5x_draft_apply` with a relative
+  `output_path` wrote into the session workspace — the resolve code on both sides is identical
+  (`fs.resolve` with `exec.cwd`), so the difference is host-side and the Dev AryaCode
+  reproduction is recorded in HANDOFF. Fixed here: the three node-fs writers (`ftview_document`,
+  `ftview_studio_import_prepare`, `ftview_component_package`) resolved relative paths against
+  the server process cwd — not the session workspace — and now resolve against the call's
+  working directory, refusing a relative path with no working directory (`OUTPUT_UNRESOLVABLE`)
+  rather than guessing; `ftview_export` reports the absolute path in its summary as well as its
+  data.
 
 ## 0.111.0 - 2026-12-10
 

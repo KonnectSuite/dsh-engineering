@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mkdtempSync, readFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { harness } from './harness.ts'
@@ -59,6 +59,32 @@ describe('documentation bundle', () => {
     const tags = readFileSync(join(target, 'tags.csv'), 'utf8')
     expect(tags).toContain('StartPB')
     expect(tags).toContain('Main')
+  })
+
+  it('resolves a relative output_root against the call working directory and returns the absolute path', async () => {
+    const l5x = harness(new Map([
+      ['app/Displays/Main.xml', DISPLAY],
+      ['app/Tags/Tags.csv', CSV],
+    ]), { edit: true })
+    const opened = await l5x.call('ftview_open', { root: 'app' })
+    const workspace = mkdtempSync(join(tmpdir(), 'ftview-doc-cwd-'))
+    const written = await l5x.call('ftview_document', { view_id: opened.data?.view_id, output_root: 'bundle' }, { cwd: workspace })
+    expect(written.error).toBeUndefined()
+    const outputRoot = (written.data as { output_root: string }).output_root
+    expect(outputRoot).toBe(join(workspace, 'bundle'))
+    expect(existsSync(join(outputRoot, 'overview.md'))).toBe(true)
+    expect(written.summary).toContain(outputRoot)
+  })
+
+  it('refuses a relative output_root when no working directory is provided', async () => {
+    const l5x = harness(new Map([
+      ['app/Displays/Main.xml', DISPLAY],
+      ['app/Tags/Tags.csv', CSV],
+    ]), { edit: true })
+    const opened = await l5x.call('ftview_open', { root: 'app' })
+    const written = await l5x.call('ftview_document', { view_id: opened.data?.view_id, output_root: 'bundle' })
+    expect(written.error?.code).toBe('OUTPUT_UNRESOLVABLE')
+    expect(written.error?.fix).toMatch(/absolute path/u)
   })
 
   it('writes the four files into a new folder', async () => {

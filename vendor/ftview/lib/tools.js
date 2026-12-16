@@ -3,7 +3,7 @@
  *
  * @module dsh-engineering-ftview/tools
  */
-import { EngineeringError, choice, integer, object, optionalInteger, optionalString, requiredString, string, success, tool } from "./core.js";
+import { EngineeringError, choice, integer, object, optionalInteger, optionalString, requiredString, resolveForSession, string, success, tool } from "./core.js";
 import { alarmFindings, findingsOf } from "./checks.js";
 import { diffObjects } from "./objects-diff.js";
 import { tagDiff } from "./tag-diff.js";
@@ -575,7 +575,7 @@ export function ftviewTools(session, read) {
             async run(args, exec) {
                 const view = session.require(optionalString(args, 'view_id'), exec);
                 const requested = requiredString(args, 'output_root').replace(/[\\/]+$/u, '');
-                const probe = resolve(requested);
+                const probe = resolveForSession(requested, exec.cwd, 'output_root');
                 if (existsSync(probe)) {
                     throw new EngineeringError('OUTPUT_EXISTS', `${probe} already exists.`, 'Name a new folder; this tool never overwrites a previous bundle.');
                 }
@@ -664,15 +664,16 @@ export function ftviewTools(session, read) {
                 current_export: string('Optional export of the application as it stands now; each display it already holds is written as an update instead of a create, so one batch cannot fail on a display that exists.'),
                 skip_unchanged: choice('With current_export: leave out displays whose objects already match the application, so the import only touches what changed.', ['no', 'yes']),
             }, ['export_root', 'displays']),
-            async run(args) {
-                const exportRoot = requiredString(args, 'export_root');
+            async run(args, exec) {
+                const exportRoot = resolveForSession(requiredString(args, 'export_root'), exec.cwd, 'export_root');
                 const names = requiredString(args, 'displays').split(',').map(name => name.trim()).filter(name => name !== '');
-                const outputRoot = optionalString(args, 'output_root') ?? join(tmpdir(), `ftview-import-${Date.now().toString(36)}`);
+                const requestedOutput = optionalString(args, 'output_root');
+                const outputRoot = requestedOutput === undefined ? join(tmpdir(), `ftview-import-${Date.now().toString(36)}`) : resolveForSession(requestedOutput, exec.cwd, 'output_root');
                 try {
                     const mode = optionalString(args, 'mode') === 'update' ? 'update' : 'create';
                     const currentRoot = optionalString(args, 'current_export');
-                    const existing = currentRoot === undefined || currentRoot === '' ? undefined : displayNamesIn(resolve(currentRoot));
-                    const before = existing === undefined ? undefined : comparePackage(exportRoot, resolve(currentRoot), names, 'export');
+                    const existing = currentRoot === undefined || currentRoot === '' ? undefined : displayNamesIn(resolveForSession(currentRoot, exec.cwd, 'current_export'));
+                    const before = existing === undefined ? undefined : comparePackage(exportRoot, resolveForSession(currentRoot, exec.cwd, 'current_export'), names, 'export');
                     const skipped = optionalString(args, 'skip_unchanged') === 'yes' && before !== undefined ? before.unchanged : [];
                     const packaged = names.filter(name => !skipped.includes(name));
                     if (packaged.length === 0) {
@@ -680,7 +681,7 @@ export function ftviewTools(session, read) {
                     }
                     const plan = prepareDisplayImport(exportRoot, packaged, outputRoot, mode, existing);
                     const unknown = existing === undefined ? [] : packaged.filter(name => !existing.includes(name));
-                    const comparison = currentRoot === undefined || currentRoot === '' ? undefined : comparePackage(outputRoot, resolve(currentRoot), packaged);
+                    const comparison = currentRoot === undefined || currentRoot === '' ? undefined : comparePackage(outputRoot, resolveForSession(currentRoot, exec.cwd, 'current_export'), packaged);
                     const unrendered = names.filter(name => !session.wasRendered(name));
                     const note = unrendered.length === 0
                         ? 'Every packaged display was drawn in this chat.'
@@ -708,12 +709,13 @@ export function ftviewTools(session, read) {
                 overwrite: choice('Append overwrite to the command: replace components the application already has.', ['no', 'yes']),
                 output_root: string('Optional new folder for the package; defaults to a folder under the system temp directory.'),
             }, ['application', 'export_root', 'components']),
-            async run(args) {
+            async run(args, exec) {
                 const application = requiredString(args, 'application');
-                const exportRoot = resolve(requiredString(args, 'export_root'));
+                const exportRoot = resolveForSession(requiredString(args, 'export_root'), exec.cwd, 'export_root');
                 const names = requiredString(args, 'components').split(',').map(name => name.trim()).filter(name => name !== '');
                 const category = optionalString(args, 'category') ?? 'Graphics;Displays';
-                const outputRoot = resolve(optionalString(args, 'output_root') ?? join(tmpdir(), `ftview-components-${Date.now().toString(36)}`));
+                const requestedOutput = optionalString(args, 'output_root');
+                const outputRoot = requestedOutput === undefined ? join(tmpdir(), `ftview-components-${Date.now().toString(36)}`) : resolveForSession(requestedOutput, exec.cwd, 'output_root');
                 try {
                     const plan = prepareComponentPackage(application, exportRoot, names, outputRoot, category, optionalString(args, 'target_folder') ?? '', optionalString(args, 'overwrite') === 'yes');
                     return success(`Packaged ${plan.components.length} component(s) for ${application} into ${category}: list file ${plan.listFile}. Run ${plan.command}, then read ${plan.logFile}.`, plan, [{ tool: 'ftview_studio_export_prepare', why: 'After the install, export the application and check the component appears in it.' }], COVERAGE);

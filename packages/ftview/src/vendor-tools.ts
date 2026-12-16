@@ -100,7 +100,7 @@ export function vendorTools(fs: FsService, session?: ViewSession): readonly Tool
         const tags = files.filter(file => /^Tags\/.+\.csv$/iu.test(file))
         const opened = await openExport(session, destination, exec)
         return success(
-          `Exported ${application}: ${files.length} file(s), ${displays.length} display(s)${alarms.length === 0 ? ', no alarms' : ', alarms'}${tags.length === 0 ? ', no tags CSV' : ', tags CSV'}${manifests.length === 0 ? '' : `, ${manifests.length} import manifest(s)`}${warnings.length === 0 ? '' : `; ${warnings.length} warning(s)`}${opened === undefined ? '' : `; opened as ${opened}`}.`,
+          `Exported ${application} to ${destination}: ${files.length} file(s), ${displays.length} display(s)${alarms.length === 0 ? ', no alarms' : ', alarms'}${tags.length === 0 ? ', no tags CSV' : ', tags CSV'}${manifests.length === 0 ? '' : `, ${manifests.length} import manifest(s)`}${warnings.length === 0 ? '' : `; ${warnings.length} warning(s)`}${opened === undefined ? '' : `; opened as ${opened}`}.`,
           { application, output_root: destination, ...(opened === undefined ? {} : { view_id: opened }), files, display_count: displays.length, alarms, tags, manifests, warnings, assets },
           [
             ...(opened === undefined

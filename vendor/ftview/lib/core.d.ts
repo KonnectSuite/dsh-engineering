@@ -135,6 +135,21 @@ export interface FsTarget {
  * @returns The path to address the target or its children by.
  */
 export declare function targetPath(target: FsTarget | string): string;
+/**
+ * Resolve one writer path argument the way every ftview writer must.
+ *
+ * A relative path resolves against the call's working directory when the host
+ * provides one; a bare `resolve()` would use the server process cwd, which is
+ * not the session workspace, and the write would land beside the host instead
+ * of beside the session. When no working directory is provided a relative path
+ * cannot be placed at all, so it is refused rather than guessed.
+ *
+ * @param requested - The path the caller passed.
+ * @param cwd - The call's working directory, when the host provides one.
+ * @param what - The argument name, for the refusal message.
+ * @returns The absolute path the writer must use.
+ */
+export declare function resolveForSession(requested: string, cwd: string | undefined, what: string): string;
 /** The harness filesystem as it is actually provided: operations take resolved targets. */
 export interface RawFsService {
     resolve(path: string, options?: {
