@@ -252,7 +252,7 @@ export function activated(component) {
  */
 export function observe(ctx) {
   if (ctx === undefined || ctx === null || typeof ctx.on !== 'function') return
-  const root = ctx.root ?? ctx
+  const root = ctx[Symbol.for('cordis.root')] ?? ctx.root ?? ctx
   if (typeof root !== 'object' || root === null || watching.has(root)) return
   watching.add(root)
   root.on('tools/result', (exec, result) => {
