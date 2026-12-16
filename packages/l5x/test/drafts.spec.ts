@@ -260,6 +260,65 @@ describe('draft handles', () => {
   })
 })
 
+describe('TIMER and COUNTER tags with presets', () => {
+  it('writes the Decorated structure Studio expects, not a scalar L5K value', async () => {
+    // A scalar L5K value on a TIMER is what Studio refused with "Failed to set the 'Data'
+    // property (Data type mismatch)"; Studio writes PRE/ACC/EN/TT/DN as named members, and the
+    // L5K form it pairs with them carries an opaque live status word a fresh tag cannot
+    // synthesize, so the Decorated form is emitted alone.
+    const l5x = await opened()
+    await l5x.call('l5x_draft_tag', { scope: 'controller', name: 'Delay_Timer', data_type: 'TIMER', description: 'Delay', value: 4000 })
+    const applied = await l5x.call('l5x_draft_apply', { output_path: 'timer.L5X' })
+    expect(applied.error).toBeUndefined()
+    const written = l5x.written.get('timer.L5X') ?? ''
+    const tagElement = /<Tag Name="Delay_Timer"[\s\S]*?<\/Tag>/u.exec(written)?.[0] ?? ''
+    expect(tagElement).toContain('<Tag Name="Delay_Timer" TagType="Base" DataType="TIMER" Constant="false" ExternalAccess="Read/Write">')
+    expect(tagElement).toContain('<Data Format="Decorated"><Structure DataType="TIMER">')
+    expect(tagElement).toContain('<DataValueMember Name="PRE" DataType="DINT" Radix="Decimal" Value="4000"/>')
+    expect(tagElement).toContain('<DataValueMember Name="ACC" DataType="DINT" Radix="Decimal" Value="0"/>')
+    expect(tagElement).toContain('<DataValueMember Name="EN" DataType="BOOL" Value="0"/>')
+    expect(tagElement).toContain('<DataValueMember Name="TT" DataType="BOOL" Value="0"/>')
+    expect(tagElement).toContain('<DataValueMember Name="DN" DataType="BOOL" Value="0"/>')
+    expect(tagElement).not.toContain('Format="L5K"')
+  })
+
+  it('writes the counter members in the order Studio exports them', async () => {
+    const l5x = await opened()
+    await l5x.call('l5x_draft_tag', { scope: 'controller', name: 'Part_Count', data_type: 'COUNTER', description: 'Parts', value: 10 })
+    const applied = await l5x.call('l5x_draft_apply', { output_path: 'counter.L5X' })
+    expect(applied.error).toBeUndefined()
+    const written = l5x.written.get('counter.L5X') ?? ''
+    expect(written).toContain('<Structure DataType="COUNTER">')
+    const pre = written.indexOf('<DataValueMember Name="PRE"')
+    const acc = written.indexOf('<DataValueMember Name="ACC"')
+    const cu = written.indexOf('<DataValueMember Name="CU"')
+    const cd = written.indexOf('<DataValueMember Name="CD"')
+    const dn = written.indexOf('<DataValueMember Name="DN"')
+    const ov = written.indexOf('<DataValueMember Name="OV"')
+    const un = written.indexOf('<DataValueMember Name="UN"')
+    expect([pre, acc, cu, cd, dn, ov, un].every(index => index >= 0)).toBe(true)
+    expect([pre, acc, cu, cd, dn, ov, un]).toEqual([...[pre, acc, cu, cd, dn, ov, un]].sort((a, b) => a - b))
+    expect(written).toContain('<DataValueMember Name="PRE" DataType="DINT" Radix="Decimal" Value="10"/>')
+  })
+
+  it('refuses a fresh PID with a value and names the path that does not guess', async () => {
+    const l5x = await opened()
+    await l5x.call('l5x_draft_tag', { scope: 'controller', name: 'Loop', data_type: 'PID', description: 'Loop', value: 1 })
+    const validated = await l5x.call('l5x_draft_validate', {})
+    expect(validated.error?.code).toBe('INVALID_CHANGE_SET')
+    expect(validated.error?.message).toContain('l5x_draft_tag_update')
+  })
+
+  it('still accepts a TIMER without a value', async () => {
+    const l5x = await opened()
+    await l5x.call('l5x_draft_tag', { scope: 'controller', name: 'Bare_Timer', data_type: 'TIMER', description: 'No preset yet' })
+    const applied = await l5x.call('l5x_draft_apply', { output_path: 'bare.L5X' })
+    expect(applied.error).toBeUndefined()
+    const written = l5x.written.get('bare.L5X') ?? ''
+    expect(written).toContain('<Tag Name="Bare_Timer" TagType="Base" DataType="TIMER"')
+  })
+})
+
 describe('draft editing', () => {
   it('lists staged operations with the index each occupies', async () => {
     const l5x = await opened()

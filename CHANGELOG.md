@@ -1,5 +1,30 @@
 ## [Unreleased]
 
+### Changed
+
+- **`UNCATALOGUED_INSTRUCTION` is now a `warning`, and it names the rungs it covers.** A real session
+  staged an SLC-era mnemonic (`BCLR`) through `l5x_draft_rung`; the model filtered `l5x_run_checks` at
+  `severity:"warning"`, missed the `info` finding, and Studio refused the import. The finding now
+  carries up to five `program::routine#rung` sites per instruction in its evidence, and its remedy
+  points at `l5x_list_instructions` and the revision's help, naming that a legacy mnemonic from another
+  platform does not exist in Logix 5000. The "an uncatalogued name may still be valid, and Studio
+  remains the arity gate" nuance stays; `l5x_draft_validate` surfaces the same finding through its
+  new-findings delta, so a staged rung is checked before it is written.
+
+### Fixed
+
+- **`l5x_draft_tag` creates a `TIMER` or `COUNTER` tag with a preset, and writes the structure Studio
+  expects.** Studio writes these as a `Decorated` structure with named members (TIMER: `PRE/ACC/EN/TT/DN`;
+  COUNTER: `PRE/ACC/CU/CD/DN/OV/UN`), paired with an `L5K` form carrying an opaque live status word.
+  The draft path refused any value on a declared-type tag, so a preset could not be staged at all, and
+  a scalar `L5K` value on a timer is what Studio refused with *"Failed to set the 'Data' property
+  (Data type mismatch)"*. `value` now stages the preset (`PRE`, a DINT) for `TIMER` and `COUNTER`, and
+  the emitter writes the `Decorated` structure alone — the single-source choice the SFC tag emitter
+  already makes for `SFC_STEP`/`SFC_ACTION`. Other built-in structures (`PID`, `STRING`, `MESSAGE`, …)
+  still refuse a value; the refusal now names the path: declare the tag without a value, then set its
+  members in Studio or with `l5x_draft_tag_update`. Ground truth: `ERT_Delay`, `Ms_Clock` and the `C5`
+  counter array in the Studio-exported Slitter L5X.
+
 ## 0.111.0 - 2026-12-10
 
 ### Added

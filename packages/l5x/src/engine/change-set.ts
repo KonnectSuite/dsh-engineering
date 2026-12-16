@@ -109,6 +109,18 @@ const BUILTIN_STRUCTURE_TYPES = new Set(['control', 'serial_port_control', 'alar
 
 /** Scalar types the plugin can create with a literal initial value. */
 const SCALAR_TYPES = new Set(['BOOL', 'SINT', 'INT', 'DINT', 'LINT', 'USINT', 'UINT', 'UDINT', 'ULINT', 'REAL', 'LREAL'])
+/**
+ * Built-in structures whose fresh member layout this tool can emit: TIMER and COUNTER.
+ *
+ * Studio writes both as a Decorated structure with named members (PRE, ACC and the status bits);
+ * their L5K form carries an opaque live status word a fresh tag cannot synthesize, so the
+ * Decorated form is emitted alone — the SFC tag emitter does the same for SFC_STEP and
+ * SFC_ACTION. A scalar L5K value here is what Studio refused with "Failed to set the 'Data'
+ * property (Data type mismatch)". Every other built-in structure (PID, STRING, MESSAGE, …) has a
+ * Studio-defined layout this tool will not guess; those keep taking Studio default values.
+ * TOF and RTO are instruction behaviors over TIMER tags in Logix 5000, not tag types.
+ */
+const PRESET_STRUCTURE_TYPES = new Set(['TIMER', 'COUNTER'])
 /** Operation names accepted by a version-1 change set. */
 const SUPPORTED_OPERATIONS = ['replace_rung', 'insert_rung', 'delete_rung', 'set_rung_comment', 'replace_st', 'add_routine', 'add_tag', 'set_tag_description', 'add_udt_member', 'set_udt_description', 'set_udt_member_description', 'insert_fbd_sheet', 'insert_sfc_sheet', 'add_sfc_tag', 'add_udt', 'add_program', 'schedule_program'] as const
 /** Compact contract returned with validation errors and embedded in tool descriptions. */
@@ -122,7 +134,7 @@ add_routine {program,name,language:"RLL"|"ST"|"FBD"|"SFC",code} — an FBD routi
 add_sfc_tag {scope,name,kind:"step"|"transition"|"action",initial?} — creates the SFC_STEP or SFC_ACTION structure tag, or a BOOL transition tag
 insert_sfc_sheet {program,routine,steps:[{id,name,initial?,actions?:[{id,name,qualifier,boolean?}]}],transitions:[{id,name,condition}],links:[{from,to,show?}]} — one initial step, condition is Structured Text
 insert_fbd_sheet {program,routine,sheet,blocks,refs,wires} — blocks {id,type,tag,structure,pins}, refs {id,direction,tag}, wires {from,to,from_pin?,to_pin?}; the block tag must carry the structure type Studio expects (FBD_MATH for ADD)
-add_tag {scope,name,data_type,description,value? scalar, dimensions? "4 2", external_access? "Read/Write"|"Read Only"|"None"}
+add_tag {scope,name,data_type,description,value? scalar or TIMER/COUNTER preset, dimensions? "4 2", external_access? "Read/Write"|"Read Only"|"None"}
 set_tag_description {scope,name,description}
 add_udt {name,description?,members:[{name,data_type,description?,dimensions?}]} — a new standard data type; a member may name a scalar, a built-in structure or a type this set already declares
 add_udt_member {udt,name,data_type,description}
@@ -330,15 +342,17 @@ function parseOne(value: unknown, declaredTypes: ReadonlySet<string>): Operation
       const dataType = text(row, 'data_type')
       if (!declaredTypes.has(dataType.toLowerCase())) throw new EngineeringError('UNKNOWN_DATA_TYPE', `Data type "${dataType}" is not a scalar or declared type in this export; call l5x_get_component kind="udt" or l5x_project_overview to check names`)
       const scalar = SCALAR_TYPES.has(dataType.toUpperCase())
+      const preset = PRESET_STRUCTURE_TYPES.has(dataType.toUpperCase())
       const dimensions = parseDimensions(row)
       const access = externalAccess(row)
-      if (!scalar && row.value !== undefined) throw new EngineeringError('INVALID_CHANGE_SET', 'A declared-type tag takes Studio default values; omit value')
+      if (!scalar && !preset && row.value !== undefined) throw new EngineeringError('INVALID_CHANGE_SET', `A new ${dataType} tag takes Studio default values; this tool cannot emit a fresh ${dataType} structure with a value. Declare it without a value, then set its members in Studio or with l5x_draft_tag_update.`)
       if (dimensions !== undefined && row.value !== undefined) throw new EngineeringError('INVALID_CHANGE_SET', 'An array tag takes Studio default element values; omit value')
-      if (dimensions === undefined && scalar) {
+      if (dimensions === undefined && (scalar || preset)) {
         // A Logix scalar defaults to its type's zero. Requiring `value` here made
         // the ordinary "declare a REAL" operation invalid, which is what failed
-        // two add_tag operations in a live session.
-        if (row.value !== undefined && !fitsScalar(dataType, row.value)) throw new EngineeringError('INVALID_CHANGE_SET', `value ${String(row.value)} does not fit ${dataType}; BOOL accepts 0/1 and integer types accept their signed/unsigned range`)
+        // two add_tag operations in a live session. A TIMER/COUNTER preset is the
+        // PRE member, a DINT.
+        if (row.value !== undefined && !fitsScalar(preset ? 'DINT' : dataType, row.value)) throw new EngineeringError('INVALID_CHANGE_SET', preset ? `value ${String(row.value)} does not fit the ${dataType} preset (PRE), a DINT` : `value ${String(row.value)} does not fit ${dataType}; BOOL accepts 0/1 and integer types accept their signed/unsigned range`)
         return { operation: row.operation, scope: identifier(row, 'scope'), name: identifier(row, 'name'), data_type: dataType, ...(row.value === undefined ? {} : { value: row.value as number }), description: text(row, 'description'), ...(access === undefined ? {} : { external_access: access }) }
       }
       return { operation: row.operation, scope: identifier(row, 'scope'), name: identifier(row, 'name'), data_type: dataType, ...(dimensions === undefined ? {} : { dimensions }), description: text(row, 'description'), ...(access === undefined ? {} : { external_access: access }) }
@@ -569,6 +583,21 @@ function applyOperation(xml: string, operation: Operation, context: ApplyContext
     if (operation.operation === 'add_tag') {
       requireIdentifier(operation.name, 'Tag')
       if (tags.children.some(tag => tag.attributes.Name?.toLowerCase() === operation.name.toLowerCase())) throw new EngineeringError('NAME_COLLISION', 'Tag already exists in the selected scope')
+      const typeUpper = operation.data_type.toUpperCase()
+      if (PRESET_STRUCTURE_TYPES.has(typeUpper)) {
+        // Studio writes TIMER and COUNTER tags as a Decorated structure with named members, in
+        // the order its own exports show (TIMER: PRE, ACC, EN, TT, DN; COUNTER: PRE, ACC, CU,
+        // CD, DN, OV, UN). Its L5K form carries an opaque live status word, so the Decorated
+        // form is emitted alone; a scalar L5K value is what Studio refused with "Failed to set
+        // the 'Data' property (Data type mismatch)".
+        const preset = operation.value ?? 0
+        const member = (name: string, type: string, value: string, radix?: string): string =>
+          `<DataValueMember Name="${name}" DataType="${type}"${radix === undefined ? '' : ` Radix="${radix}"`} Value="${value}"/>`
+        const members = typeUpper === 'COUNTER'
+          ? [member('PRE', 'DINT', String(preset), 'Decimal'), member('ACC', 'DINT', '0', 'Decimal'), member('CU', 'BOOL', '0'), member('CD', 'BOOL', '0'), member('DN', 'BOOL', '0'), member('OV', 'BOOL', '0'), member('UN', 'BOOL', '0')].join('')
+          : [member('PRE', 'DINT', String(preset), 'Decimal'), member('ACC', 'DINT', '0', 'Decimal'), member('EN', 'BOOL', '0'), member('TT', 'BOOL', '0'), member('DN', 'BOOL', '0')].join('')
+        return insert(xml, tags, `<Tag Name="${operation.name}" TagType="Base" DataType="${operation.data_type}" Constant="false" ExternalAccess="${operation.external_access ?? 'Read/Write'}"><Description>${escape(operation.description)}</Description><Data Format="Decorated"><Structure DataType="${operation.data_type}">${members}</Structure></Data></Tag>`)
+      }
       if (operation.dimensions === undefined && operation.value !== undefined) {
         const float = operation.data_type.toUpperCase() === 'REAL' || operation.data_type.toUpperCase() === 'LREAL'
         return insert(xml, tags, `<Tag Name="${operation.name}" TagType="Base" DataType="${operation.data_type}" Radix="${float ? 'Float' : 'Decimal'}" Constant="false" ExternalAccess="${operation.external_access ?? 'Read/Write'}"><Description>${escape(operation.description)}</Description><Data Format="L5K">${cdata(String(operation.value))}</Data></Tag>`)

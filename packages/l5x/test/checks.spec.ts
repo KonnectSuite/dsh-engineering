@@ -277,16 +277,29 @@ describe('findings name the places they found', () => {
 const UNCATALOGUED_L5X = ["<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<RSLogix5000Content SchemaRevision=\"1.0\" SoftwareRevision=\"36.00\" TargetType=\"Controller\" ContainsContext=\"false\">\n  <Controller Name=\"Coverage\" ProcessorType=\"1756-L8\" MajorRev=\"36\" MinorRev=\"0\">\n    <Tags><Tag Name=\"A\" TagType=\"Base\" DataType=\"BOOL\"/><Tag Name=\"Out\" TagType=\"Base\" DataType=\"BOOL\"/></Tags>\n    <Programs>\n      <Program Name=\"Main\" MainRoutineName=\"R\">\n        <Routines>\n          <Routine Name=\"R\" Type=\"RLL\"><RLLContent>\n            <Rung Number=\"0\" Type=\"N\"><Text><![CDATA[XIC(A)FROB(Out,5);]]></Text></Rung>\n            <Rung Number=\"1\" Type=\"N\"><Text><![CDATA[XIC(A)XIC(Out)OTE(Out);]]></Text></Rung>\n          </RLLContent></Routine>\n        </Routines>\n      </Program>\n    </Programs>\n    <Tasks><Task Name=\"T\" Type=\"CONTINUOUS\"><ScheduledPrograms><ScheduledProgram Name=\"Main\"/></ScheduledPrograms></Task></Tasks>\n  </Controller>\n</RSLogix5000Content>"].join('')
 
 describe('logic the catalogue could not check', () => {
-  it('names the instruction it could not arity-check, and says why that is not an error', async () => {
+  it('names the instruction it could not arity-check, warns at warning severity, and says it may still be valid', async () => {
     const l5x = harness(new Map([['coverage.l5x', new TextEncoder().encode(UNCATALOGUED_L5X)]]))
     await l5x.call('l5x_open_project', { path: 'coverage.l5x' })
     const result = await l5x.call('l5x_run_checks', { rule: 'UNCATALOGUED_INSTRUCTION' })
-    const rows = result.data?.findings as { message: string; severity: string; evidence: { catalogue_size?: number; note?: string } }[]
+    const rows = result.data?.findings as { message: string; severity: string; evidence: { catalogue_size?: number; note?: string; instructions?: { name: string; rungs: number; sites: string[] }[] } }[]
     expect(rows.length).toBe(1)
-    expect(rows[0]?.severity).toBe('info')
+    // Warning, not info: a real session staged an SLC-era mnemonic through draft_rung, filtered
+    // run_checks at severity:"warning", missed the info finding, and Studio refused the import.
+    expect(rows[0]?.severity).toBe('warning')
     expect(rows[0]?.message).toContain('FROB')
     expect(rows[0]?.evidence.catalogue_size).toBeGreaterThan(100)
     expect(String(rows[0]?.evidence.note)).toContain('Studio remains the arity gate')
+    const instructions = rows[0]?.evidence.instructions ?? []
+    expect(instructions[0]?.name).toBe('FROB')
+    expect(instructions[0]?.rungs).toBe(1)
+    expect(instructions[0]?.sites).toContain('Main::R#0')
+  })
+
+  it('is returned by the severity filter a reader actually uses', async () => {
+    const l5x = harness(new Map([['coverage.l5x', new TextEncoder().encode(UNCATALOGUED_L5X)]]))
+    await l5x.call('l5x_open_project', { path: 'coverage.l5x' })
+    const result = await l5x.call('l5x_run_checks', { rule: 'UNCATALOGUED_INSTRUCTION', severity: 'warning' })
+    expect((result.data?.findings as unknown[]).length).toBe(1)
   })
 
   it('stays quiet for catalogued instructions and for a declared AOI call', async () => {

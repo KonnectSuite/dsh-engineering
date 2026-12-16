@@ -4,7 +4,7 @@
 
 The engineering bundle registers **194 tools** for L5X and Migration and PLC-5 and RSLogix 500 and Engineering resources and FactoryTalk View and MotionWorks IEC and Electrical Designer. Each tool answers with a summary,
 structured data and suggested next calls; expected failures return a code, a message and a fix.
-Those 194 definitions total **188346 characters** of model-visible JSON — name, description and
+Those 194 definitions total **188434 characters** of model-visible JSON — name, description and
 parameter schema — which is the cost the [component contract](components.md) budgets for a default-on row.
 See [Examples](../examples.md) for end-to-end usage and the [README](../../README.md) for components and switches.
 
@@ -390,7 +390,7 @@ Append one new tag to the chat draft. Nothing is written until l5x_draft_apply.
 | `name` | string | yes | New tag name, a Logix identifier of at most 40 characters. Example: "SP_Start". |
 | `data_type` | string | yes | Declared data type. Example: "REAL", a UDT name, or a built-in structure: TIMER, COUNTER, PID, STRING, MESSAGE, CONTROL, SERIAL_PORT_CONTROL, ALARM_DIGITAL, ALARM_ANALOG, FBD_MATH, FBD_TIMER, FBD_COUNTER, FBD_COMPARE, FBD_LOGICAL. |
 | `description` | string | yes | Tag description shown in Studio. Example: "Start threshold". |
-| `value` | integer | no | Optional scalar initial value. Example: 80. |
+| `value` | integer | no | Optional initial value: a scalar literal, or the TIMER/COUNTER preset (PRE). Other built-in structures refuse a value. Example: 80. |
 | `dimensions` | string | no | Optional array dimensions, space separated. Example: "4 2". |
 | `external_access` | string (Read/Write \| Read Only \| None) | no | Optional external access. |
 | `project_id` | string | no | Handle returned by l5x_open_project. Omit when exactly one project is open in this chat. |
