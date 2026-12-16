@@ -1,3 +1,16 @@
+## 0.113.1 - 2026-12-16
+
+### Fixed
+
+- **The Engineering resources row's Configure page opens, so the dependency board is reachable in the app.**
+  0.113.0 put the dependency board on the `engineering-resources` row and registered the row settings page,
+  but left the row's one switch (`reference`) without `.volatile()`. The AryaCode host serves a row's settings
+  form only when its Config declares a volatile field, so the row was never described to the page and the
+  Configure control answered "This row has no configuration to change." The switch is now `.volatile()`, the
+  entry reads it through the config resolver (`flag`) and remounts the resources surface on
+  `loader/volatile-update`, so the board and its Install actions are shown and turning the standards tools
+  off still takes effect at once. No tool, schema or dependency changed.
+
 ## 0.113.0 - 2026-12-16
 
 ### Added

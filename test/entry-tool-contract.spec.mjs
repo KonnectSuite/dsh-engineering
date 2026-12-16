@@ -124,7 +124,7 @@ describe('every entry honours the harness tool contract', () => {
       tools: { register() { throw new TypeError('tool "x" must declare output { schema, render, presentationMeta? }') } },
       get: () => undefined,
       provide: () => {},
-      plugin: () => {},
+      plugin: (part, config) => (typeof part?.apply === 'function' ? part.apply(ctx, config) : undefined),
       logger: { warn: () => {}, error: message => errors.push(message) },
     }
     module.apply(ctx, {})
