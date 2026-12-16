@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.113.0 - 2026-12-16
 
 ### Added
 
@@ -59,7 +59,14 @@
   drove but does not own. Electrical-drawing authoring now belongs to AryaCAD Electrical through the
   owner's own MCP row. The bundle goes from 10 rows and 230 declared tools to 9 rows and 208 (183
   default-on, 173 in the generated reference); the acadrust/ACadSharp and `@mlightcad/data-model` notices
-  stay with the viewer they belong to.
+  stay with the viewer they belong to. The weekly `ecad-drift` workflow that watched the
+  retired plugin's upstream is removed with the row.
+
+### Deferred
+
+- **`l5x_draft_tag_update` is not in this release.** 0.112.0's notes, the `rockwell-l5x` skill and the
+  `structure-tag-dialect` knowledge page recorded symbol/tag replacement as shipping in 0.113.0. The
+  tool is not built; those notes are corrected to say so, and it stays recorded for a later release.
 
 ## 0.112.1 - 2026-12-16
 
@@ -90,14 +97,14 @@
   the batch is atomic, so any bad site refuses the whole thing before anything is staged; and the
   result reports instance and rung counts, the first sites, and the AOI instances it deliberately
   does not stage. Symbol/tag replacement (the 101-tag placeholder migration) is a different
-  machine and ships in 0.113.0; until then the skill documents the proven interim route
+  machine and is not built yet; the skill documents the proven interim route
   (scratch-folder script + compare + Studio build).
 - **`ftview_apps` reports when each application was last touched.** The engine's list carries no
   timestamp, and a real session compared `.med` files by hand to pick the newest application.
   Every row now carries `modified` — the last-modified date of the application database
   (`<name>.med`) — so the authoring flow picks by recency instead of disk archaeology.
 
-- **The structure-tag dialect is now knowledge; `l5x_draft_tag_update` is recorded for 0.113.0.**
+- **The structure-tag dialect is now knowledge; `l5x_draft_tag_update` is recorded but not built.**
   A real session's preset work hit the "Radix not supported" / "Data type mismatch" class twice:
   a hand-edited timer preset wrote a float into a DINT slot, and a scalar `L5K` value went onto a
   timer. The `structure-tag-dialect` page in `l5x-offline-workflows` now carries the answer:
@@ -108,7 +115,7 @@
   proved, or Studio's tag dialog. The update tool itself needs Studio's positional `L5K` encoding
   for arbitrary structures — the real PID writes a 47-value scientific-notation array with
   Studio's own tab and newline layout — and reproducing that without a Studio verification loop
-  is the hand-edit class the page exists to prevent. It ships in 0.113.0; the page is the interim
+  is the hand-edit class the page exists to prevent. It is not shipped yet; the page is the interim
   route, and its skill pointer lands with the skill pass.
 
 ### Changed
@@ -246,8 +253,8 @@
 - **The skills carry the session's lessons.** The L5X skill now says: after `l5x_draft_apply`, run
   `l5x_run_checks` without a severity filter and treat `UNCATALOGUED_INSTRUCTION` as blocking; point
   at the `structure-tag-dialect` knowledge page for timer-preset and structure-member changes; name
-  `l5x_draft_bulk_replace` for instruction migrations (symbol mode is 0.113.0, the scratch-copy
-  pattern until then); promote `l5x_edit_io_descriptions` with the never-hand-edit-module-XML and
+  `l5x_draft_bulk_replace` for instruction migrations (symbol mode is not built yet; the scratch-copy
+  pattern stands); promote `l5x_edit_io_descriptions` with the never-hand-edit-module-XML and
   never-regex-the-L5X rules; and bound the re-upload loop — "I updated the file" means reopen,
   compare against the previous backup, report the delta and stop. The FactoryTalk View skill gained
   the export-first flow (pick by database recency, absolute `output_root`, no disk inventory),

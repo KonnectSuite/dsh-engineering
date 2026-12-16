@@ -58,12 +58,12 @@ pass `exec.cwd` to mwi is an AryaCode-side question, not this repository's.
 status reads through the master's connection images such as `TopCutter_MP2600iec:I.Data{64}`); pycomm3 /
 PyMuPDF as a core dependency (a plant-network install story the board does not solve); a DriveWizard row.
 
-**Release-evidence pickup.** This batch is committed under `## [Unreleased]`; it is **not** released.
-Before a `v0.113.0` (or later) release: the Dev AryaCode end-to-end smoke (no Dev instance exists on
-this host — an AryaCode-side action) and the board exercised against a full vendor stack. Also decide the
-`l5x_draft_tag_update` question: 0.112.0's changelog and the `rockwell-l5x` skill record symbol/tag
-replacement as shipping in 0.113.0; this batch does not carry it, so either it joins the release or those
-two notes are corrected at release time.
+**Release-evidence pickup.** Released as `v0.113.0` on 2026-12-16 (the batch was prepared under
+`## [Unreleased]`). Not run before release: the Dev AryaCode end-to-end smoke (no Dev instance exists on
+this host — an AryaCode-side action) and the board exercised against a full vendor stack.
+`l5x_draft_tag_update`: 0.112.0's changelog, the `rockwell-l5x` skill and the `structure-tag-dialect`
+page had recorded symbol/tag replacement as shipping in 0.113.0; the tool is not in this release, and
+those notes are corrected here. It stays recorded for a later release.
 
 ## 0.112.0 — released 2026-12-16 from the eight-session review
 

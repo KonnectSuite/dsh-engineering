@@ -101,7 +101,7 @@ What Studio writes (ground truth: ERT_Delay and Ms_Clock in the Studio-exported 
 What the draft tools do:
 
 - l5x_draft_tag creates a TIMER or COUNTER tag with a preset: value stages PRE, and the emitter writes the Decorated structure alone. A TIMER tag with no Data at all imports but then fails verify ("Invalid kind of operand"), so every timer/counter tag this tool writes carries the full structure.
-- Changing an existing tag's preset: no draft tool yet (l5x_draft_tag_update is recorded for 0.113.0). The proven routes until then:
+- Changing an existing tag's preset: no draft tool yet (l5x_draft_tag_update is recorded for a later release). The proven routes until then:
   1. Tune at runtime with a rung — the pattern a real safety session proved in the field: MOVE(source, Timer.PRE) then TON(Timer, Timer.PRE, 0). The preset stays adjustable online and no tag XML is hand-edited. The house style writes MOVE( (the v36 catalog name is MOV).
   2. Studio's own tag properties dialog, then re-export.
 Never hand-edit the L5K array or the Decorated members in a text editor: the positional form and the status word are Studio's encoding.

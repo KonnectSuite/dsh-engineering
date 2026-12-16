@@ -169,7 +169,7 @@ when that is the source of truth. Never write to `<workspace>/_backups`.
 - Timer presets or structure member values (`.PRE`, `.MAXI`): read the `l5x_docs` page
   `structure-tag-dialect` for Studio's two representations and the proven MOVE-into-`.PRE` pattern.
 - `l5x_draft_bulk_replace` migrates one instruction across a routine or program in one validated
-  pass (the OSR→ONS class); symbol/member replacement is 0.113.0 — until then, the scratch-copy
+  pass (the OSR→ONS class); symbol/member replacement has no draft tool yet — use the scratch-copy
   pattern below.
 - **When the composer cannot express the change** (`FAL`/`FSC`, or a shape it refuses), edit the
   export at text level: copy the source into the backup folder, edit the **copy** with the harness
