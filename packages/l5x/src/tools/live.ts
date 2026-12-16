@@ -13,7 +13,7 @@ import { success, type Coverage } from '../core/result.ts'
 import { integer, list, object, objectItem, scalar, string } from '../core/params.ts'
 import type { PluginContext, ToolDefinition } from '../core/tool.ts'
 import type { ProjectSession } from '../session.ts'
-import { pollingRequest, type DirectPolling } from '../engine/direct-polling.ts'
+import { pollingRequest, summarizeSamples, type DirectPolling, type PollFrame } from '../engine/direct-polling.ts'
 import { batchReadRequest, controllerTarget, discoverRequest, writableTagRequest } from '../engine/cip-request.ts'
 import {
   decodeClockResult, decodeDiscoverResult, decodeReadResult, decodeWriteClockResult, decodeWriteResult,
@@ -107,13 +107,14 @@ export function liveTools(session: ProjectSession, polling: DirectPolling, ctx: 
   return [
     tool({
       name: 'l5x_poll_live_tags',
-      description: 'Read declared scalar PLC tags, scalar members or array elements directly over EtherNet/IP without Studio, FactoryTalk Linx, an ACD upload or the SDK. Explicit controller IPv4 and slot required. Returns timestamped sweeps, quality and controller identity; no writes.',
+      description: 'Read declared scalar PLC tags, scalar members or array elements directly over EtherNet/IP without Studio, FactoryTalk Linx, an ACD upload or the SDK. Explicit controller IPv4 and slot required. Returns a per-tag summary — range, drift, quality — by default; include_series returns the full timestamped sweeps. Controller identity included; no writes.',
       parameters: object({
         project_id: PROJECT_ID,
         ...target,
         tags: TAGS_PARAM,
         sample_count: integer('Number of sweeps to read. Default 1.', { minimum: 1, maximum: 1200, default: 1 }),
         interval_ms: integer('Requested interval between sweeps. Default 200.', { minimum: 50, maximum: 600000, default: 200 }),
+        include_series: { type: 'boolean', default: false, description: 'Return the full per-sweep series. Default: a per-tag summary — range, drift and quality — because a long poll is tens of kilobytes of frames.' },
       }, ['ip_address', 'tags']),
       async run(args, exec) {
         const project = await session.require(optionalString(args, 'project_id'), exec)
@@ -126,8 +127,12 @@ export function liveTools(session: ProjectSession, polling: DirectPolling, ctx: 
         }, polling.config)
         const frames = await polling.start(request, () => {}, exec.signal).done
         await session.require(project.id, exec)
+        const sampleFrames = frames.filter(frame => frame.type === 'sample') as Extract<PollFrame, { type: 'sample' }>[]
+        const includeSeries = args.include_series === true
         return success(
-          `Read ${String(request.samples)} sweep(s) from ${request.ip}.`,
+          includeSeries
+            ? `Read ${String(request.samples)} sweep(s) from ${request.ip}.`
+            : `Read ${String(request.samples)} sweep(s) from ${request.ip}; summarized per tag — pass include_series for the full series.`,
           {
             project_id: project.id,
             source_sha256: project.sha256,
@@ -140,7 +145,11 @@ export function liveTools(session: ProjectSession, polling: DirectPolling, ctx: 
             requested_interval_ms: request.interval,
             evidence,
             controller: frames.find(frame => frame.type === 'identity'),
-            samples: frames.filter(frame => frame.type === 'sample'),
+            sweep_count: sampleFrames.length,
+            summary: summarizeSamples(sampleFrames),
+            ...(includeSeries
+              ? { samples: sampleFrames }
+              : { samples_note: 'The full per-sweep series is omitted; include_series returns it.' }),
             limitation: 'Sequential explicit reads can miss transitions and are not synchronized to the PLC scan.',
           },
           [],

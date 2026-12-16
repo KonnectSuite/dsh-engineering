@@ -38,7 +38,7 @@ export function checkTools(session) {
                 rule: string('Only return findings with this exact rule name. Example: "UNUSED_TAG".'),
                 severity: choice('Only return findings with this severity.', ['info', 'warning', 'critical']),
                 offset: integer('Zero-based index of the first finding to return.', { minimum: 0, default: 0 }),
-                limit: integer('Maximum findings to return.', { minimum: 1, maximum: 100, default: 20 }),
+                limit: integer('Maximum findings to return. Default 10.', { minimum: 1, maximum: 100, default: 10 }),
                 project_id: PROJECT_ID,
             }, []),
             async run(args, exec) {
@@ -95,7 +95,7 @@ export function checkTools(session) {
                 before_id: string('Project id of the earlier export. Open both exports first with l5x_open_project.'),
                 after_id: string('Project id of the later export.'),
                 offset: integer('Zero-based index of the first change to return.', { minimum: 0, default: 0 }),
-                limit: integer('Maximum changes to return.', { minimum: 1, maximum: 100, default: 20 }),
+                limit: integer('Maximum changes to return. Default 10.', { minimum: 1, maximum: 100, default: 10 }),
             }, ['before_id', 'after_id']),
             async run(args, exec) {
                 const before = await session.require(requiredString(args, 'before_id'), exec);

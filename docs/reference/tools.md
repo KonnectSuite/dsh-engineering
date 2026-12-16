@@ -4,7 +4,7 @@
 
 The engineering bundle registers **194 tools** for L5X and Migration and PLC-5 and RSLogix 500 and Engineering resources and FactoryTalk View and MotionWorks IEC and Electrical Designer. Each tool answers with a summary,
 structured data and suggested next calls; expected failures return a code, a message and a fix.
-Those 194 definitions total **188697 characters** of model-visible JSON — name, description and
+Those 194 definitions total **189521 characters** of model-visible JSON — name, description and
 parameter schema — which is the cost the [component contract](components.md) budgets for a default-on row.
 See [Examples](../examples.md) for end-to-end usage and the [README](../../README.md) for components and switches.
 
@@ -155,7 +155,7 @@ Run evidence-backed engineering checks on the open project: 43 rules covering un
 | `rule` | string | no | Only return findings with this exact rule name. Example: "UNUSED_TAG". |
 | `severity` | string (info \| warning \| critical) | no | Only return findings with this severity. |
 | `offset` | integer | no | Zero-based index of the first finding to return. |
-| `limit` | integer | no | Maximum findings to return. |
+| `limit` | integer | no | Maximum findings to return. Default 10. |
 | `project_id` | string | no | Handle returned by l5x_open_project. Omit when exactly one project is open in this chat. |
 
 #### `l5x_compare_projects`
@@ -167,7 +167,7 @@ Compare two open exports by engineering component: the controller (processor, sa
 | `before_id` | string | yes | Project id of the earlier export. Open both exports first with l5x_open_project. |
 | `after_id` | string | yes | Project id of the later export. |
 | `offset` | integer | no | Zero-based index of the first change to return. |
-| `limit` | integer | no | Maximum changes to return. |
+| `limit` | integer | no | Maximum changes to return. Default 10. |
 
 ### L5X documentation
 
@@ -482,12 +482,13 @@ Remove exactly one staged operation from the draft, keeping the others. Call l5x
 
 #### `l5x_draft_validate`
 
-Validate the accumulated draft against the open project and return its hash, diff summary and check findings. Writes nothing.
+Validate the accumulated draft against the open project and return its hash, the staged operation list, check deltas and a diff summary. The full change list stays behind detail. Writes nothing.
 
 | Parameter | Type | Required | Meaning |
 |---|---|---|---|
 | `draft_id` | string | no | Draft handle returned by a draft_* tool. Omit when exactly one draft exists in this chat. |
 | `project_id` | string | no | Handle returned by l5x_open_project. Omit when exactly one project is open in this chat. |
+| `detail` | boolean | no | Return the full change diff. Default: a diff summary — counts by kind and component — plus the staged operation list. |
 
 #### `l5x_draft_apply`
 
@@ -565,7 +566,7 @@ Import one changed existing RLL or ST routine into a NEW offline ACD copy, build
 
 #### `l5x_edit_io_descriptions`
 
-Edit one I/O module description and per-channel comments or engineering units in a NEW offline ACD, build it, export it, and report what changed. Only descriptions and text: module configuration, ranges, and wiring are untouched. No controller connection; requires the original ACD and a baseline exported in this chat.
+Use this for I/O module descriptions, per-channel comments and engineering units — then a new offline ACD. Never hand-edit module XML, and never regex the L5X. Edits one I/O module description and per-channel comments or engineering units in a NEW offline ACD, builds it, exports it, and reports what changed. Only descriptions and text: module configuration, ranges, and wiring are untouched. No controller connection — the machine keeps running, and the result is a file: importing it is a separate Studio step. Requires the original ACD and a baseline exported in this chat.
 
 | Parameter | Type | Required | Meaning |
 |---|---|---|---|
@@ -662,7 +663,7 @@ Direct EtherNet/IP reads with no Studio, FactoryTalk Linx or ACD snapshot.
 
 #### `l5x_poll_live_tags`
 
-Read declared scalar PLC tags, scalar members or array elements directly over EtherNet/IP without Studio, FactoryTalk Linx, an ACD upload or the SDK. Explicit controller IPv4 and slot required. Returns timestamped sweeps, quality and controller identity; no writes.
+Read declared scalar PLC tags, scalar members or array elements directly over EtherNet/IP without Studio, FactoryTalk Linx, an ACD upload or the SDK. Explicit controller IPv4 and slot required. Returns a per-tag summary — range, drift, quality — by default; include_series returns the full timestamped sweeps. Controller identity included; no writes.
 
 | Parameter | Type | Required | Meaning |
 |---|---|---|---|
@@ -672,6 +673,7 @@ Read declared scalar PLC tags, scalar members or array elements directly over Et
 | `tags` | array | yes | Controller-scoped scalar tags, scalar members or array elements to read, 1 to 16. Each entry names the tag and optionally its program. |
 | `sample_count` | integer | no | Number of sweeps to read. Default 1. |
 | `interval_ms` | integer | no | Requested interval between sweeps. Default 200. |
+| `include_series` | boolean | no | Return the full per-sweep series. Default: a per-tag summary — range, drift and quality — because a long poll is tens of kilobytes of frames. |
 
 #### `l5x_read_live_tags`
 

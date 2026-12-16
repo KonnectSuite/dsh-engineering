@@ -34,6 +34,59 @@ export type PollFrame = { type: 'identity'; controller: PollIdentity } | ({ type
 /** One worker's lifetime, cancelled only by its owner. */
 export interface PollHandle { cancel(): void; done: Promise<PollFrame[]> }
 
+/** One tag's compact view of a polled series. */
+export interface TagSeriesSummary {
+  readonly tag: string
+  readonly sweeps: number
+  readonly good: number
+  readonly bad: number
+  readonly first: string | number | boolean | null
+  readonly last: string | number | boolean | null
+  readonly min?: number
+  readonly max?: number
+  readonly mean?: number
+  readonly true_sweeps?: number
+}
+
+/**
+ * A per-tag compact view of a polled series: range, drift and quality — what a diagnosis
+ * reads — without the full sweep list. A 16-tag, 300-sweep poll is tens of kilobytes of
+ * frames; a chat should not pay for sweeps it will not read. The full series stays behind
+ * the tool's explicit flag.
+ */
+export function summarizeSamples(samples: readonly PollSample[]): TagSeriesSummary[] {
+  const byTag = new Map<string, {
+    sweeps: number; good: number; bad: number
+    first: string | number | boolean | null; last: string | number | boolean | null
+    numeric: number[]; booleans: boolean[]
+  }>()
+  for (const sample of samples) {
+    for (const value of sample.values) {
+      let entry = byTag.get(value.tag)
+      if (entry === undefined) {
+        entry = { sweeps: 0, good: 0, bad: 0, first: null, last: null, numeric: [], booleans: [] }
+        byTag.set(value.tag, entry)
+      }
+      entry.sweeps += 1
+      if (value.quality !== 'good' || value.value === null) { entry.bad += 1; continue }
+      entry.good += 1
+      if (entry.good === 1) entry.first = value.value
+      entry.last = value.value
+      if (typeof value.value === 'number' && Number.isFinite(value.value)) entry.numeric.push(value.value)
+      else if (typeof value.value === 'boolean') entry.booleans.push(value.value)
+    }
+  }
+  return [...byTag.entries()].map(([tag, entry]) => {
+    const base = { tag, sweeps: entry.sweeps, good: entry.good, bad: entry.bad, first: entry.first, last: entry.last }
+    if (entry.numeric.length > 0) {
+      const mean = entry.numeric.reduce((sum, value) => sum + value, 0) / entry.numeric.length
+      return { ...base, min: Math.min(...entry.numeric), max: Math.max(...entry.numeric), mean: Math.round(mean * 1e6) / 1e6 }
+    }
+    if (entry.booleans.length > 0) return { ...base, true_sweeps: entry.booleans.filter(Boolean).length }
+    return base
+  })
+}
+
 /**
  * The one address shape the live read surface accepts: a declared tag, one scalar member
  * path (`Timer.PRE`), or one array element of a scalar array (`F8[39]`, up to three

@@ -46,6 +46,15 @@
   new offline ACD), says never to hand-edit module XML or regex the L5X, and states the
   live/offline boundary plainly: no controller connection, the machine keeps running, the result
   is a file, and importing it is a separate Studio step.
+- **Big default results are bounded.** A real session paid 47–50 KB for single results (a
+  16-tag × 300-sweep poll, a compare page, a validate of a 67-rung batch) and the context
+  compressor kept firing. `l5x_poll_live_tags` now returns a per-tag summary — range, drift,
+  quality, first and last sweep — by default, with the full series behind `include_series`;
+  `l5x_draft_validate` returns the staged operation list and a diff summary (counts by kind and
+  component) by default, with the full change list behind `detail`; and `l5x_run_checks` and
+  `l5x_compare_projects` default to 10 findings or changes per page instead of 20, keeping the
+  grouped counts and paging they already had. Nothing is lost — the full data takes an explicit
+  call.
 
 ### Removed
 

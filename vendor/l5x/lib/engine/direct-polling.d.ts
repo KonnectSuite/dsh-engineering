@@ -51,6 +51,26 @@ export interface PollHandle {
     cancel(): void;
     done: Promise<PollFrame[]>;
 }
+/** One tag's compact view of a polled series. */
+export interface TagSeriesSummary {
+    readonly tag: string;
+    readonly sweeps: number;
+    readonly good: number;
+    readonly bad: number;
+    readonly first: string | number | boolean | null;
+    readonly last: string | number | boolean | null;
+    readonly min?: number;
+    readonly max?: number;
+    readonly mean?: number;
+    readonly true_sweeps?: number;
+}
+/**
+ * A per-tag compact view of a polled series: range, drift and quality — what a diagnosis
+ * reads — without the full sweep list. A 16-tag, 300-sweep poll is tens of kilobytes of
+ * frames; a chat should not pay for sweeps it will not read. The full series stays behind
+ * the tool's explicit flag.
+ */
+export declare function summarizeSamples(samples: readonly PollSample[]): TagSeriesSummary[];
 /**
  * The one address shape the live read surface accepts: a declared tag, one scalar member
  * path (`Timer.PRE`), or one array element of a scalar array (`F8[39]`, up to three

@@ -205,7 +205,7 @@ export function studioTools(session, state) {
         }),
         tool({
             name: 'l5x_edit_io_descriptions',
-            description: 'Edit one I/O module description and per-channel comments or engineering units in a NEW offline ACD, build it, export it, and report what changed. Only descriptions and text: module configuration, ranges, and wiring are untouched. No controller connection; requires the original ACD and a baseline exported in this chat.',
+            description: 'Use this for I/O module descriptions, per-channel comments and engineering units — then a new offline ACD. Never hand-edit module XML, and never regex the L5X. Edits one I/O module description and per-channel comments or engineering units in a NEW offline ACD, builds it, exports it, and reports what changed. Only descriptions and text: module configuration, ranges, and wiring are untouched. No controller connection — the machine keeps running, and the result is a file: importing it is a separate Studio step. Requires the original ACD and a baseline exported in this chat.',
             parameters: object({
                 acd_path: string('Original offline ACD the baseline was exported from.'),
                 baseline_id: string('Project handle of the unchanged baseline export.'),

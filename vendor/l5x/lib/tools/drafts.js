@@ -937,23 +937,45 @@ export function draftTools(session, drafts, maxOperations, maxFileBytes) {
         }),
         tool({
             name: 'l5x_draft_validate',
-            description: 'Validate the accumulated draft against the open project and return its hash, diff summary and check findings. Writes nothing.',
+            description: 'Validate the accumulated draft against the open project and return its hash, the staged operation list, check deltas and a diff summary. The full change list stays behind detail. Writes nothing.',
             parameters: object({
                 draft_id: string('Draft handle returned by a draft_* tool. Omit when exactly one draft exists in this chat.'),
                 project_id: PROJECT_ID,
+                detail: { type: 'boolean', default: false, description: 'Return the full change diff. Default: a diff summary — counts by kind and component — plus the staged operation list.' },
             }, []),
             async run(args, exec) {
                 const draft = drafts.get(exec, optionalString(args, 'draft_id'));
                 const project = await session.require(draft.projectId, exec);
                 const prepared = prepareChangeSet(project, requestOf(draft), { operations: maxOperations, bytes: maxFileBytes });
+                const detail = args.detail === true;
+                const diff = prepared.diff;
+                const changes = diff?.changes ?? [];
+                const byKind = {};
+                const byComponent = {};
+                for (const change of changes) {
+                    const kind = change.kind ?? 'unknown';
+                    byKind[kind] = (byKind[kind] ?? 0) + 1;
+                    const component = change.component ?? 'unknown';
+                    byComponent[component] = (byComponent[component] ?? 0) + 1;
+                }
+                const operations = draft.operations.slice(0, 50).map((operation, index) => describeOperation(index, operation));
                 return success(`${draft.operations.length} ${draft.operations.length === 1 ? 'operation' : 'operations'} prepared; draft hash ${prepared.draft_sha256.slice(0, 12)}.`, {
                     draft_id: draft.id,
                     operation_count: draft.operations.length,
+                    operations,
+                    ...(draft.operations.length > operations.length
+                        ? { operations_truncated: draft.operations.length - operations.length }
+                        : {}),
                     source_sha256: prepared.source_sha256,
                     draft_sha256: prepared.draft_sha256,
                     validation: prepared.validation,
                     checks: prepared.checks,
-                    diff: prepared.diff,
+                    ...(detail
+                        ? { diff: prepared.diff }
+                        : {
+                            diff_summary: { count: diff?.count ?? changes.length, by_kind: byKind, by_component: byComponent },
+                            diff_note: 'The full change list is omitted; pass detail for it.',
+                        }),
                 }, [{ tool: 'l5x_draft_apply', args: { draft_id: draft.id }, why: 'Write the validated draft to a new L5X.' }], DRAFT_COVERAGE);
             },
         }),
@@ -971,7 +993,7 @@ export function draftTools(session, drafts, maxOperations, maxFileBytes) {
                 const prepared = prepareChangeSet(project, requestOf(draft), { operations: maxOperations, bytes: maxFileBytes });
                 const target = await session.writeNew(requiredString(args, 'output_path'), prepared.xml, exec);
                 drafts.remove(exec, draft.id);
-                return success(`Wrote ${draft.operations.length} ${draft.operations.length === 1 ? 'operation' : 'operations'} to ${target}.`, {
+                return success(`Wrote ${draft.operations.length} ${draft.operations.length === 1 ? 'operation' : 'operations'} to ${target}. The source export is untouched; import this exact file — stale copies elsewhere in the workspace are not the deliverable.`, {
                     output_path: target,
                     draft_sha256: prepared.draft_sha256,
                     operation_count: draft.operations.length,
@@ -1021,7 +1043,7 @@ export function draftTools(session, drafts, maxOperations, maxFileBytes) {
                     const parsed = parseRung(rung.text);
                     return studioText(rung.text, parsed.nodes);
                 });
-                return success(`Wrote ${built.rung_numbers.length} rung${built.rung_numbers.length === 1 ? '' : 's'} from ${built.program}/${built.routine} to ${target}.`, {
+                return success(`Wrote ${built.rung_numbers.length} rung${built.rung_numbers.length === 1 ? '' : 's'} from ${built.program}/${built.routine} to ${target}. The source export is untouched; import this exact file — stale copies elsewhere in the workspace are not the deliverable.`, {
                     output_path: target,
                     program: built.program,
                     routine: built.routine,

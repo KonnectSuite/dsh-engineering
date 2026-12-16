@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest'
 import { ProjectSession } from '../src/session.ts'
 import { batchReadRequest, writableTagRequest } from '../src/engine/cip-request.ts'
-import { pollingRequest } from '../src/engine/direct-polling.ts'
+import { pollingRequest, summarizeSamples, type PollSample } from '../src/engine/direct-polling.ts'
 import { fixtureBytes } from './harness.ts'
 import { l5x, program, rllRoutine, tag, task } from './l5x-build.ts'
 
@@ -203,5 +203,49 @@ describe('array element reads', () => {
       name: 'F8[39]',
       value: 5,
     }, config)).toThrow(/array element/)
+  })
+})
+
+/** One sweep of values in the shape the worker emits. */
+function sweep(index: number, values: { tag: string; value: string | number | boolean | null; quality: string }[]): PollSample {
+  return {
+    index,
+    elapsed_ms: index * 10,
+    sweep_ms: 1,
+    overrun: false,
+    values: values.map(value => ({ ...value, observed_at: '2026-12-16T00:00:00Z' })),
+  }
+}
+
+describe('summarizeSamples', () => {
+  it('reduces a numeric series to range, drift and quality', () => {
+    const summaries = summarizeSamples([
+      sweep(0, [{ tag: 'Speed', value: 10, quality: 'good' }, { tag: 'Run', value: true, quality: 'good' }]),
+      sweep(1, [{ tag: 'Speed', value: 30, quality: 'good' }, { tag: 'Run', value: false, quality: 'good' }]),
+      sweep(2, [{ tag: 'Speed', value: 20, quality: 'good' }, { tag: 'Run', value: null, quality: 'bad' }]),
+    ])
+    expect(summaries).toEqual([
+      { tag: 'Speed', sweeps: 3, good: 3, bad: 0, first: 10, last: 20, min: 10, max: 30, mean: 20 },
+      { tag: 'Run', sweeps: 3, good: 2, bad: 1, first: true, last: false, true_sweeps: 1 },
+    ])
+  })
+
+  it('keeps a string series to first and last', () => {
+    const summaries = summarizeSamples([
+      sweep(0, [{ tag: 'State', value: 'RUN', quality: 'good' }]),
+      sweep(1, [{ tag: 'State', value: 'FAULT', quality: 'good' }]),
+    ])
+    expect(summaries).toEqual([
+      { tag: 'State', sweeps: 2, good: 2, bad: 0, first: 'RUN', last: 'FAULT' },
+    ])
+  })
+
+  it('counts every sweep bad when nothing reads good', () => {
+    const summaries = summarizeSamples([
+      sweep(0, [{ tag: 'Speed', value: null, quality: 'bad', error: 'read failed' }]),
+    ])
+    expect(summaries).toEqual([
+      { tag: 'Speed', sweeps: 1, good: 0, bad: 1, first: null, last: null },
+    ])
   })
 })
