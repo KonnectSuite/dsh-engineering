@@ -111,7 +111,10 @@ let tarball = '';
 let notesFile = '';
 let packDir = '';
 try {
-  run('npm', ['version', version, '--no-git-tag-version', '--ignore-scripts'], { stdio: 'inherit' });
+  // pnpm is this repository's package manager and the only one the release host
+  // ships: `pnpm version` bumps package.json exactly like `npm version` did
+  // (npm is not installed on the host that released 0.112.0).
+  run('pnpm', ['version', version, '--no-git-tag-version'], { stdio: 'inherit' });
 
   // No `prepack`/`prepare`: pnpm would run it while fetching a `github:`
   // dependency and refuse the install. The release rebuild is explicit.
@@ -140,15 +143,14 @@ try {
   git('push', 'origin', 'main');
 
   packDir = mkdtempSync(join(tmpdir(), 'dsh-engineering-release-'));
-  const packOutput = run('npm', ['pack', '--json', '--ignore-scripts', '--pack-destination', packDir]);
-  // npm 11 prints an array (`[{"id":…,"filename":…}]`); older versions print an
-  // object keyed by package name. Slice from whichever bracket opens the payload
-  // and keep both shapes.
-  const jsonStart = packOutput.search(/[[{]/);
-  const jsonEnd = Math.max(packOutput.lastIndexOf(']'), packOutput.lastIndexOf('}')) + 1;
-  const packJson = JSON.parse(packOutput.slice(jsonStart, jsonEnd));
-  const packEntry = Array.isArray(packJson) ? packJson[0] : Object.values(packJson)[0];
-  tarball = join(packDir, packEntry.filename);
+  // pnpm pack prints the packed files, then the tarball's absolute path on its
+  // last line. npm's --json shape is not what this toolchain ships (npm is not
+  // installed on the release host), so the path is taken from the output and
+  // checked to exist.
+  const packOutput = run('pnpm', ['pack', `--pack-destination=${packDir}`]);
+  const packed = packOutput.split(/\r?\n/).map((line) => line.trim()).filter((line) => line !== '');
+  tarball = packed[packed.length - 1] ?? '';
+  if (!tarball.endsWith('.tgz') || !existsSync(tarball)) fail(`pnpm pack did not report a tarball inside ${packDir}`);
   const checksum = createHash('sha256').update(readFileSync(tarball)).digest('hex');
   writeFileSync(`${tarball}.sha256`, `${checksum}  ${tarball.split(/[\\/]/).pop()}\n`);
   console.log(`  tarball ${tarball}`);
