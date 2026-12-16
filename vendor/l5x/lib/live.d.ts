@@ -36,10 +36,6 @@ export interface Config {
     allowWrites?: boolean;
     /** Largest accepted batch read. Defaults to 64. */
     maxBatchTags?: number;
-    /** Chart redraw interval, independent of reads. Defaults to 250 ms. */
-    displayRefreshMs?: number;
-    /** Most points retained per chart. Defaults to 1200. */
-    displayMaxSamples?: number;
 }
 /**
  * Register the live tools.

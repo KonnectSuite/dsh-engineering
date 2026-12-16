@@ -288,7 +288,10 @@ describe('l5x_routine_diagram', () => {
     const secondList = second.data?.rung_list as { number: number }[]
     expect(secondList[0]?.number).toBeGreaterThan(firstList[0]?.number ?? -1)
     expect(String(second.summary)).toContain('Next page start_rung')
-  })
+    // Three diagram renders (layout plus SVG, and a PNG raster when a browser is
+    // installed) are the slowest work in this spec; under the full suite's parallel
+    // load they can exceed the default 5 s test timeout, so this one carries its own.
+  }, 20_000)
 
   it('refuses a start_rung past the last rung and names the range', async () => {
     const l5x = await opened()

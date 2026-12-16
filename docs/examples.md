@@ -217,20 +217,7 @@ report `clock_supported: false` rather than a guess):
 l5x_read_controller_clock({ "ip_address": "192.168.1.10", "slot": 0 })
 ```
 
-For a chart, start a bounded session-owned job:
-
-```
-l5x_start_plc_trend({
-  "project_id": "p-1",
-  "ip_address": "192.168.1.10",
-  "slot": 0,
-  "tags": ["Part_Count"],
-  "sample_count": 120,
-  "interval_ms": 500
-})
-```
-
-The trend job is stopped through the job controls. Report
+Report
 `live_logic_matches_export: "unverified"`: a read proves a value at a moment, not that the controller
 runs the exported logic, and sequential reads can miss transitions.
 

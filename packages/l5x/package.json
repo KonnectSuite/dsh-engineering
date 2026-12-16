@@ -40,15 +40,12 @@
     "studio-bridge/*.csproj",
     "studio-bridge/NuGet.Config",
     "lib/**/*.js",
-    "lib/**/*.d.ts",
-    "lib/client.js",
-    "lib/client.js.map"
+    "lib/**/*.d.ts"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json && tsdown --config tsdown.client.config.ts",
+    "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run",
-    "build:client": "tsdown --config tsdown.client.config.ts"
+    "test": "vitest run"
   },
   "dependencies": {
     "fast-xml-parser": "5.11.1",
@@ -57,21 +54,10 @@
   },
   "devDependencies": {
     "@types/node": "^22.20.0",
-    "@types/react": "^19.3.0",
-    "react": "^19.3.1",
-    "tsdown": "^0.23.1",
     "typescript": "^6.0.3",
     "vitest": "^4.1.8"
   },
   "dsh": {
-    "client": {
-      "platform": "web",
-      "inject": [
-        "@deepseek-ai/dsh-client-ui-tool",
-        "@deepseek-ai/dsh-api-job-controller",
-        "@deepseek-ai/dsh-client-locale"
-      ]
-    },
     "bundle": {
       "patch": "./cordis.patch.yml"
     },

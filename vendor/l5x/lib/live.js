@@ -37,8 +37,6 @@ export function apply(ctx, config = {}) {
         requestTimeoutMs: config.requestTimeoutMs ?? 3000,
         maxConcurrent: config.maxConcurrent ?? 2,
         allowedAddresses: config.allowedAddresses ?? [],
-        displayRefreshMs: config.displayRefreshMs ?? 250,
-        displayMaxSamples: config.displayMaxSamples ?? 1200,
     });
     const transactions = new CipTransactions(fileURLToPath(new URL('../cip-worker.mjs', import.meta.url)), {
         timeout: config.requestTimeoutMs ?? 3000,

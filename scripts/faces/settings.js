@@ -373,7 +373,7 @@ window.__ModuleLoader__.load({
         {
           key: 'live',
           label: 'Live EtherNet/IP',
-          description: 'Controller identity, tag polling, batch reads up to 64 tags, wall clock, LAN discovery and a bounded trend.',
+          description: 'Controller identity, tag polling, batch reads up to 64 tags, wall clock and LAN discovery.',
         },
         {
           key: 'allowWrites',

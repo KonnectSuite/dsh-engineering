@@ -29,8 +29,6 @@ const config = {
   requestTimeoutMs: 3_000,
   maxConcurrent: 1,
   allowedAddresses: [] as readonly string[],
-  displayRefreshMs: 250,
-  displayMaxSamples: 1_200,
 }
 
 async function project() {

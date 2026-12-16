@@ -9,7 +9,7 @@ seven on the live group. The calls themselves are documented in
 
 | Lane | Tools | Needs | Does |
 |---|---|---|---|
-| Direct CIP | `l5x_poll_live_tags`, `l5x_read_live_tags`, `l5x_write_live_tag`, `l5x_start_plc_trend`, `l5x_discover_controllers`, `l5x_read_controller_clock`, `l5x_write_controller_clock` | IPv4 address and slot; no Studio, no Linx, no SDK | read and write declared scalar tags and members, sample a trend, name controllers on the LAN, read or set an L8x clock |
+| Direct CIP | `l5x_poll_live_tags`, `l5x_read_live_tags`, `l5x_write_live_tag`, `l5x_discover_controllers`, `l5x_read_controller_clock`, `l5x_write_controller_clock` | IPv4 address and slot; no Studio, no Linx, no SDK | read and write declared scalar tags, scalar members and array elements, name controllers on the LAN, read or set an L8x clock |
 | Studio SDK | `l5x_studio_sdk_status`, `l5x_capture_controller_snapshot`, `l5x_go_online`, `l5x_read_controller_mode`, `l5x_change_controller_mode`, `l5x_download_project`, `l5x_controller_approval_status` | Studio 5000 and the SDK service; a saved Linx route for the controller | upload a project, build offline, change mode, download |
 
 The direct lane is the one for checking a value: no licence, no route, no save dialog. The SDK lane
@@ -94,8 +94,8 @@ set on the row, is a third gate: a target outside the list is refused before any
 
 The same two-stage gate applies to the clock: reading is approval-free, writing is not, and only
 L8x controllers have one — `l5x_read_controller_clock` reports `clock_supported: false` rather than
-guessing on other models. Reads and writes cover whole declared scalar tags and one scalar member
-(`Timer.PRE`, `Timer.ACC`), not arrays or structures.
+guessing on other models. Reads cover whole declared scalar tags, one scalar member (`Timer.PRE`,
+`Loop.SP`) and one array element (`F8[39]`); writes cover whole scalar tags only.
 
 ## Read what you downloaded
 
@@ -105,10 +105,6 @@ The direct lane can answer the narrower question: read the declared tags you car
 and controller identity), and report `live_logic_matches_export` only when you also uploaded the
 project back and compared rungs with `l5x_compare_projects`. A tag whose value happens to match proves a
 moment, not that the controller is executing the export.
-
-`l5x_start_plc_trend` is the same read path as a bounded background job: it samples up to 16 tags for a
-fixed count, and the chart follows the job. It is stopped through the job controls, not by a tool
-call, and it writes nothing.
 
 ## Safety controllers
 

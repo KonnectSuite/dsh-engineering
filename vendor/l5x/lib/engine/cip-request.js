@@ -14,6 +14,7 @@ import { findReferences } from "./analysis.js";
 import { resolveTag } from "./tag-resolution.js";
 import { controllerElementOf } from "../model/parse.js";
 import { elementChildren, firstChild } from "../model/xml.js";
+import { baseNameOf, ELEMENT_SUFFIX, POLL_NAME } from "./direct-polling.js";
 /** Scalar types this surface can read and write. */
 const SCALARS = ['BOOL', 'INT', 'DINT', 'REAL'];
 /** Integer ranges enforced before a write leaves the machine. */
@@ -22,15 +23,16 @@ const isScalar = (value) => typeof value === 'string' && SCALARS.includes(value)
 /** Resolve one entry against the export: name, scope, declaration and alias target. */
 function declaredTag(project, entry, errorCode = 'UNSUPPORTED_WRITE_TAG') {
     if (!entry || typeof entry !== 'object' || !('name' in entry) || typeof entry.name !== 'string'
-        || !/^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$/u.test(entry.name)
+        || !POLL_NAME.test(entry.name)
         || !Object.keys(entry).every(key => key === 'name' || key === 'scope'))
-        throw new EngineeringError(errorCode, 'Each tag needs an exact tag name and optional scope only');
+        throw new EngineeringError(errorCode, 'Each tag needs an exact tag name, scalar member or array element, and optional scope only');
     const scope = 'scope' in entry ? entry.scope : 'controller';
     if (typeof scope !== 'string' || (scope !== 'controller' && !/^[A-Za-z_][A-Za-z0-9_]*$/u.test(scope)))
         throw new EngineeringError('INVALID_POLL', 'scope must be controller or an exact program name');
-    // A read may name one scalar member of a structured tag (Timer.PRE). The declaration
-    // lives on the base tag; the member's own type comes from resolveTag below.
-    const base = entry.name.split('.')[0] ?? entry.name;
+    // A read may name one scalar member of a structured tag (Timer.PRE) or one array element
+    // (F8[39]); the declaration lives on the base tag, with the brackets and member path stripped.
+    const element = ELEMENT_SUFFIX.exec(entry.name);
+    const base = baseNameOf(entry.name);
     const declared = project.document.tags.find(tag => tag.name === base && tag.scope === scope);
     const controller = controllerElementOf(project.document);
     const programs = firstChild(controller, 'Programs');
@@ -46,6 +48,7 @@ function declaredTag(project, entry, errorCode = 'UNSUPPORTED_WRITE_TAG') {
         name: entry.name,
         scope,
         dataType: declared.dataType,
+        ...(element === null ? {} : { elementIndices: element[1].split(',').map(Number) }),
         ...(declaration?.attrs.AliasFor === undefined ? {} : { aliasFor: declaration.attrs.AliasFor }),
         dimensions,
         ...(declaration?.attrs.ExternalAccess === undefined ? {} : { externalAccess: declaration.attrs.ExternalAccess }),
@@ -61,6 +64,20 @@ function declaredTag(project, entry, errorCode = 'UNSUPPORTED_WRITE_TAG') {
  */
 function resolveReadable(project, entry, errorCode = 'UNSUPPORTED_WRITE_TAG') {
     const tag = declaredTag(project, entry, errorCode);
+    // One array element: the declared array bounds the index, and the element type is the
+    // array's own scalar type. The CIP driver parses the index itself; the export proves the
+    // bound. A real session needed F8[39] live and the surface refused the whole array.
+    if (tag.elementIndices !== undefined) {
+        const dims = tag.dimensions === '' || tag.dimensions === '0' ? [] : tag.dimensions.split(/[,\s]+/u).map(Number);
+        const base = baseNameOf(tag.name);
+        if (!isScalar(tag.dataType) || dims.length !== tag.elementIndices.length || tag.elementIndices.some((value, position) => value >= (dims[position] ?? 0)))
+            throw new EngineeringError(errorCode, !isScalar(tag.dataType)
+                ? `${tag.name} names an element of ${base}, whose elements are ${tag.dataType || 'not scalar'}; this surface reads BOOL, INT, DINT and REAL elements`
+                : dims.length !== tag.elementIndices.length
+                    ? `${base} is declared with ${String(dims.length)} dimension(s) ([${dims.join(', ')}]), and ${tag.name} gives ${String(tag.elementIndices.length)}`
+                    : `${tag.name} is out of range; the export declares ${base} as [${dims.join(', ')}]`, 'Read the element the export declares, or read the value in Studio.');
+        return { name: tag.name, ...(tag.scope === 'controller' ? {} : { program: tag.scope }), data_type: tag.dataType, ...(tag.aliasFor === undefined ? {} : { alias_for: tag.aliasFor }) };
+    }
     // A member read names the base declaration but takes the member's type: Timer.PRE is a
     // DINT inside a TIMER. resolveTag walks the member path and follows any alias.
     const dotted = tag.name.includes('.');
@@ -70,10 +87,10 @@ function resolveReadable(project, entry, errorCode = 'UNSUPPORTED_WRITE_TAG') {
         : isScalar(tag.dataType) ? tag.dataType
             : resolution?.resolved === true && isScalar(resolution.data_type) ? resolution.data_type : undefined;
     if (!isScalar(type)) {
-        throw new EngineeringError(errorCode, `${tag.name} is ${tag.dataType || 'an undeclared type'}; this surface reads BOOL, INT, DINT and REAL scalars and scalar members`, 'Read a scalar tag or one scalar member such as Timer.PRE, or use the export tools for structured values.');
+        throw new EngineeringError(errorCode, `${tag.name} is ${tag.dataType || 'an undeclared type'}; this surface reads BOOL, INT, DINT and REAL scalars, scalar members of TIMER, COUNTER, PID, CONTROL or STRING structures, and scalar array elements`, 'Read a scalar tag, one scalar member such as Timer.PRE or Loop.SP, or one element such as F8[39].');
     }
     if (tag.dimensions !== '' && tag.dimensions !== '0') {
-        throw new EngineeringError(errorCode, `${tag.name} is an array (${tag.dimensions}); this surface reads one scalar at a time`, 'Read one element with a name the controller declares, or use the export tools for the array.');
+        throw new EngineeringError(errorCode, `${tag.name} is an array (${tag.dimensions}); this surface reads one scalar at a time`, `Read one element as ${baseNameOf(tag.name)}[i], or use the export tools for the array.`);
     }
     return { name: tag.name, ...(tag.scope === 'controller' ? {} : { program: tag.scope }), data_type: type, ...(tag.aliasFor === undefined ? {} : { alias_for: tag.aliasFor }) };
 }
@@ -81,10 +98,12 @@ function resolveReadable(project, entry, errorCode = 'UNSUPPORTED_WRITE_TAG') {
  * Resolve one *writable* scalar: no alias, external access, declared range.
  */
 function resolveWritable(project, entry) {
-    // Reads may name one member; a write changes one whole scalar so the controller
-    // changes exactly one known operand and the readback proves it.
+    // Reads may name one member or one element; a write changes one whole scalar so the
+    // controller changes exactly one known operand and the readback proves it.
     if (typeof entry === 'object' && entry !== null && 'name' in entry && typeof entry.name === 'string' && entry.name.includes('.'))
         throw new EngineeringError('UNSUPPORTED_WRITE_TAG', `${entry.name} is a member, and writes accept whole scalar tags`, 'Read a scalar member freely; to change it, write the scalar tag its logic uses.');
+    if (typeof entry === 'object' && entry !== null && 'name' in entry && typeof entry.name === 'string' && entry.name.includes('['))
+        throw new EngineeringError('UNSUPPORTED_WRITE_TAG', `${entry.name} names an array element, and writes accept whole scalar tags`, 'Read the element freely; to change it, write the scalar tag its logic uses.');
     const tag = declaredTag(project, entry);
     if (aliasesOf(project.document).has(`${tag.scope}::${tag.name}`))
         throw new EngineeringError('UNSUPPORTED_WRITE_TAG', `${tag.name} is an alias; write the tag it points at`, 'Read aliases freely; a write must name the declared tag so the controller changes one known operand.');
@@ -136,13 +155,18 @@ export function batchReadRequest(project, input, config, maxBatch) {
     }
     return {
         request: { op: 'read', ...target, tags },
-        evidence: tags.map(tag => ({
-            tag: tag.name,
-            scope: tag.program ?? 'controller',
-            references: findReferences(project, tag.name)
-                .filter(reference => reference.resolved?.toLowerCase() === `${tag.program ?? 'controller'}::${tag.name}`.toLowerCase()),
-            reference_completeness: 'static_partial',
-        })),
+        evidence: tags.map(tag => {
+            // References are written against the declared tag; an element index is an addressing
+            // detail the export's reference list does not carry, so evidence looks up the base.
+            const refName = tag.name.includes('[') ? tag.name.replace(/\[.*$/u, '') : tag.name;
+            return {
+                tag: tag.name,
+                scope: tag.program ?? 'controller',
+                references: findReferences(project, refName)
+                    .filter(reference => reference.resolved?.toLowerCase() === `${tag.program ?? 'controller'}::${refName}`.toLowerCase()),
+                reference_completeness: 'static_partial',
+            };
+        }),
     };
 }
 /**

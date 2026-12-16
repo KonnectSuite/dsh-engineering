@@ -58,7 +58,6 @@
     "l5x_discover_controllers",
     "l5x_write_live_tag",
     "l5x_write_controller_clock",
-    "l5x_start_plc_trend",
     "l5x_docs",
     "migration_assess",
     "l5k_lint",
@@ -320,10 +319,9 @@
         "l5x_controller_identity",
         "l5x_discover_controllers",
         "l5x_write_live_tag",
-        "l5x_write_controller_clock",
-        "l5x_start_plc_trend"
+        "l5x_write_controller_clock"
       ],
-      "contextChars": 7913
+      "contextChars": 6319
     },
     {
       "product": "L5X",
@@ -567,9 +565,9 @@
     }
   ],
   "context": {
-    "characters": 188589,
+    "characters": 186995,
     "byProduct": {
-      "L5X": 60899,
+      "L5X": 59305,
       "Migration": 10825,
       "PLC-5": 10922,
       "RSLogix 500": 6761,

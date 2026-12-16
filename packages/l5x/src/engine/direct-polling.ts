@@ -20,8 +20,6 @@ export interface PollingConfig {
   requestTimeoutMs: number
   maxConcurrent: number
   allowedAddresses: readonly string[]
-  displayRefreshMs: number
-  displayMaxSamples: number
 }
 /** Explicit scalar operand and its project scope. */
 export interface PollTag { name: string; program?: string; data_type: 'BOOL' | 'INT' | 'DINT' | 'REAL' }

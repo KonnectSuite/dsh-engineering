@@ -59,8 +59,11 @@ async function read(spec) {
   return await connectAndRun(spec, async (plc, controller) => {
     const group = new ethernetIp.TagGroup()
     const tags = spec.tags.map(entry => {
-      // A read may name one scalar member (Timer.PRE); a write never reaches here with a dot.
-      if (!entry || typeof entry.name !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$/u.test(entry.name)
+      // Keep in step with POLL_NAME in src/engine/direct-polling.ts: a read may name one
+      // scalar member (Timer.PRE) or one array element (F8[39]); a write never reaches here
+      // with a dot or a bracket. The parent validates first; this re-check is the worker's
+      // own bound before a socket is opened.
+      if (!entry || typeof entry.name !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*(?:\[\d+(?:,\d+){0,2}\])?$/u.test(entry.name)
         || !['BOOL', 'INT', 'DINT', 'REAL'].includes(entry.data_type)
         || (entry.program !== undefined && (typeof entry.program !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*$/u.test(entry.program))))
         throw new Error('Invalid CIP worker tag')

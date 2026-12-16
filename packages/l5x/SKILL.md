@@ -78,7 +78,7 @@ when that is the source of truth. Never write to `<workspace>/_backups`.
 
 ## Live reads
 
-- `l5x_poll_live_tags`, `l5x_read_live_tags` (IPv4, 1-16 scalars or members) and `l5x_start_plc_trend` read over
+- `l5x_poll_live_tags`, `l5x_read_live_tags` (IPv4; scalars, members, elements) read over
   EtherNet/IP: no Studio, Linx or SDK.
 - Reads are safe. Writes (`l5x_write_live_tag`, `l5x_write_controller_clock`) need allowWrites and human approval; never
   force tags or edit online. A read proves a moment, not that the controller runs this export.

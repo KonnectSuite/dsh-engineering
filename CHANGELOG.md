@@ -11,6 +11,21 @@
   remains the arity gate" nuance stays; `l5x_draft_validate` surfaces the same finding through its
   new-findings delta, so a staged rung is checked before it is written.
 
+### Removed
+
+- **`l5x_start_plc_trend` is retired.** The tool always answered `TREND_JOBS_UNAVAILABLE` on the host:
+  it needed the session-owned `jobs` service through `ctx.get('jobs')`, and that service is not visible
+  from the mounted row's composition — `ctx.get('jobs')` is undefined at call time, verified on the live
+  host on 2026-12-16, and the Slitter session met the same refusal three times. The service contract
+  describes an owner-relative registry that the agent composition attaches, and no scoped accessor is
+  documented for a loader-level row; declaring `jobs` as a hard inject would risk the whole row never
+  mounting if the service is per-session. The client-side trend card was already dark (the rows name a
+  subpath specifier the shell's `exactPackageSpecifier` rejects), so nothing else depended on the tool.
+  Foreground reads cover the live need — `l5x_poll_live_tags` and `l5x_read_live_tags`, now with built-in
+  structure members and array elements — and if the harness ever exposes `jobs` to rows, the tool returns
+  from this commit's history. Surface: 229 → 228 tools, default-on 204 → 203, schema budget re-measured
+  at 169312 and the ceiling lowered to the measurement.
+
 ### Fixed
 
 - **`l5x_draft_tag` creates a `TIMER` or `COUNTER` tag with a preset, and writes the structure Studio

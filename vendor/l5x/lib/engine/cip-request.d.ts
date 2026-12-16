@@ -8,7 +8,7 @@
  * @module dsh-engineering-l5x/engine/cip-request
  */
 import { type ProjectSnapshot } from '../session.ts';
-import type { PollingConfig } from './direct-polling.ts';
+import { type PollingConfig } from './direct-polling.ts';
 /** Scalar types this surface can read and write. */
 declare const SCALARS: readonly ["BOOL", "INT", "DINT", "REAL"];
 type Scalar = (typeof SCALARS)[number];

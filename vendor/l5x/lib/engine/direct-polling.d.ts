@@ -11,8 +11,6 @@ export interface PollingConfig {
     requestTimeoutMs: number;
     maxConcurrent: number;
     allowedAddresses: readonly string[];
-    displayRefreshMs: number;
-    displayMaxSamples: number;
 }
 /** Explicit scalar operand and its project scope. */
 export interface PollTag {
@@ -53,6 +51,17 @@ export interface PollHandle {
     cancel(): void;
     done: Promise<PollFrame[]>;
 }
+/**
+ * The one address shape the live read surface accepts: a declared tag, one scalar member
+ * path (`Timer.PRE`), or one array element of a scalar array (`F8[39]`, up to three
+ * dimensions — the shape the CIP driver's own tag parser splits on). The workers re-check
+ * this; keep the two regexes in step.
+ */
+export declare const POLL_NAME: RegExp;
+/** The bracket suffix of one array-element address, when present. */
+export declare const ELEMENT_SUFFIX: RegExp;
+/** The declared tag name an address hangs off: brackets and member path stripped. */
+export declare const baseNameOf: (name: string) => string;
 /**
  * Resolve declared scalar tags and bounds before making any network connection.
  * @param project - Fresh export snapshot.

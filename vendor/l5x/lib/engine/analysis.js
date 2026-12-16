@@ -1,7 +1,7 @@
 import { controllerElementOf } from "../model/parse.js";
 import { elementChildren, firstChild } from "../model/xml.js";
 import { memberOf } from "./details.js";
-import { resolveTag } from "./tag-resolution.js";
+import { builtinMemberNames, resolveTag } from "./tag-resolution.js";
 const TOKEN = /[A-Za-z_][A-Za-z0-9_]*(?::[A-Za-z0-9_]+)*(?:\[[^\]]+\])?(?:\.[A-Za-z0-9_]+(?:\[[^\]]+\])?)*/gu;
 const LADDER = /([A-Za-z_][A-Za-z0-9_]*)\s*\(([^()]*)\)/gu;
 const READ_OPS = new Set(['XIC', 'XIO', 'EQU', 'EQ', 'NEQ', 'NE', 'GRT', 'GT', 'GEQ', 'GE', 'LES', 'LT', 'LEQ', 'LE', 'LIM', 'LIMIT', 'CMP']);
@@ -11,11 +11,6 @@ const SOURCE_DEST_OPS = new Set(['MOV', 'MOVE', 'FLL', 'COP', 'ADD', 'SUB', 'MUL
 // Leaving ONS out made all ten of a production project's one-shot references "unknown".
 const READ_WRITE_OPS = new Set(['TON', 'TOF', 'RTO', 'CTU', 'CTD', 'RES', 'ONS', 'OSF', 'OSR']);
 const KEYWORDS = new Set(['IF', 'THEN', 'ELSE', 'ELSIF', 'END_IF', 'FOR', 'TO', 'DO', 'END_FOR', 'WHILE', 'END_WHILE', 'RETURN', 'TRUE', 'FALSE', 'AND', 'OR', 'NOT', 'MOD']);
-const BUILTIN_MEMBERS = {
-    TIMER: new Set(['EN', 'TT', 'DN', 'PRE', 'ACC']),
-    TIMER_T: new Set(['EN', 'TT', 'DN', 'PRE', 'ACC']),
-    COUNTER: new Set(['CU', 'CD', 'DN', 'OV', 'UN', 'PRE', 'ACC']),
-};
 /** Integer types that expose bit addresses as `Tag.bit`. */
 const INTEGER_TYPES = new Set(['SINT', 'INT', 'DINT', 'LINT', 'USINT', 'UINT', 'UDINT', 'ULINT']);
 /**
@@ -176,7 +171,7 @@ function resolveSymbolDirect(document, scope, symbol) {
                 type = 'BOOL';
                 continue;
             }
-            if (type !== undefined && BUILTIN_MEMBERS[type.toUpperCase()]?.has(part.toUpperCase())) {
+            if (type !== undefined && builtinMemberNames(type)?.has(part.toUpperCase())) {
                 if (index !== path.length - 1)
                     return undefined;
                 continue;

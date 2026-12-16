@@ -30,7 +30,10 @@ export async function collect(spec, emit) {
       revision: plc.properties.version, status: plc.properties.status,
     } })
     const tags = spec.tags.map(entry => {
-      if (!entry || typeof entry.name !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*$/u.test(entry.name)
+      // Keep in step with POLL_NAME in src/engine/direct-polling.ts: a declared tag, one
+      // scalar member path (Timer.PRE) or one array element (F8[39]). The parent validates
+      // first; this re-check is the worker's own bound before a socket is opened.
+      if (!entry || typeof entry.name !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*(?:\[\d+(?:,\d+){0,2}\])?$/u.test(entry.name)
         || !['BOOL', 'INT', 'DINT', 'REAL'].includes(entry.data_type)
         || (entry.program !== undefined && (typeof entry.program !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*$/u.test(entry.program))))
         throw new Error('Invalid polling worker tag')

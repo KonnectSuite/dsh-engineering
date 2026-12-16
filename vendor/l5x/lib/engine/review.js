@@ -171,7 +171,7 @@ const REMEDIES = {
     SAFETY_MODULE_WITHOUT_SAFETY_NETWORK: 'Set a unique SafetyNetwork on the module, or correct the module type.',
     SAFETY_PROGRAM_NOT_IN_SAFETY_TASK: 'Schedule the safety program in a safety task.',
     SCHEDULED_PROGRAM_MISSING: 'Correct the scheduled name or create that program; a task cannot schedule a missing program.',
-    UNCATALOGUED_INSTRUCTION: 'Check the abbreviation against the installed help for this revision; the tool will not guess operands.',
+    UNCATALOGUED_INSTRUCTION: 'Check the abbreviation against l5x_list_instructions and the installed help for this revision; an uncatalogued name may be a valid vendor instruction this catalogue does not model, or a legacy mnemonic from another platform (SLC 500 BCLR, for one) that does not exist in Logix 5000 and that Studio refuses. The tool will not guess operands.',
     UNRESOLVED_ROUTINE: 'Declare the routine in the program, or correct the spelling; the reference row names it.',
     FBD_WIRE_PIN_NOT_VISIBLE: 'Connect the wire to a pin the block declares, or show that pin on the block in Studio; a pin the block does not show cannot be wired.',
     SFC_LINK_TARGET_MISSING: 'Add the missing step or transition, or correct the link; a link to an element the chart does not contain cannot be followed.',
@@ -562,6 +562,9 @@ export function runChecks(project, baseline) {
     // Coverage pass: a rung may name an instruction this catalogue does not carry. That is not an
     // error — about a hundred of the vendor's are not modelled — but the reader is entitled to know
     // which logic went unchecked, rather than reading "no findings" as "everything was verified".
+    // The severity is warning, not info: a real session staged an SLC-era mnemonic (BCLR) through
+    // draft_rung, the severity:"warning" filter hid the info finding, and Studio refused the import.
+    // Sites are collected so the reader sees where the unchecked logic lives, not just how much.
     const catalogued = new Set(INSTRUCTIONS.map(instruction => instruction.name.toUpperCase()));
     const aoiNames = new Set(doc.aois.map(aoi => aoi.name.toUpperCase()));
     const uncatalogued = new Map();
@@ -572,14 +575,18 @@ export function runChecks(project, baseline) {
             for (const name of mnemonicsIn(rung.text)) {
                 if (catalogued.has(name) || aoiNames.has(name) || instructionByName(name) !== undefined)
                     continue;
-                uncatalogued.set(name, (uncatalogued.get(name) ?? 0) + 1);
+                const entry = uncatalogued.get(name) ?? { count: 0, sites: [] };
+                entry.count += 1;
+                if (entry.sites.length < 5)
+                    entry.sites.push(`${routine.program}::${routine.name}#${rung.number}`);
+                uncatalogued.set(name, entry);
             }
         }
     }
     if (uncatalogued.size > 0) {
-        const rows = [...uncatalogued].sort((left, right) => right[1] - left[1]);
-        const listed = rows.slice(0, 8).map(([name, rungs]) => `${name} (${rungs} rung${rungs === 1 ? '' : 's'})`).join(', ');
-        report('UNCATALOGUED_INSTRUCTION', 'info', `${uncatalogued.size} instruction(s) in this export are not in the catalogue, so their operands were not checked: ${listed}${rows.length > 8 ? `, and ${rows.length - 8} more` : ''}`, { instructions: rows.slice(0, 20).map(([name, rungs]) => ({ name, rungs })), catalogue_size: catalogued.size, note: 'The catalogue models 128 of the vendor instructions; an uncatalogued name may still be valid, and Studio remains the arity gate.' });
+        const rows = [...uncatalogued].sort((left, right) => right[1].count - left[1].count);
+        const listed = rows.slice(0, 8).map(([name, entry]) => `${name} (${entry.count} rung${entry.count === 1 ? '' : 's'})`).join(', ');
+        report('UNCATALOGUED_INSTRUCTION', 'warning', `${uncatalogued.size} instruction(s) in this export are not in the catalogue, so their operands were not checked: ${listed}${rows.length > 8 ? `, and ${rows.length - 8} more` : ''}. Confirm each against l5x_list_instructions and the revision's help before import: a legacy mnemonic from another platform does not exist in Logix 5000.`, { instructions: rows.slice(0, 20).map(([name, entry]) => ({ name, rungs: entry.count, sites: entry.sites, sites_truncated: entry.count > entry.sites.length })), catalogue_size: catalogued.size, note: 'The catalogue models 128 of the vendor instructions; an uncatalogued name may still be valid, and Studio remains the arity gate.' });
     }
     // A safety program must be scheduled by a safety task; one that runs in a standard task, or in
     // none, is not a safety program at run time. Both corpus projects are clean, so this is silent.

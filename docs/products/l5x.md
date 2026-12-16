@@ -39,7 +39,7 @@ Revisions are a compatibility surface, not a detail:
 | Requirement | Version the repository records | Needed for | Optional |
 | --- | --- | --- | --- |
 | Studio 5000 Logix Designer | 37.11 verified | SDK builds, `.ACD` export, controller upload, mode change, download | yes |
-| A Logix controller | any EtherNet/IP family | `l5x_poll_live_tags`, `l5x_read_live_tags`, the clock tools, discovery, trends, and the two approval-gated writes | yes |
+| A Logix controller | any EtherNet/IP family | `l5x_poll_live_tags`, `l5x_read_live_tags`, the clock tools, discovery, and the two approval-gated writes | yes |
 | Node and the host | see the bundle requirements | everything above | no |
 
 Nothing needs to be installed to read, review or draft: an `.L5X` exported from Studio is a text file and
@@ -107,7 +107,7 @@ The surface groups by the job, not by the alphabet.
 | Draft edits | 20 `draft_*`/export tools (`l5x_compose_rung`, `l5x_compose_batch` and `l5x_export_rungs` included) | stage rungs, ST bodies, FBD sheets, SFC charts, routines, tags, data types, programs, schedules, UDT members and comments; validate; then write one new file |
 | Studio SDK | `l5x_studio_sdk_status`, `l5x_studio_capabilities`, `l5x_export_acd_to_l5x`, `l5x_verify_offline_l5x`, `l5x_build_acd_from_draft`, `l5x_edit_io_descriptions`, `l5x_studio_review_evidence` | prove the SDK service is there; export an `.ACD`; import an `.L5X` into a new offline `.ACD` and build it; edit one existing routine and build; edit one module's description and its channel comments or engineering units, build and export; quote the evidence behind a claim |
 | Controller | `l5x_controller_approval_status`, `l5x_controller_identity`, `l5x_capture_controller_snapshot`, `l5x_go_online`, `l5x_read_controller_mode`, `l5x_read_live_tag`, `l5x_change_controller_mode`, `l5x_download_project` | approval policy; a controller's identity over CIP with no project and no approval; an upload, by `linx_route` or by a route project; a read-only online session; mode and live reads; a mode change and a download, both approval-gated |
-| Live EtherNet/IP | `l5x_poll_live_tags`, `l5x_read_live_tags`, `l5x_read_controller_clock`, `l5x_discover_controllers`, `l5x_start_plc_trend`, `l5x_write_live_tag`, `l5x_write_controller_clock` | sweeps of up to 64 declared scalars in one request, up to 16 tags per sweep with a 50 ms floor, a bounded trend job, broadcast discovery, the wall clock on L8x, and two writes that also need `allowWrites` |
+| Live EtherNet/IP | `l5x_poll_live_tags`, `l5x_read_live_tags`, `l5x_read_controller_clock`, `l5x_discover_controllers`, `l5x_write_live_tag`, `l5x_write_controller_clock` | sweeps of up to 64 declared scalars, members or array elements in one request, up to 16 tags per sweep with a 50 ms floor, broadcast discovery, the wall clock on L8x, and two writes that also need `allowWrites` |
 
 The draft family is the largest group because each entry point validates against the specific thing it
 edits: a rung is checked for a driven right rail, operand count, operand types and resolvable tags; an

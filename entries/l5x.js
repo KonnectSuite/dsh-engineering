@@ -32,7 +32,7 @@ export const Config = z.object({
     'Logix Designer SDK and supervised controller tools. Needs Studio 5000 with the SDK service installed.',
   ),
   live: z.boolean().default(true).volatile().description(
-    'EtherNet/IP surface: polling, batch reads, discovery, controller clock and trends. Needs a reachable controller address.',
+    'EtherNet/IP surface: polling, batch reads, discovery and the controller clock. Needs a reachable controller address.',
   ),
   allowWrites: z.boolean().default(true).volatile().description(
     'Permit the two live write tools (tag, wall clock). Each write still needs human approval for that exact operation, and only applies while live is on.',

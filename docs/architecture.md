@@ -221,7 +221,7 @@ evaluated by the host per step and no harness config is involved.
 
 The L5X row's `live` switch mounts `vendor/l5x/lib/live.js`, which owns every direct controller path.
 Two workers keep a controller problem off the host: `poll-worker.mjs` streams sweeps for
-`l5x_poll_live_tags` and the trend job, and `cip-worker.mjs` runs one transaction per worker and emits one
+`l5x_poll_live_tags`, and `cip-worker.mjs` runs one transaction per worker and emits one
 reply. The engine's transaction module owns the deadline, the concurrency bound and strict decoding of
 a reply, so a hung socket is terminated and a malformed reply cannot be read as a value.
 

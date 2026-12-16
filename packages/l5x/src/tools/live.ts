@@ -43,16 +43,6 @@ const WRITE_COVERAGE: Coverage = {
   ],
 }
 
-/** The subset of the job service a trend needs. */
-interface JobsView {
-  start(job: {
-    readonly kind: string
-    readonly owner: string
-    readonly label: string
-    run(job: { append(chunk: string): void }): { cancel(): void; done: Promise<{ status: string; result?: string; detail?: string }> }
-  }): string
-}
-
 /** Extra capabilities the live entry mounts beside polling. */
 export interface LiveExtensions {
   readonly transactions: CipTransactions
@@ -371,90 +361,6 @@ export function liveTools(session: ProjectSession, polling: DirectPolling, ctx: 
           approved: 'allowed-once',
           ...result,
         }, [], WRITE_COVERAGE)
-      },
-    }),
-    tool({
-      name: 'l5x_start_plc_trend',
-      description: 'Start a bounded, read-only PLC trend as a session-owned background job. Explicit IPv4, slot and declared scalars, members or elements required. SDK-independent EtherNet/IP; the chart follows the job without a model call per sample.',
-      parameters: object({
-        project_id: PROJECT_ID,
-        ...target,
-        tags: TAGS_PARAM,
-        sample_count: integer('Number of sweeps in the trend. Default 300.', { minimum: 1, maximum: 1200, default: 300 }),
-        interval_ms: integer('Requested interval between sweeps. Default 200.', { minimum: 50, maximum: 600000, default: 200 }),
-      }, ['ip_address', 'tags']),
-      async run(args, exec) {
-        const project = await session.require(optionalString(args, 'project_id'), exec)
-        const { request, evidence } = pollingRequest(project, {
-          ip_address: requiredString(args, 'ip_address'),
-          slot: optionalInteger(args, 'slot') ?? 0,
-          sample_count: optionalInteger(args, 'sample_count') ?? 300,
-          interval_ms: optionalInteger(args, 'interval_ms') ?? polling.config.defaultIntervalMs,
-          tags_json: tagsOf(args),
-        }, polling.config)
-        const jobs = ctx.get?.('jobs') as JobsView | undefined
-        const owner = exec.sessionId
-        if (jobs === undefined || owner === undefined) {
-          throw new L5xError(
-            'TREND_JOBS_UNAVAILABLE',
-            'Live trends require the session-owned job service.',
-            'Use l5x_poll_live_tags for a foreground read, or run in a session with the jobs service.',
-          )
-        }
-        const jobId = jobs.start({
-          kind: 'plc-trend',
-          owner,
-          label: `PLC trend ${request.ip} slot ${String(request.slot)}`,
-          run(job) {
-            job.append(JSON.stringify({
-              type: 'source',
-              project_id: project.id,
-              source_sha256: project.sha256,
-              ip_address: request.ip,
-              slot: request.slot,
-              tags: request.tags,
-              evidence,
-              requested_interval_ms: request.interval,
-              live_logic_matches_export: 'unverified',
-            }) + '\n')
-            const handle = polling.start(request, frame => job.append(JSON.stringify(frame) + '\n'))
-            const done = handle.done
-              .then(async frames => {
-                await session.require(project.id)
-                return {
-                  status: 'completed',
-                  result: JSON.stringify({
-                    project_id: project.id,
-                    source_sha256: project.sha256,
-                    sample_count: frames.filter(frame => frame.type === 'sample').length,
-                    live_logic_matches_export: 'unverified',
-                  }),
-                }
-              })
-              .catch((error: unknown) => ({
-                status: error instanceof L5xError && error.code === 'POLL_CANCELLED' ? 'killed' : 'failed',
-                detail: error instanceof Error ? error.message : 'Polling failed',
-              }))
-            return { cancel: handle.cancel, done }
-          },
-        })
-        return success(
-          `Trend ${jobId} started for ${String(request.samples)} sweep(s) from ${request.ip}.`,
-          {
-            job_id: jobId,
-            owner_session_id: owner,
-            project_id: project.id,
-            source_sha256: project.sha256,
-            provider: 'ethernet-ip',
-            sample_count: request.samples,
-            requested_interval_ms: request.interval,
-            live_logic_matches_export: 'unverified',
-            view: 'plc-trend',
-            stop: 'Use the trend Stop control or stop the job.',
-          },
-          [],
-          LIVE_COVERAGE,
-        )
       },
     }),
   ]

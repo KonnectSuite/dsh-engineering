@@ -46,10 +46,6 @@ export interface Config {
   allowWrites?: boolean
   /** Largest accepted batch read. Defaults to 64. */
   maxBatchTags?: number
-  /** Chart redraw interval, independent of reads. Defaults to 250 ms. */
-  displayRefreshMs?: number
-  /** Most points retained per chart. Defaults to 1200. */
-  displayMaxSamples?: number
 }
 
 /**
@@ -73,8 +69,6 @@ export function apply(ctx: PluginContext, config: Config = {}): void {
     requestTimeoutMs: config.requestTimeoutMs ?? 3000,
     maxConcurrent: config.maxConcurrent ?? 2,
     allowedAddresses: config.allowedAddresses ?? [],
-    displayRefreshMs: config.displayRefreshMs ?? 250,
-    displayMaxSamples: config.displayMaxSamples ?? 1200,
   })
   const transactions = new CipTransactions(fileURLToPath(new URL('../cip-worker.mjs', import.meta.url)), {
     timeout: config.requestTimeoutMs ?? 3000,

@@ -21,6 +21,8 @@ export interface TagResolution {
      */
     readonly type_unverified?: boolean;
 }
+/** The member names one built-in structure declares, for reference-path validation. */
+export declare function builtinMemberNames(type: string): ReadonlySet<string> | undefined;
 /**
  * The declared type of one member of a structure type, for a stage-2 tag a draft declared but the
  * export does not carry yet. Built-in structures, UDTs and AOI parameters are all consulted.

@@ -32,7 +32,6 @@ describe('live registration', () => {
       'l5x_discover_controllers',
       'l5x_write_live_tag',
       'l5x_write_controller_clock',
-      'l5x_start_plc_trend',
     ])
   })
 })
@@ -134,17 +133,5 @@ describe('discovery bounds', () => {
     const l5x = liveHarness()
     const result = await l5x.call('l5x_discover_controllers', { duration_seconds: 60 })
     expect(result.error?.code).toBe('INVALID_POLL')
-  })
-})
-
-describe('trend without a job service', () => {
-  it('refuses before opening a controller connection', async () => {
-    const l5x = await opened()
-    const trend = await l5x.call('l5x_start_plc_trend', {
-      ip_address: '192.168.1.10',
-      tags: [{ name: 'LineSpeed' }],
-      sample_count: 2,
-    })
-    expect(trend.error?.code).toBe('TREND_JOBS_UNAVAILABLE')
   })
 })

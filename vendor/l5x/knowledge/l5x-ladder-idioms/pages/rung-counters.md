@@ -1,8 +1,8 @@
 A counter is a structure tag with a preset, an accumulated value and status bits. The count instruction adds one on each false-to-true transition of its rung.
 
-Count up and run something once at the preset:
+Count up and run something once at the preset — the accumulator operand, like the timer's, is written as 0:
 
-    XIC(Pulse) CTU(Count1,10);
+    XIC(Pulse) CTU(Count1,10,0);
 
     XIC(Count1.DN) OTE(BatchDone);
 
