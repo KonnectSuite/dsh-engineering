@@ -85,6 +85,33 @@ describe('stage, validate, apply', () => {
     expect(l5x.written.get('out/IMPORT.md') ?? '').toContain('1 to update (Main)')
   })
 
+  it('routes a display that adds an object through delete-then-create, with the steps in IMPORT.md', async () => {
+    const { l5x, view } = await opened()
+    const stagedAttr = await l5x.call('ftview_draft_display_set', {
+      view_id: view, display: 'Main', object: 'StartPB', attribute: 'visible', value: '0',
+    })
+    expect(stagedAttr.error).toBeUndefined()
+    // A new object inside an existing display cannot be updated in: Studio
+    // refuses it with "'G2' element does not exist in the Display and cannot
+    // be updated", so the manifest must route Main through create — and
+    // IMPORT.md must say the display has to be deleted first, because a
+    // create entry fails while the display still exists.
+    const stagedAdd = await l5x.call('ftview_draft_object_add', {
+      view_id: view, display: 'Main', type: 'text', name: 'G2', attributes_json: JSON.stringify({ left: 4, top: 200, width: 60, height: 20, caption: 'diagnostics' }),
+    })
+    expect(stagedAdd.error).toBeUndefined()
+    const draftId = stagedAdd.data?.draft_id as string
+    const applied = await l5x.call('ftview_apply', { draft_id: draftId, output_root: 'out' })
+    expect(applied.error).toBeUndefined()
+    const manifest = l5x.written.get('out/Displays/BatchImport_export.xml') ?? ''
+    expect(manifest).toContain('importFile="Main.xml" importType="create" display="Main"')
+    const steps = l5x.written.get('out/IMPORT.md') ?? ''
+    expect(steps).toContain('delete these displays in Studio')
+    expect(steps).toContain('G2')
+    expect(applied.data?.recreate).toEqual([{ display: 'Main', objects: ['G2'] }])
+    expect(applied.summary).toContain('import as create')
+  })
+
   it('updates one tag row in the copied CSV', async () => {
     const { l5x, view } = await opened()
     const staged = await l5x.call('ftview_draft_tag_upsert', { view_id: view, name: 'StopPB', description: 'Stop button' })

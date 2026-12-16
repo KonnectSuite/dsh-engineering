@@ -147,6 +147,14 @@
   `FILE[element].bit` — joining to the file root the L5X declares, reporting the element as
   structural context against the declared array size. Run against the real Slitter export and
   Kim's L5X: 11 name-linked and 9 root-linked PLC tags, 4 genuinely undeclared, 0 unsupported.
+- **The import package no longer routes a display that adds objects through a refused update.**
+  Studio's update import cannot create new objects — it refuses them with "'G2' element does
+  not exist in the Display and cannot be updated" — which is what happened when the session
+  rebuilt the Slitter diagnostic display: the staged display added objects, the manifest said
+  `update`, and the import failed until the display was deleted by hand. `ftview_apply` now
+  diffs each staged display's object names against the source, routes displays that add (or
+  rename) objects to `create`, lists them at the top of `IMPORT.md` with the delete-first step
+  that makes a create entry valid, and surfaces them in the summary and the `recreate` data.
 
 ## 0.111.0 - 2026-12-10
 

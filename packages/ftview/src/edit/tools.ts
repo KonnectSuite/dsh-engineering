@@ -1613,6 +1613,11 @@ export function editTools(session: ViewSession, drafts: EditDrafts, fs: FsServic
         }
 
         let manifest: string | undefined
+        // An update import cannot create new objects: Studio refuses a staged
+        // display that adds one with "'X' element does not exist in the Display
+        // and cannot be updated". Diff the object names, and route the affected
+        // displays through delete-then-create instead of a silent refusal.
+        const addedObjects = new Map<string, string[]>()
         if (packageDisplays.length > 0) {
           // The wizard needs importType and display on every entry, and resolves
           // importFile beside the batch file, so entries carry bare file names.
@@ -1620,17 +1625,36 @@ export function editTools(session: ViewSession, drafts: EditDrafts, fs: FsServic
           const rows = packageDisplays.map(file => {
             const name = file.replace(/^Displays\//u, '').replace(/\.xml$/iu, '')
             const kind = existing.has(name) ? 'update' : 'create'
+            if (kind === 'update') {
+              const stagedText = prepared.texts.get(file)
+              if (stagedText !== undefined) {
+                const source = view.app.displays.find(display => display.name === name)
+                const sourceNames = new Set((source?.objects ?? []).map(object => object.name).filter((value): value is string => value !== undefined && value !== ''))
+                const added = [...new Set(parseDisplay(file, stagedText).objects.map(object => object.name).filter((value): value is string => value !== undefined && value !== '' && !sourceNames.has(value)))]
+                if (added.length > 0) addedObjects.set(name, added)
+              }
+            }
+            const effective = addedObjects.has(name) ? 'create' : kind
             const escaped = name.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
-            return { name, kind, line: `    <import importFile="${escaped}.xml" importType="${kind}" display="${escaped}"/>` }
+            return { name, kind: effective, line: `    <import importFile="${escaped}.xml" importType="${effective}" display="${escaped}"/>` }
           })
           manifest = `Displays/BatchImport_${view.app.name}.xml`
           await fs.writeText(`${outputRoot}/${manifest}`, `<?xml version="1.0" encoding="UTF-8"?>\n<gfxImport>\n${rows.map(row => row.line).join('\n')}\n</gfxImport>\n`, { kind: 'createIfAbsent' }, exec.signal, policyFor(exec))
           written += 1
           const creates = rows.filter(row => row.kind === 'create').map(row => row.name)
           const updates = rows.filter(row => row.kind === 'update').map(row => row.name)
+          const recreate = [...addedObjects.entries()]
           const steps = [
             `# Import ${view.app.name}`,
             '',
+            ...(recreate.length === 0 ? [] : [
+              '## Before importing: delete these displays in Studio',
+              '',
+              'An update import cannot create new objects — Studio refuses them with "\'<object name>\' element does not exist in the Display and cannot be updated". The manifest therefore imports these displays as **create**, and a create entry fails while the display still exists. Delete each one in FactoryTalk View Studio first, then run the batch:',
+              '',
+              ...recreate.map(([name, objects]) => `- **${name}** — new object(s): ${objects.join(', ')}`),
+              '',
+            ]),
             `In FactoryTalk View Studio open **${view.app.name}**, then right-click **Displays > Import and Export**.`,
             '',
             '1. Select "Import graphic information into displays" -> Next.',
@@ -1641,6 +1665,9 @@ export function editTools(session: ViewSession, drafts: EditDrafts, fs: FsServic
             '',
             `The manifest holds ${rows.length} display(s): ${creates.length} to create${creates.length === 0 ? '' : ` (${creates.join(', ')})`}, ${updates.length} to update${updates.length === 0 ? '' : ` (${updates.join(', ')})`}.`,
             'A "create" entry fails when the display already exists, and an "update" entry fails when it does not.',
+            ...(recreate.length === 0 ? [] : [
+              `The displays listed above sit in the create group because their staged content adds objects; deleting them first is what makes those entries valid.`,
+            ]),
             '',
             'Then:',
             '1. Verify each display opens without warnings.',
@@ -1660,8 +1687,8 @@ export function editTools(session: ViewSession, drafts: EditDrafts, fs: FsServic
         drafts.markApplied(exec, draft.id, outputRoot)
         const firstDisplay = changedDisplays[0]?.replace(/^Displays\//iu, '').replace(/\.xml$/iu, '')
         return success(
-          `Wrote ${written} file(s) to ${outputRoot}${manifest === undefined ? '' : `; import manifest ${manifest}`}${copiedImages.length === 0 ? '' : `; ${copiedImages.length} image(s)`}${missingImages.length === 0 ? '' : `; ${missingImages.length} image(s) missing from the export`}.`,
-          { output_root: outputRoot, draft_id: draft.id, package: packageMode, files_written: written, changed_files: [...prepared.texts.keys()], ...(manifest === undefined ? {} : { manifest }), images: copiedImages, missing_images: missingImages, schema: prepared.schema },
+          `Wrote ${written} file(s) to ${outputRoot}${manifest === undefined ? '' : `; import manifest ${manifest}`}${copiedImages.length === 0 ? '' : `; ${copiedImages.length} image(s)`}${missingImages.length === 0 ? '' : `; ${missingImages.length} image(s) missing from the export`}${addedObjects.size === 0 ? '' : `; ${addedObjects.size} display(s) add object(s) and import as create — delete them in Studio first (${[...addedObjects.keys()].join(', ')})`}.`,
+          { output_root: outputRoot, draft_id: draft.id, package: packageMode, files_written: written, changed_files: [...prepared.texts.keys()], ...(manifest === undefined ? {} : { manifest }), ...(addedObjects.size === 0 ? {} : { recreate: [...addedObjects.entries()].map(([display, objects]) => ({ display, objects })) }), images: copiedImages, missing_images: missingImages, schema: prepared.schema },
           [
             { tool: 'ftview_open', args: { root: outputRoot }, why: 'Reopen the written export and check it.' },
             ...(firstDisplay === undefined ? [] : [{ tool: 'ftview_render', args: { display: firstDisplay, output: `${outputRoot}/renders` }, why: 'Look at the screen you just wrote before anyone imports it; the PNG is beside the SVG.' }]),
