@@ -40,6 +40,12 @@
   platform does not exist in Logix 5000. The "an uncatalogued name may still be valid, and Studio
   remains the arity gate" nuance stays; `l5x_draft_validate` surfaces the same finding through its
   new-findings delta, so a staged rung is checked before it is written.
+- **`l5x_edit_io_descriptions` states the task it owns.** A real session regex-scripted the same
+  work twice instead of calling the tool that landed in 0.111.0: the description now leads with
+  the task shape (I/O module descriptions, per-channel comments and engineering units — then a
+  new offline ACD), says never to hand-edit module XML or regex the L5X, and states the
+  live/offline boundary plainly: no controller connection, the machine keeps running, the result
+  is a file, and importing it is a separate Studio step.
 
 ### Removed
 
@@ -97,6 +103,11 @@
   (`Timer.PRE` died before a socket opened); both workers now re-check the parent's address
   shape. Live proof against 192.168.1.10 is deferred — the controller was unreachable from the
   workstation on 2026-12-16 — and is recorded in HANDOFF.md.
+- **Every L5X-writing result names the file to import.** After in-place edits the import-file
+  identity was unclear ("its still using the OSR nothing changed"): `l5x_draft_apply` and
+  `l5x_export_rungs` results now state that the source export is untouched and that the written
+  file is the deliverable — stale copies elsewhere in the workspace are not — beside the path,
+  sha256 and Studio import route they already returned.
 
 ## 0.111.0 - 2026-12-10
 

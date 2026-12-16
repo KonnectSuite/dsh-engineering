@@ -1006,7 +1006,7 @@ export function draftTools(session: ProjectSession, drafts: DraftStore, maxOpera
         const target = await session.writeNew(requiredString(args, 'output_path'), prepared.xml, exec)
         drafts.remove(exec, draft.id)
         return success(
-          `Wrote ${draft.operations.length} ${draft.operations.length === 1 ? 'operation' : 'operations'} to ${target}.`,
+          `Wrote ${draft.operations.length} ${draft.operations.length === 1 ? 'operation' : 'operations'} to ${target}. The source export is untouched; import this exact file — stale copies elsewhere in the workspace are not the deliverable.`,
           {
             output_path: target,
             draft_sha256: prepared.draft_sha256,
@@ -1057,7 +1057,7 @@ export function draftTools(session: ProjectSession, drafts: DraftStore, maxOpera
           return studioText(rung.text, parsed.nodes)
         })
         return success(
-          `Wrote ${built.rung_numbers.length} rung${built.rung_numbers.length === 1 ? '' : 's'} from ${built.program}/${built.routine} to ${target}.`,
+          `Wrote ${built.rung_numbers.length} rung${built.rung_numbers.length === 1 ? '' : 's'} from ${built.program}/${built.routine} to ${target}. The source export is untouched; import this exact file — stale copies elsewhere in the workspace are not the deliverable.`,
           {
             output_path: target,
             program: built.program,
