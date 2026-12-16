@@ -1,5 +1,21 @@
 ## [Unreleased]
 
+### Added
+
+- **`l5x_draft_bulk_replace` stages instruction migrations as one verified batch.** A real session
+  ran an OSR → ONS conversion by hand twice, and the first attempt left the engineer unsure which
+  file to import. The tool scans every ladder routine in the open export for one instruction,
+  rewrites each site through an operand mapping (`{"source": N}` copies operand N of each found
+  instruction, `{"value": "..."}` writes a literal), and stages one `replace_rung` draft operation
+  per changed rung — branch rungs and rungs carrying two instances included — so
+  `l5x_draft_validate` and `l5x_draft_apply` keep their gates and one new file carries the result.
+  Every spliced rung passes the same `checkRungText` and tag validation a hand-staged rung gets;
+  the batch is atomic, so any bad site refuses the whole thing before anything is staged; and the
+  result reports instance and rung counts, the first sites, and the AOI instances it deliberately
+  does not stage. Symbol/tag replacement (the 101-tag placeholder migration) is a different
+  machine and ships in 0.113.0; until then the skill documents the proven interim route
+  (scratch-folder script + compare + Studio build).
+
 ### Changed
 
 - **`UNCATALOGUED_INSTRUCTION` is now a `warning`, and it names the rungs it covers.** A real session

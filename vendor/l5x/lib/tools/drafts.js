@@ -9,6 +9,7 @@
  * @module dsh-engineering-l5x/tools/drafts
  */
 import { prepareChangeSet, checkRungText, fbdSheetXml, sfcChartXml } from "../engine/change-set.js";
+import { scanInstructionSites } from "../engine/bulk-replace.js";
 import { composePattern, composeRung, PATTERNS, validateRungTags } from "../engine/ladder.js";
 import { parseRung, studioForm, studioText } from "../engine/logic-syntax.js";
 import { previewDocument, previewDocumentOf, previewSlug } from "../engine/preview-document.js";
@@ -32,7 +33,7 @@ function vendorTypeGuard(project, udt) {
     return udt;
 }
 import { success } from "../core/result.js";
-import { choice, integer, list, object, string } from "../core/params.js";
+import { choice, integer, list, object, objectItem, string } from "../core/params.js";
 import { PROJECT_ID, optionalInteger, optionalNumber, optionalString, requiredString, tool } from "./common.js";
 /** A prepared draft is not a Studio acceptance. */
 const DRAFT_COVERAGE = {
@@ -244,6 +245,83 @@ export function draftTools(session, drafts, maxOperations, maxFileBytes) {
                     validateRungTags({ ...view, programScope: program }, nodes);
                 }
                 return appended(drafts.append(exec, project.id, operation, maxOperations), operation);
+            },
+        }),
+        tool({
+            name: 'l5x_draft_bulk_replace',
+            description: 'Bulk-replace one ladder instruction across every program routine in the open export: scan for it, rewrite each site per the operand mapping, and stage one replace_rung draft operation per changed rung. The mapping says what the new instruction takes: {"source": N} copies operand N of each found instruction, {"value": "..."} writes a literal. Example: OSR to ONS with operands [{"source": 1}]. AOI routine hits are reported, not staged. Nothing is written until l5x_draft_apply; validate with l5x_draft_validate first.',
+            parameters: object({
+                instruction: string('Instruction mnemonic to find, e.g. "OSR".'),
+                to: string('Replacement instruction mnemonic, e.g. "ONS".'),
+                operands: list('The replacement instruction\'s operands, in written order: {"source": N} copies operand N of each found instruction; {"value": "..."} writes a literal.', objectItem('One operand of the replacement instruction.', {
+                    source: integer('Operand index (0-based) to copy from each found instruction.', { minimum: 0 }),
+                    value: string('Literal operand text, e.g. a tag name or a number.'),
+                }), { minItems: 1 }),
+                program: string('Optional: scan only this program. Default: every program routine in the export.'),
+                project_id: PROJECT_ID,
+            }, ['instruction', 'to', 'operands']),
+            async run(args, exec) {
+                const project = await session.require(optionalString(args, 'project_id'), exec);
+                const instruction = requiredString(args, 'instruction');
+                const to = requiredString(args, 'to');
+                const rawOperands = args.operands;
+                if (!Array.isArray(rawOperands))
+                    throw invalid('operands', 'Must be an array of operand mappings.', 'Pass [{"source": N}] or [{"value": "..."}].');
+                const operands = rawOperands.map((entry, index) => {
+                    const row = entry !== null && typeof entry === 'object' ? entry : undefined;
+                    if (row === undefined)
+                        throw invalid('operands', `Operand ${String(index)} must be an object.`, 'Pass {"source": N} or {"value": "..."}.');
+                    const hasSource = row.source !== undefined;
+                    const hasValue = row.value !== undefined;
+                    if (hasSource === hasValue)
+                        throw invalid('operands', `Operand ${String(index)} needs exactly one of source or value.`, 'Pass {"source": N} to copy operand N of each found instruction, or {"value": "..."} to write a literal.');
+                    if (hasSource)
+                        return { source: Number(row.source) };
+                    return { value: String(row.value) };
+                });
+                const program = optionalString(args, 'program');
+                const scan = scanInstructionSites(project, { instruction, to, operands, ...(program === undefined ? {} : { program }) });
+                const aoiTotal = scan.aoiInstances.reduce((total, entry) => total + entry.count, 0);
+                const aoiNote = aoiTotal === 0 ? '' : ` ${String(aoiTotal)} instance(s) in AOI routines are reported, not staged.`;
+                if (scan.sites.length === 0) {
+                    return success(`No ${instruction} found in ${String(scan.scannedRoutines)} ladder routine(s) and ${String(scan.scannedRungs)} rung(s).${aoiNote}`, {
+                        instruction, to, sites: [], instances: 0,
+                        scanned_routines: scan.scannedRoutines, scanned_rungs: scan.scannedRungs,
+                        aoi_instances: scan.aoiInstances, unparseable_rungs: scan.unparseable,
+                    }, [], DRAFT_COVERAGE);
+                }
+                // A batch is atomic: every site's tags are validated before any operation is staged,
+                // so a refusal never leaves half a migration in the draft.
+                const stagedNow = drafts.existing(exec, project.id);
+                const stagedCount = stagedNow?.operations.length ?? 0;
+                if (stagedCount + scan.sites.length > maxOperations)
+                    throw new L5xError('DRAFT_TOO_LARGE', `The draft already holds ${String(stagedCount)} operation(s), and this batch adds ${String(scan.sites.length)}; the configured maximum is ${String(maxOperations)}.`, 'Validate and apply this draft, then start another, or narrow the scan with program.');
+                const view = withStagedTags(project, stagedFromDraft(stagedNow?.operations ?? [], project));
+                const checked = scan.sites.map(site => {
+                    const validated = checkRungText(site.after);
+                    validateRungTags({ ...view, programScope: site.program }, validated.nodes);
+                    return { site, text: validated.text };
+                });
+                let draft = stagedNow;
+                for (const entry of checked) {
+                    draft = drafts.append(exec, project.id, { operation: 'replace_rung', program: entry.site.program, routine: entry.site.routine, rung: entry.site.rung, text: entry.text }, maxOperations);
+                }
+                const shown = checked.slice(0, 25).map(entry => ({ program: entry.site.program, routine: entry.site.routine, rung: entry.site.rung }));
+                return success(`Staged ${String(checked.length)} replace_rung operation(s) for ${String(scan.instances)} ${instruction} instance(s) → ${to} across ${String(new Set(checked.map(entry => `${entry.site.program}::${entry.site.routine}`)).size)} routine(s).${aoiNote}`, {
+                    instruction, to,
+                    sites_staged: checked.length,
+                    instances: scan.instances,
+                    sites: shown,
+                    ...(checked.length > shown.length ? { sites_truncated: checked.length - shown.length } : {}),
+                    scanned_routines: scan.scannedRoutines,
+                    scanned_rungs: scan.scannedRungs,
+                    aoi_instances: scan.aoiInstances,
+                    unparseable_rungs: scan.unparseable,
+                    draft_id: draft?.id,
+                }, [
+                    { tool: 'l5x_draft_validate', args: {}, why: 'Validate the staged batch before writing anything.' },
+                    { tool: 'l5x_draft_apply', args: {}, why: 'Write one new L5X when the draft validates.' },
+                ], DRAFT_COVERAGE);
             },
         }),
         tool({

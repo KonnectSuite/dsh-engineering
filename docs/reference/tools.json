@@ -18,6 +18,7 @@
     "l5x_routine_diagram",
     "l5x_diagram",
     "l5x_draft_rung",
+    "l5x_draft_bulk_replace",
     "l5x_draft_rung_comment",
     "l5x_compose_rung",
     "l5x_compose_batch",
@@ -259,6 +260,7 @@
       "group": "L5X drafts",
       "tools": [
         "l5x_draft_rung",
+        "l5x_draft_bulk_replace",
         "l5x_draft_rung_comment",
         "l5x_compose_rung",
         "l5x_compose_batch",
@@ -279,7 +281,7 @@
         "l5x_draft_apply",
         "l5x_export_rungs"
       ],
-      "contextChars": 21863
+      "contextChars": 23565
     },
     {
       "product": "L5X",
@@ -565,9 +567,9 @@
     }
   ],
   "context": {
-    "characters": 186995,
+    "characters": 188697,
     "byProduct": {
-      "L5X": 59305,
+      "L5X": 61007,
       "Migration": 10825,
       "PLC-5": 10922,
       "RSLogix 500": 6761,
