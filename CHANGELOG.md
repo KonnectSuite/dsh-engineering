@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.112.0 - 2026-12-16
 
 ### Added
 
@@ -187,6 +187,21 @@
   historical runs stay: the shipped analysis (`packages/optix/skills/gaps-and-refusals.md`) shows they
   are compounded beyond the cp1252 model, `repair-encoding.mjs` refuses them, and rewriting would be
   guesswork. HANDOFF item 7 records the line between the two.
+
+### Verification
+
+Every change above is unit-verified and gate-green on `main`: the l5x suite (50 files), the ftview
+suite (40 files / 354 tests + 3 skipped), the root gate (93 files), the component and tool-reference
+specs (21), `docs:check` and `check:package` conforming. Two fixes were exercised against the real
+files the sessions used: the cross-reference now joins the Slitter10 HMI tag export to Kim's L5X —
+"0 of 254" becomes 11 name-linked + 9 root-linked PLC tags with 0 unsupported — and the alarm decoder
+reads the real near-empty `MachineAlarms.mal` from the Slitter project store.
+
+The Dev AryaCode end-to-end smoke — the release evidence rule's packaged-tool exercise — could not run
+on this host: no Dev AryaCode instance is installed (`%LOCALAPPDATA%\AryaCode-dev` is absent) and
+installing one is an AryaCode-side action this repository does not own. The owner was told and
+explicitly accepted the release without it. The live-read proof stays deferred while 192.168.1.10 is
+unreachable. Both are recorded under HANDOFF "Not proved" and pick up on any host with Dev AryaCode.
 
 ## 0.111.0 - 2026-12-10
 
