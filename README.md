@@ -167,7 +167,7 @@ the ceiling is raised with its measurement. The budget and the field set are doc
 
 ## What it needs
 
-- **Host:** DeepSeek Harness or AryaCode, `^0.2.2-alpha.2` (declared as `dsh.engines.dsh`, so the
+- **Host:** DeepSeek Harness or AryaCode, `^0.2.2-alpha.2 || ^0.3.0-rc.2` (declared as `engines.dsh` and `dsh.engines.dsh`, so the
   market states the requirement on the card). Conditional tool admission is a harness feature from
   `0.2.2-alpha.2`; on an older host the second registration argument is ignored and every schema is
   sent on every request, which works but costs what it did before.

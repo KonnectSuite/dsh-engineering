@@ -1,3 +1,9 @@
+## Unreleased
+
+### Changed
+
+- **Runs on AryaCode 0.3.0-rc.2.** The Harness range widens from `^0.2.2-alpha.2` to `^0.2.2-alpha.2 || ^0.3.0-rc.2` and is now declared as `engines.dsh` as well as `dsh.engines.dsh`; the `@deepseek-ai/dsh-*` peers accept `^0.3.0-rc.2` and the Cordis peer widens from `~4.0.4` to `>=4.0.4 <5.0.0`. No tool or viewer code changed.
+
 ## 0.112.0 - 2026-12-16
 
 ### Added
