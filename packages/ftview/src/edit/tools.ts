@@ -9,6 +9,7 @@
  */
 
 import { createHash, randomUUID } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { EngineeringError, targetPath, choice, integer, object, optionalInteger, optionalString, requiredString, string, success, tool, type Coverage, type ExecContext, type FsService, type NextStep, type ToolDefinition, type SandboxPolicyResolver } from '../core.ts'
@@ -1748,7 +1749,13 @@ export function editTools(session: ViewSession, drafts: EditDrafts, fs: FsServic
           const entries: SheetEntry[] = []
           for (const screen of screens) {
             const rasterPath = screen.png ?? screen.svg
-            const bytes = await fs.readBytes(rasterPath, exec?.signal, 8 * 1024 * 1024)
+            // writeRender wrote the raster through the node filesystem; read it
+            // back the same way, so a fake or cached service filesystem that
+            // cannot see those writes does not break the sheet.
+            const bytes = await readFile(rasterPath)
+            if (bytes.length > 8 * 1024 * 1024) {
+              throw new EngineeringError('RENDER_TOO_LARGE', `The render ${rasterPath} is larger than 8 MB.`, 'Render fewer displays in one sheet call.')
+            }
             entries.push({
               name: screen.display,
               image: { mime: screen.png === undefined ? 'image/svg+xml' : 'image/png', base64: Buffer.from(bytes).toString('base64') },

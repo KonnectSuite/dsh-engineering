@@ -358,7 +358,13 @@ describe('review sheet', () => {
   it('stacks drawings with a title each and embeds their documents', () => {
     const one = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"></svg>'
     const two = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480"></svg>'
-    const sheet = composeSheet([{ name: 'Main', svg: one }, { name: 'Alarms', svg: two }], 640, '2 display(s) from the export; no layout problems')
+    // The sheet embeds each drawing's raster through its image: headless Chrome
+    // cannot rasterise an SVG nested inside an <image>, so the tool passes the
+    // PNG a browser produced, or the SVG bytes when none did.
+    const sheet = composeSheet([
+      { name: 'Main', image: { mime: 'image/svg+xml', base64: Buffer.from(one).toString('base64') }, width: 400, height: 300 },
+      { name: 'Alarms', image: { mime: 'image/svg+xml', base64: Buffer.from(two).toString('base64') }, width: 640, height: 480 },
+    ], 640, '2 display(s) from the export; no layout problems')
     expect(sheet.width).toBe(640)
     expect(sheet.height).toBeGreaterThan(300 + 480)
     expect(sheet.svg).toContain('>Main<')

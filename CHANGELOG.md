@@ -126,6 +126,13 @@
   offset. The real `Slitter10_HMI` database is now a fixture; it decodes to zero alarms and
   exports wizard-shaped XML (`history-size="25"`, `display-name="[ALARM]"`, empty trigger and
   message tables) without the wizard.
+- **Three stale ftview specs failed on main, and are fixed.** `ftview_draft_object_recipe`
+  (added in the 0.106.0 batch) was missing from the edit-tool registration list; the
+  review-sheet unit test still used the pre-raster `composeSheet` shape; and the render sheet
+  read each raster through the injected filesystem while `writeRender` writes it through the
+  node filesystem — invisible to a fake or cached service filesystem. The sheet now reads
+  rasters the way they are written. The ftview package suite is not part of the root gate,
+  which is how the drift went unseen; the suite is green (40 files, 346 tests).
 
 ## 0.111.0 - 2026-12-10
 
