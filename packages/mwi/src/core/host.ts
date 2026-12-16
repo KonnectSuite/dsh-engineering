@@ -136,6 +136,8 @@ export interface MwiProbeDeps {
   readonly readDir?: (path: string) => readonly string[]
   /** Defaults to a read-only `reg query` over the machine uninstall keys. */
   readonly uninstallRegistry?: () => readonly MwiUninstallEntry[]
+  /** Defaults to reading the executable's file version resource via PowerShell. */
+  readonly fileVersion?: (exePath: string) => string
 }
 
 /** The honest host answer the tools and the envelope share. */
@@ -247,6 +249,27 @@ function registryUninstallEntries(): readonly MwiUninstallEntry[] {
     flush()
   }
   return entries
+}
+
+/**
+ * Read the file version resource of one executable.
+ *
+ * The probe never starts the IDE, but a found executable still carries its
+ * version: PowerShell's VersionInfo reads it without launching anything, so a
+ * host with MotionWorks installed does not report an empty version list.
+ *
+ * @param exePath - Absolute path to the executable.
+ * @returns The file version string, or an empty string.
+ */
+function readExeVersion(exePath: string): string {
+  try {
+    const literal = exePath.replace(/'/gu, "''")
+    const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `(Get-Item -LiteralPath '${literal}').VersionInfo.FileVersion`], { encoding: 'utf8', timeout: 8000, windowsHide: true })
+    if (result.error !== undefined || typeof result.stdout !== 'string') return ''
+    return result.stdout.trim()
+  } catch {
+    return ''
+  }
 }
 
 /** The fix sentence shared with every not-installed answer. */
@@ -372,6 +395,24 @@ export function probeMwiHost(deps: MwiProbeDeps = {}): MwiProbe {
     found: false,
     note: 'A probe does not start the vendor process; mw_ide_status asks the installed bridge instead.',
   })
+
+  // The executable can be present while no version directory or uninstall row
+  // records a version: read the file version resource of the exe that was
+  // found, so installed_versions is not empty on a host that has MotionWorks.
+  if (windows && installRoot !== undefined && versions.length === 0) {
+    const exe = join(installRoot, 'Mwt.exe')
+    let fileVersion = ''
+    try {
+      fileVersion = deps.fileVersion === undefined ? readExeVersion(exe) : deps.fileVersion(exe)
+    } catch {
+      fileVersion = ''
+    }
+    const info = normalizeMwiVersion(fileVersion)
+    if (info !== undefined) {
+      addVersion(info)
+      located.push({ kind: 'file', where: exe, found: true, note: `The executable's file version resource reported ${info.display}.` })
+    }
+  }
 
   const sortedVersions = sortVersions(versions)
   const sortedDisplays = [...new Set(displays)].sort((left, right) => left.localeCompare(right, 'en', { numeric: true }))

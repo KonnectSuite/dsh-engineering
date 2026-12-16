@@ -11,7 +11,8 @@
  *
  * The host does not always pass the session cwd to tool calls (it is undefined
  * in the current desktop build), so the row carries the workspace explicitly.
- * An empty string clears it and falls back to the marker / process directory.
+ * An empty string clears it; with no config and no marker, the workspace-dependent
+ * tools refuse with the instruction instead of scanning the process directory.
  *
  * @param root - Absolute workspace root, or an empty string.
  */
@@ -28,12 +29,29 @@ export interface FoundProject {
     readonly staged: string | null;
 }
 /**
- * Resolve the caller's workspace.
+ * Resolve the caller's workspace, or refuse honestly when it cannot be known.
+ *
+ * The session cwd is the first choice; the row's configured root and the
+ * `mwi.workspace` marker are the fallbacks. When none exists the old code
+ * scanned `process.cwd()` — the server's profile directory on the desktop
+ * build — and found nothing, which read as "no projects" instead of "I do not
+ * know where the projects are". The refusal names the two ways to say.
  *
  * @param cwd - Working directory from the tool call.
  * @returns The absolute workspace root.
+ * @throws {MwiError} `WORKSPACE_UNRESOLVED` when no workspace can be known.
  */
 export declare function workspaceOf(cwd: string | undefined): string;
+/**
+ * Resolve the caller's workspace, or undefined when it cannot be known.
+ *
+ * For the tools that report the host rather than read a project (mw_ide_status):
+ * an unresolved workspace is a fact to report, not a failure.
+ *
+ * @param cwd - Working directory from the tool call.
+ * @returns The absolute workspace root, or undefined.
+ */
+export declare function workspaceOrNull(cwd: string | undefined): string | undefined;
 /**
  * The stage root of one workspace.
  *

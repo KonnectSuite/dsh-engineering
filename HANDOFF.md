@@ -6,16 +6,62 @@ Current state of this tree on 2026-12-16. History belongs to [CHANGELOG.md](CHAN
 
 | | |
 | --- | --- |
-| Branch | `main`, at the v0.112.0 release commit `3673514` plus this doc commit; tag `v0.112.0` points at the release commit. |
-| Version | **0.112.0 released** (2026-12-16, GitHub tag + Release with tarball and sha256 `ff8b3dae…`; nothing published to npm). |
+| Branch | `main`, at the v0.112.0 release commit `3673514`; the staged dependency-board + MotionWorks batch commits on top (unreleased). Tag `v0.112.0` points at the release commit. |
+| Version | **0.112.0 released** (2026-12-16, GitHub tag + Release with tarball and sha256 `ff8b3dae…`; nothing published to npm). An unreleased batch — the dependency board + MotionWorks IEC fixes — is staged under `## [Unreleased]`. |
 | Release state | **GitHub tag, no npm publish.** `pnpm release <x.y.z>` is the release path; the central market card is frozen at 0.109.0 and is not updated for a git tag. |
-| Unreleased work | None staged; 0.112.0 carries the 24-item eight-session review batch (below). |
-| Surface | **229 declared tools** (l5x 60, ftview 53, mwi 24, optix 35, migration 8, plc5 15, slc 10, engineering-resources 2, electrical 22), **204 default-on** — `l5x_start_plc_trend` retired, `l5x_draft_bulk_replace` added. 10 rows. |
-| Generated reference | `docs/reference/tools.md` + `tools.json`: **194 tools** in 24 groups (the 32 vendored Optix tools are not generated). |
-| Context budget | `defaultOnTools` **204**; `defaultOnSchemaCharacters` ceiling **172,087** (raised 2026-12-16; dated measurements in `components.json`). |
+| Unreleased work | The dependency board + MotionWorks IEC fixes batch (below), staged under `## [Unreleased]`; not released, no tag. |
+| Surface | **230 declared tools** (l5x 60, ftview 53, mwi 24, optix 35, migration 8, plc5 15, slc 10, engineering-resources 3, electrical 22), **205 default-on** — `engineering_dependencies` added. 10 rows. |
+| Generated reference | `docs/reference/tools.md` + `tools.json`: **195 tools** in 24 groups (the 32 vendored Optix tools are not generated). |
+| Context budget | `defaultOnTools` **205**; `defaultOnSchemaCharacters` ceiling **173,544** (raised 2026-12-16 for `engineering_dependencies`; dated measurements in `components.json`). |
 | Skill budget | `packages/l5x/SKILL.md` **15,933 / 16,000**; `packages/ftview/SKILL.md` **10,357 / 10,400** (raised 2026-12-16; measured count noted in `components.json`). |
 | Starters | `optix_template` offers **two** starters, `arya-optix-ipc` and `arya-optix-panel`, both blank. The branded `arya-optix-app` starter was retired in 0.106.0. |
 | Optix toolchain on this host | ftx-mcp **1.0.9** installed at `C:\Users\KNPhu\ftx-mcp` (venv + two scheduled tasks with no triggers), service on `:8765`/`:8766`, CDP Chrome on `:9222`, bridge on `:8768`. The AryaAI-managed 1.0.7 install was removed. The plugin starts the service on the first bridge call. |
+
+## Staged batch (unreleased): dependency board + MotionWorks IEC fixes
+
+Prepared 2026-12-16 from the Carpenter Co EPS session (7b708db6, 2026-12): a plant network with pycomm3
+and PyMuPDF absent and pip blocked, the live L5X tools never loaded so the model hand-rolled CIP reads,
+and a MotionWorks workspace that resolved to the server's profile directory. The batch is three things,
+all implemented and green on this host:
+
+- **The dependency board** — `engineering_dependencies` (tool + token-gated route + the
+  `#engineering-resources` settings panel) reports every product the bundle can drive and installs the
+  pieces the bundle can.
+- **MotionWorks IEC fixes** — an unresolvable workspace now refuses with the instruction instead of
+  scanning the profile directory; the probe reads the found executable's file version so
+  `installed_versions` is not empty on a host that has MotionWorks; `mw_search`/`mw_references` sanitise
+  match text so a lone surrogate or control byte cannot break the result; `mw_help` lists the installed
+  help catalog instead of dead-ending.
+- **Skills** — the `rockwell-l5x` frontmatter names the live EtherNet/IP reads (the discovery gap); the
+  `motionworks-iec` body carries the workspace refusal and the help catalog. The `engineering-standards`
+  skill was left alone on purpose: the board is a setup tool, and that skill's rule is to work from the
+  brief rather than inventory the machine.
+
+**Deviation from the plan, recorded.** The plan said the board would ride a new `dependencies` row.
+During wiring that proved wrong: `plugins.row.config` is keyed `<package>#<row id>` and the owner
+dispatches only for declared patch rows, and `entries/activation.js` COMPONENTS prefixes are exclusive
+(`engineering_` is owned by engineering-resources; `test/components.spec.mjs` fails an ambiguous
+prefix). So the board and the tool live on the **existing** `engineering-resources` row and component.
+Benefits: no new row, namespace, COMPONENTS entry or patch change; the row's activation gate already
+spans the product skills; the face key is `@aryacode/dsh-engineering#engineering-resources`. The
+manifest also dropped pycomm3 and PyMuPDF — they are not bundle dependencies, and pycomm3 was a
+workaround for the L5X discovery gap the live-read tools and the frontmatter now answer.
+
+**Host question for the owner (record beside the ftview `exec.cwd` item).** `exec.cwd` reaches the pwsh
+and ftview tool calls but not the mwi ones — the MotionWorks tools got `undefined` and fell back to
+`process.cwd()` (the profile directory). The mwi side now refuses honestly; whether the host *should*
+pass `exec.cwd` to mwi is an AryaCode-side question, not this repository's.
+
+**Candidates carried forward, not built.** Connection-image reads (MPiec drives refuse direct Logix CIP;
+status reads through the master's connection images such as `TopCutter_MP2600iec:I.Data{64}`); pycomm3 /
+PyMuPDF as a core dependency (a plant-network install story the board does not solve); a DriveWizard row.
+
+**Release-evidence pickup.** This batch is committed under `## [Unreleased]`; it is **not** released.
+Before a `v0.113.0` (or later) release: the Dev AryaCode end-to-end smoke (no Dev instance exists on
+this host — an AryaCode-side action) and the board exercised against a full vendor stack. Also decide the
+`l5x_draft_tag_update` question: 0.112.0's changelog and the `rockwell-l5x` skill record symbol/tag
+replacement as shipping in 0.113.0; this batch does not carry it, so either it joins the release or those
+two notes are corrected at release time.
 
 ## 0.112.0 — released 2026-12-16 from the eight-session review
 

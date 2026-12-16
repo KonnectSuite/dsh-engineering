@@ -73,9 +73,73 @@ window.__ModuleLoader__.load({
     /** Bound by apply(); the factory scope keeps it reachable from the components. */
     let t = key => TOOLCHAIN_COPY.en[key] ?? key
 
+    /** The server route the dependency board reads and posts to. */
+    const DEPENDENCIES_ROUTE = '/engineering/dependencies'
+    const BOARD_NS = 'engineering.dependencies'
+    /** Every string the dependency board shows, English and Chinese together. */
+    const BOARD_COPY = {
+      en: {
+        heading: 'Engineering dependencies',
+        intro: 'What this machine needs for the bundle’s tools to work, grouped by product, with the tools each one unblocks. The bundle installs the pieces it can — the .NET SDK, Tesseract and the companion service — with winget where the machine has it, otherwise with a downloader this bundle ships. Licensed products are never installed from here; their rows name the vendor path.',
+        loading: 'Reading this machine…',
+        unavailable: 'The status route is not available in this host; call engineering_dependencies instead.',
+        recheck: 'Recheck',
+        install: 'Install',
+        uninstall: 'Remove',
+        busy: 'Working…',
+        ready: 'Ready',
+        bundle_native: 'Bundle-native',
+        missing: 'Missing',
+        not_installed: 'Not installed',
+        stopped: 'Stopped',
+        manual: 'Vendor install',
+        required: 'required',
+        capabilities: 'Works here with nothing installed',
+        capabilitiesNote: 'These surfaces need no dependency: the bundle carries the capability itself.',
+      },
+      zh: {
+        heading: '工程依赖',
+        intro: '本机运行插件工具所需的依赖，按产品分组，并说明每一项解锁哪些工具。插件能装的就直接装——.NET SDK、Tesseract 和伴随服务——本机有 winget 时用它，否则用插件自带的下载器。商业授权产品不会从这里安装；对应的行会给出厂商安装路径。',
+        loading: '正在读取本机环境…',
+        unavailable: '该宿主没有状态路由；请改用 engineering_dependencies。',
+        recheck: '重新检查',
+        install: '安装',
+        uninstall: '移除',
+        busy: '处理中…',
+        ready: '就绪',
+        bundle_native: '插件自带',
+        missing: '缺少',
+        not_installed: '未安装',
+        stopped: '未运行',
+        manual: '需厂商安装',
+        required: '必需',
+        capabilities: '无需安装即可使用',
+        capabilitiesNote: '这些能力由插件自身携带，不依赖任何外部组件。',
+      },
+    }
+    /** Bound by apply(); the board's own dictionary, same pattern as the Toolchain's. */
+    let tBoard = key => BOARD_COPY.en[key] ?? key
+
     /** The chip a state renders with: colour plus its own word, never colour alone. */
     function stateChip(state) {
       const tone = state === 'ready' ? '#0f766e' : state === 'missing' ? '#b91c1c' : '#4b5563'
+      return {
+        display: 'inline-block',
+        padding: '1px 8px',
+        borderRadius: '999px',
+        border: `1px solid ${tone}`,
+        color: tone,
+        fontSize: '12px',
+        fontWeight: 600,
+        whiteSpace: 'nowrap',
+      }
+    }
+
+    /** The chip the board's richer states render with: colour plus its own word. */
+    function boardStateChip(state) {
+      const tone = state === 'ready' || state === 'bundle_native' ? '#0f766e'
+        : state === 'missing' || state === 'not_installed' ? '#b91c1c'
+          : state === 'stopped' ? '#b45309' : '#4b5563'
       return {
         display: 'inline-block',
         padding: '1px 8px',
@@ -131,6 +195,54 @@ window.__ModuleLoader__.load({
               disabled: busy !== '',
               onClick: () => { onRun('uninstall', need.id) },
             }, t('uninstall'))
+            : null))
+    }
+
+    /** One dependency row on the board: what it is, its state, and its one action. */
+    function DependenciesRow(props) {
+      const { need, busy, onRun } = props
+      const action = need.action === 'install' ? tBoard('install') : ''
+      const showGuidance = action === '' && typeof need.guidance === 'string' && need.guidance !== ''
+        && need.state !== 'ready' && need.state !== 'bundle_native'
+      return React.createElement('div', {
+        style: {
+          display: 'grid',
+          gridTemplateColumns: '1fr auto',
+          gap: '10px',
+          alignItems: 'start',
+          padding: '10px 0',
+          borderTop: '1px solid var(--dsw-alias-border, #d4d4d8)',
+        },
+      },
+      React.createElement('div', { style: { display: 'grid', gap: '3px' } },
+        React.createElement('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } },
+          React.createElement('span', { style: { fontSize: '13px', fontWeight: 600 } }, need.title),
+          React.createElement('span', { style: boardStateChip(need.state) }, tBoard(need.state)),
+          need.required ? React.createElement('span', { style: hint }, tBoard('required')) : null,
+          need.version === '' ? null : React.createElement('span', { style: hint }, need.version)),
+        React.createElement('span', { style: hint }, need.enables),
+        need.detail === '' ? null : React.createElement('span', { style: hint }, need.detail),
+        showGuidance ? React.createElement('span', { style: hint }, need.guidance) : null),
+      action === ''
+        ? need.uninstallable === true
+          ? React.createElement(Button, {
+            variant: 'ghost',
+            disabled: busy !== '',
+            onClick: () => { onRun('uninstall', need.id) },
+          }, busy === need.id ? tBoard('busy') : tBoard('uninstall'))
+          : null
+        : React.createElement('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } },
+          React.createElement(Button, {
+            variant: 'primary',
+            disabled: busy !== '',
+            onClick: () => { onRun(need.action, need.id) },
+          }, busy === need.id ? tBoard('busy') : action),
+          need.uninstallable === true
+            ? React.createElement(Button, {
+              variant: 'ghost',
+              disabled: busy !== '',
+              onClick: () => { onRun('uninstall', need.id) },
+            }, tBoard('uninstall'))
             : null))
     }
 
@@ -216,6 +328,111 @@ window.__ModuleLoader__.load({
           style: { ...hint, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', whiteSpace: 'pre-wrap', wordBreak: 'break-word' },
         }, notice),
         needs.map(need => React.createElement(ToolchainRow, { key: need.id, need, busy, onRun: run })))
+    }
+
+    /**
+     * The resources row's dependency board.
+     *
+     * It reads the same route shape the Optix panel uses (`/engineering/dependencies`):
+     * a GET returns the grouped report and a single-use token, a POST needs that
+     * token. The report groups the manifest by product, carries the bundle-native
+     * capabilities, and never disagrees with the `engineering_dependencies` tool,
+     * because both read the one engine in the resources package.
+     * @returns the panel.
+     */
+    function Dependencies() {
+      const [report, setReport] = React.useState(null)
+      const [token, setToken] = React.useState('')
+      const [busy, setBusy] = React.useState('')
+      const [notice, setNotice] = React.useState('')
+      const [missing, setMissing] = React.useState(false)
+
+      const load = async () => {
+        try {
+          const response = await fetch(DEPENDENCIES_ROUTE, { cache: 'no-store', headers: { accept: 'application/json' } })
+          if (!response.ok) {
+            setMissing(true)
+            return
+          }
+          const body = await response.json()
+          setMissing(false)
+          setToken(typeof body.token === 'string' ? body.token : '')
+          setReport(body.report ?? null)
+        } catch {
+          setMissing(true)
+        }
+      }
+
+      React.useEffect(() => { load() }, [])
+
+      const run = async (action, need) => {
+        if (busy !== '') return
+        setBusy(need)
+        setNotice('')
+        try {
+          const response = await fetch(DEPENDENCIES_ROUTE, {
+            method: 'POST',
+            cache: 'no-store',
+            headers: { 'content-type': 'application/json', 'x-engineering-token': token, accept: 'application/json' },
+            body: JSON.stringify({ action, need }),
+          })
+          const body = await response.json().catch(() => ({}))
+          const output = typeof body.output_tail === 'string' ? body.output_tail : ''
+          if (!response.ok || body.ok !== true) {
+            const reason = typeof body.error === 'string' && body.error !== ''
+              ? body.error
+              : typeof body.caveat === 'string' && body.caveat !== ''
+                ? body.caveat
+                : `${need}: the action did not land.`
+            setNotice(output === '' ? reason : `${reason}\n${output}`)
+          } else if (output !== '') {
+            setNotice(output)
+          }
+        } catch (error) {
+          setNotice(error instanceof Error ? error.message : String(error))
+        }
+        await load()
+        setBusy('')
+      }
+
+      const groupTitle = {
+        fontSize: '12px',
+        fontWeight: 700,
+        textTransform: 'uppercase',
+        letterSpacing: '0.04em',
+        color: 'var(--dsw-alias-text-secondary, #6b7280)',
+      }
+
+      if (missing) return React.createElement('div', { style: { display: 'grid', gap: '8px' } },
+        React.createElement('span', { style: { fontSize: '13px', fontWeight: 600 } }, tBoard('heading')),
+        React.createElement('span', { style: hint }, tBoard('unavailable')))
+      if (report === null) return React.createElement('div', { style: { display: 'grid', gap: '8px' } },
+        React.createElement('span', { style: { fontSize: '13px', fontWeight: 600 } }, tBoard('heading')),
+        React.createElement('span', { style: hint }, tBoard('loading')))
+
+      const groups = Array.isArray(report.groups) ? report.groups : []
+      const capabilities = Array.isArray(report.capabilities) ? report.capabilities : []
+      return React.createElement('div', { style: { display: 'grid', gap: '8px' } },
+        React.createElement('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' } },
+          React.createElement('span', { style: { fontSize: '13px', fontWeight: 600 } }, tBoard('heading')),
+          React.createElement(Button, { variant: 'ghost', disabled: busy !== '', onClick: () => { load() } }, tBoard('recheck'))),
+        React.createElement('span', { style: hint }, tBoard('intro')),
+        typeof report.next === 'string' && report.next !== '' ? React.createElement('span', { style: hint }, report.next) : null,
+        notice === '' ? null : React.createElement('span', {
+          style: { ...hint, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', whiteSpace: 'pre-wrap', wordBreak: 'break-word' },
+        }, notice),
+        groups.map(group => React.createElement('div', { key: group.product, style: { display: 'grid', gap: '2px' } },
+          React.createElement('span', { style: groupTitle }, group.title),
+          group.needs.map(need => React.createElement(DependenciesRow, { key: need.id, need, busy, onRun: run })))),
+        capabilities.length === 0 ? null : React.createElement('div', {
+          style: { display: 'grid', gap: '2px', borderTop: '1px solid var(--dsw-alias-border, #d4d4d8)', paddingTop: '10px' },
+        },
+        React.createElement('span', { style: groupTitle }, tBoard('capabilities')),
+        React.createElement('span', { style: hint }, tBoard('capabilitiesNote')),
+        capabilities.map(capability => React.createElement('div', { key: capability.title, style: { display: 'grid', gap: '2px', padding: '6px 0' } },
+          React.createElement('span', { style: { fontSize: '13px', fontWeight: 600 } }, capability.title),
+          React.createElement('span', { style: hint }, capability.enables),
+          React.createElement('span', { style: hint }, capability.note)))))
     }
 
     /**
@@ -352,7 +569,10 @@ window.__ModuleLoader__.load({
         spec.id === 'optix'
           ? React.createElement('div', { style: { display: 'grid', gap: '10px', borderTop: '1px solid var(--dsw-alias-border, #d4d4d8)', paddingTop: '16px' } },
             React.createElement(Toolchain, null))
-          : null)
+          : spec.id === 'engineering-resources'
+            ? React.createElement('div', { style: { display: 'grid', gap: '10px', borderTop: '1px solid var(--dsw-alias-border, #d4d4d8)', paddingTop: '16px' } },
+              React.createElement(Dependencies, null))
+            : null)
     }
 
     const L5X = {
@@ -411,7 +631,7 @@ window.__ModuleLoader__.load({
           type: 'text',
           label: 'Workspace root',
           placeholder: 'C:\\Users\\you\\Documents\\Projects',
-          description: 'Absolute folder that contains the MotionWorks projects. Leave empty to use the session directory or the mwi.workspace marker in the profile.',
+          description: 'Absolute folder that contains the MotionWorks projects. Leave empty to use the session directory when the host passes one, then the mwi.workspace marker in the profile; when neither exists the tools refuse with this instruction instead of scanning the wrong directory.',
         },
         {
           key: 'edit',
@@ -508,18 +728,35 @@ window.__ModuleLoader__.load({
       ],
     }
 
+    const RESOURCES = {
+      id: 'engineering-resources',
+      summary: 'The standards corpus, the house-style profile and the dependency board: what this machine needs for the bundle’s tools to work.',
+      intro: 'The reference tools read the local corpus; the board below reads this machine and installs the pieces the bundle can. It is the same report and the same buttons as the engineering_dependencies tool.',
+      fields: [
+        {
+          key: 'reference',
+          label: 'Standards reference tools',
+          description: 'Registers engineering_reference and engineering_profile. The dependency board below stays on either way.',
+        },
+      ],
+    }
+
     /**
-     * Register the four row configuration pages.
+     * Register the row configuration pages.
      * @param ctx - the browser plugin context.
      */
     function apply(ctx) {
-      // The Toolchain panel's copy lives in the locale dictionary like every other
-      // face's, so the panel speaks the same language as the shell around it.
+      // The panels' copy lives in the locale dictionary like every other face's,
+      // so each panel speaks the same language as the shell around it.
       try {
-        ctx.effect(() => ctx.locale.register(TOOLCHAIN_NS, TOOLCHAIN_COPY), 'optix-toolchain: dictionaries')
+        ctx.effect(() => {
+          ctx.locale.register(TOOLCHAIN_NS, TOOLCHAIN_COPY)
+          ctx.locale.register(BOARD_NS, BOARD_COPY)
+        }, 'engineering: dictionaries')
         t = ctx.locale.bind(TOOLCHAIN_NS)
+        tBoard = ctx.locale.bind(BOARD_NS)
       } catch {
-        // A host without the locale service keeps the English fallback `t`.
+        // A host without the locale service keeps the English fallbacks.
       }
       const configForms = () => {
         try {
@@ -539,6 +776,7 @@ window.__ModuleLoader__.load({
       register('ftview', FTVIEW)
       register('mwi', MWI)
       register('optix', OPTIX)
+      register('engineering-resources', RESOURCES)
     }
 
     return { inject: ['slots', 'locale'], apply }

@@ -35,13 +35,16 @@ interface RowContext {
     get?: (name: string) => unknown;
     provide?: (name: string, value: unknown) => void;
     plugin?: (plugin: unknown) => void;
+    /** The dependency board's route waits for the host's web server through it. */
+    inject?: (names: string[], callback: (scope: unknown) => unknown) => unknown;
     logger?: {
         warn?(message: string): void;
         error?(message: string): void;
     };
 }
 /**
- * Register the resource tools and mount the standards skill.
+ * Register the resource tools, the dependency board's tool and route, and mount
+ * the standards skill.
  *
  * @param ctx - Plugin context with the tool registry and optional services.
  * @param config - Row configuration.
@@ -52,3 +55,5 @@ export { validateProfile, profileId } from './profile.ts';
 export type { StyleProfile } from './profile.ts';
 export { resourceTools, referenceTool, profileTool } from './tools.ts';
 export { SKILL } from './skill.ts';
+export { dependenciesReport, dependenciesAction, dependenciesTool, mountDependenciesRoutes, commandOnPath, MANIFEST, CAPABILITIES, DEPENDENCIES_ROUTE, } from './dependencies.ts';
+export type { NeedRow, CapabilityRow, GroupRow, BoardReport, ActionResult, NeedState } from './dependencies.ts';

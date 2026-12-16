@@ -74,6 +74,7 @@ const BUNDLE = [
   'test/ecad-mcp.spec.mjs',
   'test/entry-tool-contract.spec.mjs',
   'test/resources.spec.mjs',
+  'test/dependencies.spec.mjs',
   'test/viewer-face-css.spec.mjs',
   'test/diagram-face.spec.mjs',
   'test/billion-context.spec.mjs',

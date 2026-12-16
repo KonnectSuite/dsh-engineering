@@ -1,7 +1,7 @@
 ---
 name: rockwell-l5x
-description: Read and review Studio 5000 L5X exports: open a project, list and read components, find references, trace dependencies, resolve addresses, map bit usage, run checks, and compare exports.
-whenToUse: Use when the user asks about a Studio 5000 L5X export, Logix tags, routines, UDTs, AOIs, I/O modules, references, dependency tracing, checks, or comparison between exports.
+description: Read and review Studio 5000 L5X exports: open a project, list and read components, find references, trace dependencies, resolve addresses, map bit usage, run checks, and compare exports. Also reads live tag values and controller identity over EtherNet/IP with no Studio, Linx or SDK.
+whenToUse: Use when the user asks about a Studio 5000 L5X export, Logix tags, routines, UDTs, AOIs, I/O modules, references, dependency tracing, checks, comparison between exports, or reading live tags and controller identity over EtherNet/IP.
 ---
 
 # Rockwell L5X engineering

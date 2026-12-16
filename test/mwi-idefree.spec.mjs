@@ -36,6 +36,7 @@ import {
 } from '../packages/mwi/lib/index.js'
 import { MwiError } from '../packages/mwi/lib/core/errors.js'
 import { editTools } from '../packages/mwi/lib/tools/edit.js'
+import { configureWorkspace, workspaceOf, workspaceOrNull } from '../packages/mwi/lib/session/workspace.js'
 
 function callTool(tools, name, args = {}, cwd = process.cwd()) {
   const definition = tools.find(tool => tool.name === name)
@@ -54,6 +55,27 @@ function throwingRuntime() {
   return fakeRuntime({
     async status() { throw new MwiError('IDE_NOT_RUNNING', 'No IDE is running.', 'Start it with mw_ide_start.') },
   })
+}
+
+/** Restore DSH_PROFILE_DIR after a test changed it. */
+function restoreProfile(saved) {
+  if (saved === undefined) delete process.env.DSH_PROFILE_DIR
+  else process.env.DSH_PROFILE_DIR = saved
+}
+
+/** True when a string carries an unpaired surrogate JSON cannot represent losslessly. */
+function hasLoneSurrogate(text) {
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index)
+    if (code >= 0xD800 && code <= 0xDBFF) {
+      const next = text.charCodeAt(index + 1)
+      if (!(next >= 0xDC00 && next <= 0xDFFF)) return true
+      index += 1
+    } else if (code >= 0xDC00 && code <= 0xDFFF) {
+      return true
+    }
+  }
+  return false
 }
 
 /** A workspace with the single staged project the read tools expect. */
@@ -182,6 +204,95 @@ describe('mw_ide_status reports installed versions or the probe list', () => {
     assert.match(String(result.summary), /No MotionWorks IEC 3 Pro installation was detected/u)
     const installation = result.data.installation
     assert.ok(Array.isArray(installation.looked_for) && installation.looked_for.length > 0)
+  })
+})
+
+describe('host probe reads the executable version when nothing else records it', () => {
+  it('parses the exe file version into installed_versions', () => {
+    const probe = probeMwiHost({
+      platform: 'win32',
+      env: {},
+      exists: path => path.endsWith('Mwt.exe'),
+      readDir: () => [],
+      uninstallRegistry: () => [],
+      fileVersion: () => '3.7.5.1',
+    })
+    assert.equal(probe.installed, true)
+    assert.deepEqual(probe.versions, ['3.7.5'])
+    assert.deepEqual(probe.displays, ['3.7.5.1'])
+    const fileVersion = probe.looked_for.find(location => location.kind === 'file')
+    assert.ok(fileVersion !== undefined, 'the file-version location is recorded')
+    assert.match(String(fileVersion.note), /file version resource/u)
+  })
+
+  it('stays honest when the exe carries no parsable version', () => {
+    const probe = probeMwiHost({
+      platform: 'win32',
+      env: {},
+      exists: path => path.endsWith('Mwt.exe'),
+      readDir: () => [],
+      uninstallRegistry: () => [],
+      fileVersion: () => '',
+    })
+    assert.equal(probe.installed, true, 'the executable was still found')
+    assert.deepEqual(probe.versions, [], 'no version is invented')
+    assert.equal(probe.looked_for.find(location => location.kind === 'file'), undefined)
+  })
+})
+
+describe('workspace resolution refuses honestly', () => {
+  it('throws WORKSPACE_UNRESOLVED when no cwd, config or marker exists', () => {
+    const savedProfile = process.env.DSH_PROFILE_DIR
+    process.env.DSH_PROFILE_DIR = mkdtempSync(join(tmpdir(), 'mwi-idefree-profile-'))
+    try {
+      configureWorkspace('')
+      assert.throws(
+        () => workspaceOf(undefined),
+        error => error.code === 'WORKSPACE_UNRESOLVED' && /Workspace root|mwi\.workspace/u.test(String(error.fix)),
+      )
+      assert.equal(workspaceOrNull(undefined), undefined)
+    } finally {
+      restoreProfile(savedProfile)
+    }
+  })
+
+  it('uses the session cwd when the host passes one', () => {
+    assert.equal(workspaceOf('C:\\workspace\\line'), 'C:\\workspace\\line')
+  })
+
+  it('reports the host from mw_ide_status without a workspace', async () => {
+    const savedProfile = process.env.DSH_PROFILE_DIR
+    process.env.DSH_PROFILE_DIR = mkdtempSync(join(tmpdir(), 'mwi-idefree-profile-'))
+    try {
+      configureWorkspace('')
+      const probe = { ...mwiProbeStub(), installed: true, versions: ['3.7.5'], displays: ['3.7.5.1'] }
+      const [statusTool] = sessionTools(() => throwingRuntime(), () => probe).filter(tool => tool.name === 'mw_ide_status')
+      const result = await statusTool.execute({}, { cwd: undefined })
+      assert.equal(result.data.ide_running, false)
+      assert.equal(result.data.workspace, null)
+      assert.equal(result.data.stage_root, null)
+      assert.deepEqual(result.data.installed_versions, ['3.7.5.1'])
+      assert.match(String(result.summary), /Installed MotionWorks IEC v3 version/u)
+    } finally {
+      restoreProfile(savedProfile)
+    }
+  })
+})
+
+describe('mw_search carries source text that survives JSON', () => {
+  it('sanitises lone surrogates and control characters in matched lines', async () => {
+    const root = stagedWorkspace()
+    const engine = createStubEngine({
+      pous: () => ({ pous: [{ name: 'Buffer', has_st_body: true, stream_language: 'ST' }] }),
+      read_text: () => ({ text: `BufferError${String.fromCharCode(0)} := 1; tail ${String.fromCharCode(0xD800)} end;` }),
+    })
+    const service = new ReadService(engine)
+    const found = await service.search({ directory: root }, 'BufferError')
+    assert.equal(found.matches.length, 1)
+    const text = found.matches[0].text
+    assert.equal(hasLoneSurrogate(text), false, 'no lone surrogate survives')
+    assert.equal([...text].some(ch => { const code = ch.codePointAt(0); return code <= 0x08 || code === 0x0B || code === 0x0C || (code >= 0x0E && code <= 0x1F) || code === 0x7F }), false, 'no control character survives')
+    assert.deepEqual(JSON.parse(JSON.stringify(found)), found, 'the result is lossless JSON')
   })
 })
 

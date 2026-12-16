@@ -1,4 +1,50 @@
-## Unreleased
+## [Unreleased]
+
+### Added
+
+- **The dependency board: `engineering_dependencies` reports what this machine needs and installs the
+  pieces the bundle can.** A Carpenter Co EPS session (2026-12) met a plant network with pycomm3 and
+  PyMuPDF absent and pip blocked, hand-rolled CIP reads because the live tools were never loaded, and had
+  no way to ask the host which vendor toolchains were present. The board is a third tool on the
+  `engineering-resources` row and that row's settings page: a triage-grade report of every product the
+  bundle can drive — grouped, with each dependency's state (`ready`, `not_installed`, `stopped`, `manual`,
+  `bundle_native`) and what it unblocks — plus one fixed install command per dependency (winget where
+  there is a winget id, otherwise a script the bundle ships), a recheck, and an uninstall limited to what
+  the bundle installed itself. Licensed pieces (Studio 5000, FactoryTalk View, MotionWorks IEC, Optix
+  Studio) are never installed by the board: the answer is the guidance text and the vendor's own
+  installer. The bundle-native capabilities (live CIP reads, migration readers, docs tools, preview
+  faces) are listed separately and never counted as missing. The board rides the existing row, so it is
+  present whether or not the `reference` switch is on, and no new row, namespace or patch entry was
+  added.
+
+### Changed
+
+- **MotionWorks IEC refuses an unresolvable workspace instead of scanning the wrong directory.** The same
+  session's `mw_project_find` searched the server's profile directory and found nothing, which read as
+  "no projects". The workspace is the session cwd when the host passes one, then the row's Workspace
+  root, then the `mwi.workspace` marker; with none of the three the tools now refuse with
+  `WORKSPACE_UNRESOLVED` and name both ways to set it. `mw_ide_status` still reports the host without a
+  workspace — an unresolved workspace is a fact to carry there, not a failure.
+- **MotionWorks IEC reads the executable's file version when nothing else records one.** The session found
+  `Mwt.exe` but `mw_ide_status` answered `installed_versions: []`. The probe now reads the found
+  executable's file version resource (PowerShell `VersionInfo`, nothing launched), so a host with
+  MotionWorks installed does not report an empty version list; a host whose executable carries no
+  parsable version still answers honestly.
+- **`mw_search` and `mw_references` carry source text that survives JSON.** Four calls in the session
+  failed with "value is not lossless JSON": a POU body line from the vendor's container carried a lone
+  surrogate or control character. Matched lines are now sanitised at the serialization boundary — control
+  characters dropped, lone surrogates become U+FFFD, valid pairs untouched — so a match is never lost to
+  an unrepresentable byte.
+- **`mw_help` lists the installed help catalog instead of dead-ending.** The session hit "choose an exact
+  module from the installed help catalog first" with no catalog to choose from. The engine now returns
+  the archive list, with a hint naming the `module` parameter, whether or not a query was passed, so the
+  next call is always possible.
+- **Skills name what they carry.** The `rockwell-l5x` frontmatter — the catalog surface a session sees
+  before loading the skill — now names the live EtherNet/IP reads and controller identity, closing the
+  discovery gap that left a session hand-rolling pycomm3. The `motionworks-iec` body carries the
+  workspace refusal and the `mw_help` catalog. The `rockwell-l5x` body was 67 characters under its
+  budget, so its live-read guidance stayed in the sections it already had (`Live reads`, `Controller:
+  identity`) and the MPiec caveat lives on the dependency board.
 
 ## 0.112.1 - 2026-12-16
 

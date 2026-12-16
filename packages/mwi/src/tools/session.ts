@@ -13,7 +13,7 @@ import { success } from '../core/result.ts'
 import { MwiError } from '../core/errors.ts'
 import { MWI_KNOWN_VERSIONS, MWI_PRODUCT, MWI_VERSION_LINE, probeMwiHost, type MwiProbe } from '../core/host.ts'
 import { tool, type ToolDefinition } from '../core/tool.ts'
-import { findProjects, stageRootOf, workspaceOf } from '../session/workspace.ts'
+import { findProjects, stageRootOf, workspaceOf, workspaceOrNull } from '../session/workspace.ts'
 import { listBackups } from '../session/backup.ts'
 import { runtimeFor, type SessionRuntime } from '../session/service.ts'
 
@@ -81,7 +81,10 @@ export function sessionTools(runtimeOf: RuntimeFactory = runtimeFor, probeOf: ()
       description: 'Report whether MotionWorks IEC is running, which project is open, the automation version, the active view, the compile state and any blocking dialog. Call it before and after operations that change the IDE.',
       parameters: object({}),
       async run(_args, exec) {
-        const workspace = workspaceOf(exec.cwd)
+        // The IDE status reports the host, not a project: an unresolved
+        // workspace is a fact to carry, not a refusal. A session that found
+        // MotionWorks installed but unconfigured still needs this answer.
+        const workspace = workspaceOrNull(exec.cwd)
         const probe = probeOf()
         const installation = {
           installed: probe.installed,
@@ -91,7 +94,7 @@ export function sessionTools(runtimeOf: RuntimeFactory = runtimeFor, probeOf: ()
           fix: probe.fix,
           detail: probe.detail,
         }
-        const status = await optional(async () => await runtimeOf(workspace).status())
+        const status = workspace === undefined ? undefined : await optional(async () => await runtimeOf(workspace).status())
         if (status === undefined) {
           const detected = probe.installed
             ? probe.displays.length > 0
@@ -102,8 +105,8 @@ export function sessionTools(runtimeOf: RuntimeFactory = runtimeFor, probeOf: ()
             `MotionWorks IEC is not running. ${detected}`,
             {
               ide_running: false,
-              workspace,
-              stage_root: stageRootOf(workspace),
+              workspace: workspace ?? null,
+              stage_root: workspace === undefined ? null : stageRootOf(workspace),
               installed_versions: probe.displays,
               known_versions: [...MWI_KNOWN_VERSIONS],
               known_line: MWI_VERSION_LINE,
@@ -114,7 +117,7 @@ export function sessionTools(runtimeOf: RuntimeFactory = runtimeFor, probeOf: ()
             IDE_COVERAGE,
           )
         }
-        const state = await optional(async () => await runtimeOf(workspace).ideState())
+        const state = await optional(async () => await runtimeOf(workspace as string).ideState())
         const blocked = state?.blocked === true
         return success(
           blocked
@@ -124,7 +127,7 @@ export function sessionTools(runtimeOf: RuntimeFactory = runtimeFor, probeOf: ()
               : 'MotionWorks IEC is running with no project open.',
           {
             workspace,
-            stage_root: stageRootOf(workspace),
+            stage_root: stageRootOf(workspace as string),
             ...status,
             installed_versions: probe.displays,
             known_versions: [...MWI_KNOWN_VERSIONS],

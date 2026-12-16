@@ -21,7 +21,7 @@ export const inject = ['tools']
 
 export const Config = z.object({
   workspace: z.string().default('').volatile().description(
-    'Absolute workspace root for MotionWorks projects. Empty uses the session directory when the host passes one, then the mwi.workspace marker in the profile.',
+    'Absolute workspace root for MotionWorks projects. Empty uses the session directory when the host passes one, then the mwi.workspace marker in the profile; when neither exists the tools refuse with this instruction instead of scanning the wrong directory.',
   ),
   edit: z.boolean().default(true).volatile().description(
     'Seven staged edit tools (code, declarations, structure, blocks, POU packages). On by default; switch it off to drop the largest schemas in the bundle.',

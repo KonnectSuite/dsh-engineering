@@ -95,6 +95,7 @@
     "slc500_docs",
     "engineering_reference",
     "engineering_profile",
+    "engineering_dependencies",
     "ftview_open",
     "ftview_reload",
     "ftview_list",
@@ -392,9 +393,10 @@
       "group": "Engineering resources",
       "tools": [
         "engineering_reference",
-        "engineering_profile"
+        "engineering_profile",
+        "engineering_dependencies"
       ],
-      "contextChars": 1474
+      "contextChars": 2931
     },
     {
       "product": "FactoryTalk View",
@@ -567,13 +569,13 @@
     }
   ],
   "context": {
-    "characters": 189770,
+    "characters": 191227,
     "byProduct": {
       "L5X": 61831,
       "Migration": 10825,
       "PLC-5": 10922,
       "RSLogix 500": 6761,
-      "Engineering resources": 1474,
+      "Engineering resources": 2931,
       "FactoryTalk View": 51847,
       "MotionWorks IEC": 18488,
       "Electrical Designer": 27622

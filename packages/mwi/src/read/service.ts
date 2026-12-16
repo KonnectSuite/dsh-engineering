@@ -36,6 +36,33 @@ export const LIST_KINDS = ['pou', 'variable', 'global', 'type', 'task', 'library
 /** Kinds `mw_get` can read. */
 export const GET_KINDS = ['pou', 'type', 'task', 'block', 'eip'] as const
 
+/**
+ * Make one source line safe to carry in a tool result.
+ *
+ * POU bodies come from the vendor's project container, and a line can carry a
+ * lone surrogate or a control character; JSON cannot represent those
+ * losslessly, so the harness refuses the whole result ("value is not lossless
+ * JSON"). Replace what cannot survive the round trip rather than losing the
+ * match: control characters are dropped, lone surrogates become U+FFFD, and
+ * valid surrogate pairs are left untouched.
+ *
+ * @param line - The raw source line.
+ * @returns Text that serialises and parses back unchanged.
+ */
+function sanitiseText(line: string): string {
+  let out = ''
+  for (const ch of line) {
+    const code = ch.codePointAt(0) ?? 0
+    if (code >= 0xD800 && code <= 0xDFFF) {
+      out += String.fromCharCode(0xFFFD)
+      continue
+    }
+    if (code <= 0x08 || code === 0x0B || code === 0x0C || (code >= 0x0E && code <= 0x1F) || code === 0x7F) continue
+    out += ch
+  }
+  return out
+}
+
 /** The saved-project read service. */
 export class ReadService {
   /**
@@ -137,7 +164,7 @@ export class ReadService {
           truncated = true
           break
         }
-        matches.push({ pou: body.pou, line: index + 1, text: line.trim() })
+        matches.push({ pou: body.pou, line: index + 1, text: sanitiseText(line.trim()) })
       }
       if (truncated) break
     }
@@ -164,7 +191,7 @@ export class ReadService {
           truncated = true
           break
         }
-        matches.push({ pou: body.pou, line: index + 1, text: line.trim() })
+        matches.push({ pou: body.pou, line: index + 1, text: sanitiseText(line.trim()) })
       }
       if (truncated) break
     }

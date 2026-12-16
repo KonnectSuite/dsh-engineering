@@ -12,7 +12,7 @@ import { success } from "../core/result.js";
 import { MwiError } from "../core/errors.js";
 import { MWI_KNOWN_VERSIONS, MWI_PRODUCT, MWI_VERSION_LINE, probeMwiHost } from "../core/host.js";
 import { tool } from "../core/tool.js";
-import { findProjects, stageRootOf, workspaceOf } from "../session/workspace.js";
+import { findProjects, stageRootOf, workspaceOf, workspaceOrNull } from "../session/workspace.js";
 import { listBackups } from "../session/backup.js";
 import { runtimeFor } from "../session/service.js";
 /** What every IDE answer cannot establish. */
@@ -71,7 +71,10 @@ export function sessionTools(runtimeOf = runtimeFor, probeOf = () => probeMwiHos
             description: 'Report whether MotionWorks IEC is running, which project is open, the automation version, the active view, the compile state and any blocking dialog. Call it before and after operations that change the IDE.',
             parameters: object({}),
             async run(_args, exec) {
-                const workspace = workspaceOf(exec.cwd);
+                // The IDE status reports the host, not a project: an unresolved
+                // workspace is a fact to carry, not a refusal. A session that found
+                // MotionWorks installed but unconfigured still needs this answer.
+                const workspace = workspaceOrNull(exec.cwd);
                 const probe = probeOf();
                 const installation = {
                     installed: probe.installed,
@@ -81,7 +84,7 @@ export function sessionTools(runtimeOf = runtimeFor, probeOf = () => probeMwiHos
                     fix: probe.fix,
                     detail: probe.detail,
                 };
-                const status = await optional(async () => await runtimeOf(workspace).status());
+                const status = workspace === undefined ? undefined : await optional(async () => await runtimeOf(workspace).status());
                 if (status === undefined) {
                     const detected = probe.installed
                         ? probe.displays.length > 0
@@ -90,8 +93,8 @@ export function sessionTools(runtimeOf = runtimeFor, probeOf = () => probeMwiHos
                         : `No ${MWI_PRODUCT} installation was detected; the probe inspected ${probe.looked_for.length} locations and none reported a version.`;
                     return success(`MotionWorks IEC is not running. ${detected}`, {
                         ide_running: false,
-                        workspace,
-                        stage_root: stageRootOf(workspace),
+                        workspace: workspace ?? null,
+                        stage_root: workspace === undefined ? null : stageRootOf(workspace),
                         installed_versions: probe.displays,
                         known_versions: [...MWI_KNOWN_VERSIONS],
                         known_line: MWI_VERSION_LINE,

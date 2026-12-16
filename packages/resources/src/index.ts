@@ -15,6 +15,7 @@ import { resourceTools } from './tools.ts'
 import { getProfile } from './store.ts'
 import * as skill from './skill.ts'
 import type { StyleProfile } from './profile.ts'
+import { dependenciesTool, mountDependenciesRoutes } from './dependencies.ts'
 
 /** Plugin name in a composition. */
 export const name = 'engineering-resources'
@@ -43,11 +44,14 @@ interface RowContext {
   get?: (name: string) => unknown
   provide?: (name: string, value: unknown) => void
   plugin?: (plugin: unknown) => void
+  /** The dependency board's route waits for the host's web server through it. */
+  inject?: (names: string[], callback: (scope: unknown) => unknown) => unknown
   logger?: { warn?(message: string): void; error?(message: string): void }
 }
 
 /**
- * Register the resource tools and mount the standards skill.
+ * Register the resource tools, the dependency board's tool and route, and mount
+ * the standards skill.
  *
  * @param ctx - Plugin context with the tool registry and optional services.
  * @param config - Row configuration.
@@ -69,17 +73,23 @@ export function apply(ctx: RowContext, config: Config = {}): void {
   }
   try {
     const getService = (service: string): unknown => (typeof ctx.get === 'function' ? ctx.get(service) : undefined)
-    if (config.reference !== false) {
-      const refused: string[] = []
-      for (const definition of resourceTools(getService)) {
-        try {
-          ctx.tools.register(definition)
-        } catch (error) {
-          refused.push(`${(definition as { name?: string }).name ?? '?'}: ${error instanceof Error ? error.message : String(error)}`)
-        }
+    // The dependency board is its own surface: its tool and route mount even
+    // when the corpus's reference switch is off, so "what is missing on this
+    // host" stays answerable without the standards tools.
+    const refused: string[] = []
+    // The dependency board is its own surface: its tool and route mount even
+    // when the corpus's reference switch is off, so "what is missing on this
+    // host" stays answerable without the standards tools.
+    const definitions = config.reference !== false ? resourceTools(getService) : [dependenciesTool()]
+    for (const definition of definitions) {
+      try {
+        ctx.tools.register(definition)
+      } catch (error) {
+        refused.push(`${(definition as { name?: string }).name ?? '?'}: ${error instanceof Error ? error.message : String(error)}`)
       }
-      if (refused.length > 0) report(`engineering-resources: ${refused.length} tool(s) refused by the harness: ${refused.join('; ')}`)
     }
+    if (refused.length > 0) report(`engineering-resources: ${refused.length} tool(s) refused by the harness: ${refused.join('; ')}`)
+    mountDependenciesRoutes(ctx)
     ctx.provide?.(PROFILES_SERVICE, { get: getProfile } satisfies ProfilesService)
     // Mount the skill as its own plugin: it declares `inject: ['skills']`, so the
     // host activates it when that service exists rather than at this row's turn.
@@ -99,3 +109,14 @@ export { validateProfile, profileId } from './profile.ts'
 export type { StyleProfile } from './profile.ts'
 export { resourceTools, referenceTool, profileTool } from './tools.ts'
 export { SKILL } from './skill.ts'
+export {
+  dependenciesReport,
+  dependenciesAction,
+  dependenciesTool,
+  mountDependenciesRoutes,
+  commandOnPath,
+  MANIFEST,
+  CAPABILITIES,
+  DEPENDENCIES_ROUTE,
+} from './dependencies.ts'
+export type { NeedRow, CapabilityRow, GroupRow, BoardReport, ActionResult, NeedState } from './dependencies.ts'

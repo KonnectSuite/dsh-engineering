@@ -209,6 +209,8 @@ test('apply mounts the ladder preview, the ME display preview, the drawing previ
     'slot:plugins.row.config#@aryacode/dsh-engineering#l5x',
     'slot:plugins.row.config#@aryacode/dsh-engineering#ftview',
     'slot:plugins.row.config#@aryacode/dsh-engineering#mwi',
+    'slot:plugins.row.config#@aryacode/dsh-engineering#optix',
+    'slot:plugins.row.config#@aryacode/dsh-engineering#engineering-resources',
   ]) {
     assert.ok(registrations.includes(expected), `apply did not register ${expected} (got ${registrations.join(', ')})`)
   }

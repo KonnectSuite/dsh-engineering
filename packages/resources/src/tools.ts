@@ -1,10 +1,11 @@
 /**
- * The three resource tools: read the corpus, profile the open project, review a
- * draft.
+ * The resource tools: read the corpus, profile the open project, and read the
+ * dependency board.
  *
  * They are deliberately thin. The corpus tool reads generated files; the profile
- * tool asks the product package that owns the parser; the review tool compares a
- * product's prepared findings with the profile and the corpus rule IDs.
+ * tool asks the product package that owns the parser; the dependency board
+ * (`dependenciesTool`) reads the machine through its own manifest and probes in
+ * `dependencies.ts`, shared with the row's settings page.
  *
  * @module dsh-engineering-resources/tools
  */
@@ -12,6 +13,7 @@
 import { contents, pageBody, search, corpus } from './corpus.ts'
 import { profileId, validateProfile, type StyleProfile } from './profile.ts'
 import { getProfile, rememberProfile } from './store.ts'
+import { dependenciesTool } from './dependencies.ts'
 
 /** The failure envelope every engineering tool returns. */
 function failure(error: unknown): unknown {
@@ -205,9 +207,9 @@ export function profileTool(getService: (name: string) => unknown) {
   }
 }
 
-/** Every tool this package registers. */
+/** Every tool this package registers: the corpus pair, and the dependency board. */
 export function resourceTools(getService: (name: string) => unknown) {
-  return [referenceTool, profileTool(getService)]
+  return [referenceTool, profileTool(getService), dependenciesTool()]
 }
 
 export { getProfile }

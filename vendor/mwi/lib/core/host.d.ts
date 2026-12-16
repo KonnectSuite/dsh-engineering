@@ -87,6 +87,8 @@ export interface MwiProbeDeps {
     readonly readDir?: (path: string) => readonly string[];
     /** Defaults to a read-only `reg query` over the machine uninstall keys. */
     readonly uninstallRegistry?: () => readonly MwiUninstallEntry[];
+    /** Defaults to reading the executable's file version resource via PowerShell. */
+    readonly fileVersion?: (exePath: string) => string;
 }
 /** The honest host answer the tools and the envelope share. */
 export interface MwiProbe {

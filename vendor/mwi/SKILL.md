@@ -60,7 +60,8 @@ A wrapper that points at the wrong directory is refused; repair it with consent,
 - `mw_references` — where one symbol is read or written across POUs.
 - `mw_review` — scope and type checks, integer bounds, unsupported constructs, graphical listing.
 - `mw_help` — search the help source (an extracted tree via `MWI_HELP_TREE`, installed help, manuals,
-  references or patterns) and read one help topic by id without the IDE; the index sync is explicit.
+  references or patterns) and read one help topic by id without the IDE; with no module it lists the
+  installed help catalog. The index sync is explicit.
 
 Saved code and the live IDE model are different sources. When they disagree, say which one you read.
 
@@ -109,5 +110,7 @@ Read the fix instead of retrying blindly:
 - modal dialog or minimized IDE — inspect `mw_ide_status`, resolve it deliberately, then retry;
 - no MotionWorks IEC installation on this host — the answer says `NOT_INSTALLED`, names the locations the
   probe inspected, and gives the fix; do not claim a compile, live or profile result from it;
+- no workspace resolved — the host passed no session directory and no Workspace root or `mwi.workspace`
+  marker is set; set one on the mwi row or in the profile and retry, never scan another folder;
 - a missing row — say the surface is not enabled here;
 - a changed hash — re-read the body and retry.

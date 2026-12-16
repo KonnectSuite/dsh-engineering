@@ -10,7 +10,7 @@ View ME, FactoryTalk Optix, MotionWorks IEC 3, OpenCAD Studio with the OpenCadEl
 RSLogix 5 and RSLogix 500 reads, SLC 500 / PLC-5 to Logix migration, and a read-only DXF/DWG
 drawing preview.
 
-**One bundle: 10 component rows · 229 tools · 7 products · every component is beta**
+**One bundle: 10 component rows · 230 tools · 7 products · every component is beta**
 
 ## What it does
 
@@ -24,7 +24,7 @@ drawing preview.
 | **SLC 500 and PLC-5 to Logix migration** | 8 | on | beta | [Migration](docs/products/migration.md) | Assess a legacy program, lint the `.L5K` the migration wizard writes, resolve its conversion markers, write the report a person signs off from, and search `migration_docs` |
 | **RSLogix 5 (PLC-5) program reads** | 15 | off | beta | [PLC-5](docs/products/plc5.md) | Open a `.RSP` hidden and read program files, ladder, symbols, I/O footprint, chassis configuration and processor identity; six read-only text-export readers and `plc5_docs` |
 | **RSLogix 500 (SLC 500 and MicroLogix) program reads** | 10 | off | beta | [SLC 500](docs/products/slc.md) | Read a text export or `.SLC` export - ladder, data files, I/O footprint, chassis configuration, processor identity and documentation; `slc500_docs`; the `.RSS` automation path answers honestly when it cannot read |
-| **Engineering resources** | 2 | on | beta | [Resources](docs/products/resources.md) | A local standards corpus (IEC 61131-3, Rockwell, Yaskawa, HMI, Optix, craft rules) and a house-style profile of the open project |
+| **Engineering resources** | 3 | on | beta | [Resources](docs/products/resources.md) | A local standards corpus (IEC 61131-3, Rockwell, Yaskawa, HMI, Optix, craft rules), a house-style profile of the open project, and the dependency board that reports what this machine needs and installs the pieces the bundle can |
 | **Ladder, display and drawing previews** | 0 | on | beta | [Architecture](docs/architecture.md) · [Drawing preview](docs/products/ecad/README.md) | Three file viewers: `.l5x`/`.acd` ladder, ME display `.xml`, and DXF/DWG drawings |
 
 Every component is beta until the bundle is declared 1.0: the tool sets and result contracts may
