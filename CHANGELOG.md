@@ -1,8 +1,18 @@
 ## Unreleased
 
+## 0.112.1 - 2026-12-16
+
 ### Changed
 
 - **Runs on AryaCode 0.3.0-rc.2.** The Harness range widens from `^0.2.2-alpha.2` to `^0.2.2-alpha.2 || ^0.3.0-rc.2` and is now declared as `engines.dsh` as well as `dsh.engines.dsh`; the `@deepseek-ai/dsh-*` peers accept `^0.3.0-rc.2` and the Cordis peer widens from `~4.0.4` to `>=4.0.4 <5.0.0`. No tool or viewer code changed.
+- **Fixed - seven component rows activate again on 0.3.0-rc.2.** `entries/activation.js` read
+  `ctx.root`, a plain property the 0.3.0 Cordis context refuses (`cannot get property "root" without
+  inject`), so l5x, ftview, mwi, resources, migration, optix and ecad each threw during activation
+  and never mounted. The root is now resolved through `Symbol.for('cordis.root')`, with the old read
+  kept as fallback for pre-0.3.0 hosts.
+- **README standard shape.** README.md covers what it does, screenshots, requirements, install from
+  the plugin index or the Git spec, usage, configuration, development and the component support
+  table. No tool, viewer or skill code changed for 0.3.0-rc.2.
 
 ## 0.112.0 - 2026-12-16
 
