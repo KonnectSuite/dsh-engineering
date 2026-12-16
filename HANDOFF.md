@@ -6,10 +6,10 @@ Current state of this tree on 2026-12-16. History belongs to [CHANGELOG.md](CHAN
 
 | | |
 | --- | --- |
-| Branch | `main`, **16 commits past the v0.111.0 tag, unpushed**; tag `v0.111.0` points at the release commit. |
-| Version | **0.111.0 released** (2026-12-10, GitHub tag; nothing published to npm). The **0.112.0 batch is staged** under `## [Unreleased]` — see below; it ships only on the owner's go. |
+| Branch | `main`, at the v0.112.0 release commit `3673514` plus this doc commit; tag `v0.112.0` points at the release commit. |
+| Version | **0.112.0 released** (2026-12-16, GitHub tag + Release with tarball and sha256 `ff8b3dae…`; nothing published to npm). |
 | Release state | **GitHub tag, no npm publish.** `pnpm release <x.y.z>` is the release path; the central market card is frozen at 0.109.0 and is not updated for a git tag. |
-| Unreleased work | The 24-item review batch: draft-fidelity fixes, the dead trend tool retired, `l5x_draft_bulk_replace`, bounded results, the ftview alarm/cross-reference/recency/path/recreate fixes, both skills reworked, mojibake repaired. |
+| Unreleased work | None staged; 0.112.0 carries the 24-item eight-session review batch (below). |
 | Surface | **229 declared tools** (l5x 60, ftview 53, mwi 24, optix 35, migration 8, plc5 15, slc 10, engineering-resources 2, electrical 22), **204 default-on** — `l5x_start_plc_trend` retired, `l5x_draft_bulk_replace` added. 10 rows. |
 | Generated reference | `docs/reference/tools.md` + `tools.json`: **194 tools** in 24 groups (the 32 vendored Optix tools are not generated). |
 | Context budget | `defaultOnTools` **204**; `defaultOnSchemaCharacters` ceiling **172,087** (raised 2026-12-16; dated measurements in `components.json`). |
@@ -17,14 +17,17 @@ Current state of this tree on 2026-12-16. History belongs to [CHANGELOG.md](CHAN
 | Starters | `optix_template` offers **two** starters, `arya-optix-ipc` and `arya-optix-panel`, both blank. The branded `arya-optix-app` starter was retired in 0.106.0. |
 | Optix toolchain on this host | ftx-mcp **1.0.9** installed at `C:\Users\KNPhu\ftx-mcp` (venv + two scheduled tasks with no triggers), service on `:8765`/`:8766`, CDP Chrome on `:9222`, bridge on `:8768`. The AryaAI-managed 1.0.7 install was removed. The plugin starts the service on the first bridge call. |
 
-## 0.112.0 — staged from the eight-session review, not released
+## 0.112.0 — released 2026-12-16 from the eight-session review
 
 Prepared 2026-12-16 from a deep review of 8 real engineering sessions on the Kim Slitter 10 workspace
 (Solstice/Honeywell 624 — SLC 500 → Compact 5380 migration + HMI rework, run 2026-12-11 → 12-15 on the
 installed 0.111.0). The persisted review — per-session evidence quotes, the cross-cutting clusters and
 their dispositions — is
 [evidence/slitter-2026-12-session-review.md](evidence/slitter-2026-12-session-review.md); the session
-digests it was distilled from lived in ephemeral temp storage.
+digests it was distilled from lived in ephemeral temp storage. Released on the owner's go as
+`v0.112.0` (release commit `3673514`, tarball sha256 `ff8b3daec5ec60379909a86d4ff4e3e4372176df0c0b92cf9e8a5f3f094517c9`).
+The release script itself was fixed in `c634473`: the version bump and the pack now run through pnpm —
+npm is not installed on this host and never was part of this toolchain.
 
 The batch, all implemented on `main` except the release-gated verification:
 
@@ -52,10 +55,11 @@ The batch, all implemented on `main` except the release-gated verification:
 
 Verified on this host: l5x suite 50 files (4 load-sensitive probes time out under full parallelism and
 pass in isolation), ftview 40 files / 354 tests + 3 skipped, root gate 93 files, components/tool-reference
-21, `docs:check` and `check:package` conforming. **Not verified**: the release evidence rule — every
-changed tool exercised end to end on Dev AryaCode against scratch copies of the real Slitter files — and
-the live-read proof, deferred while 192.168.1.10 was unreachable (2026-12-16). Release `v0.112.0` only on
-the owner's go.
+21, `docs:check` and `check:package` conforming. **Not verified**: the Dev AryaCode end-to-end smoke —
+no Dev AryaCode instance exists on this host (`%LOCALAPPDATA%\AryaCode-dev` is absent, and installing one
+is an AryaCode-side action this repository does not own); the owner was told and explicitly accepted the
+release without it — and the live-read proof, deferred while 192.168.1.10 is unreachable. Both are
+recorded under "Not proved" and pick up on any host with Dev AryaCode.
 
 ## Distribution migration (2026-12-04)
 
@@ -307,9 +311,11 @@ above. Its authoring scripts live outside the checkout, in
   match it. `docs/products/optix/design-loop-contract.md` carries this as an open item.
 - **PLC download / RUN on the 5069-L320ER at 192.168.1.3** — the SDK offline build does not converge on this
   host and a download needs approvals a session cannot grant.
-- **0.112.0 release evidence.** The batch is unit-verified and gate-green, but no changed tool has been
-  exercised end to end on Dev AryaCode yet (the release evidence rule), and the live-read proof is
-  deferred while 192.168.1.10 is unreachable (2026-12-16). Both are release-gated.
+- **0.112.0 Dev AryaCode smoke and live-read proof.** The batch shipped unit-verified and gate-green
+  with the cross-reference and alarm fixes exercised against the real Slitter files, but no changed tool
+  has been exercised end to end through a Dev AryaCode mount — no Dev instance exists on this host — and
+  the live-read proof is deferred while 192.168.1.10 is unreachable (2026-12-16). The owner accepted the
+  release without the smoke; both pick up on a host with Dev AryaCode.
 
 ## Picking it up
 
@@ -330,9 +336,11 @@ above. Its authoring scripts live outside the checkout, in
    — it is a better advert than any starter, and it is already proved end to end.
 5. `C:\Users\KNPhu\AryaCode\KonnectSuite\optix-scratch\.tmp-ftx-review\` is scratch (probe scripts, MCP helpers, screenshots, the gap analysis). Promote what is
    worth keeping into `scripts/` or `docs/port/`, then delete the folder.
-6. **The 0.112.0 batch is staged and waits for the owner's go** (section above): run the Dev AryaCode
-   end-to-end verification first (the release evidence rule), then `pnpm release 0.112.0`. Versions are
-   immutable; the registry lags minutes.
+6. **The next batch is empty.** 0.112.0 shipped the eight-session review batch; stage new work under
+   `## [Unreleased]` and release in one batch when the owner says ship. The first pickup item for any
+   host with Dev AryaCode: the 0.112.0 end-to-end smoke (changed tools against scratch copies of the
+   real Slitter files) and the live-read proof, then record both here. Versions are immutable; the
+   registry lags minutes.
 7. **Mojibake: the single-layer damage is repaired; the CHANGELOG's historical runs stay.** The
    2026-12-16 cleanup repaired 43 single-layer cp1252 misreads across nine files (the Optix and
    electrical skills, `AGENTS.md`, the migration engine comments, an ftview knowledge page, two test
