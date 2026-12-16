@@ -8,7 +8,7 @@
   },
   "skillPolicy": {
     "defaultBudget": 8000,
-    "note": "A skill body is injected into the request when the skill is invoked, so the budget is a context-cost ceiling. Depth belongs in docs/ and is linked, not embedded. The tested pair cost is the sum of two product bodies: l5x 10265 + ftview 7975 = 18240 characters (about 4.6k tokens), so a workflow skill must stay near 3k to keep a three-skill load near 6k."
+    "note": "A skill body is injected into the request when the skill is invoked, so the budget is a context-cost ceiling. Depth belongs in docs/ and is linked, not embedded. The tested pair cost is the sum of two product bodies: l5x 10265 + ftview 7975 = 18240 characters (about 4.6k tokens), so a workflow skill must stay near 3k to keep a three-skill load near 6k. ftview raised 9500 -> 10400 on 2026-12-16 (body measured 10357) when the skill gained the export-first flow with deliverable surfacing, the bounded refresh, the staged-edit and ftview_find rules, import-package hygiene and the cross-reference dialect note; offsetting dropped only text the tool descriptions and call results already carry. l5x stays at 16000 (body measured 15933 after offsetting compose detail the knowledge pages carry)."
   },
   "maturityPolicy": {
     "stability": [
@@ -72,6 +72,7 @@
           "verification_id",
           "spec_json",
           "arguments_json",
+          "data_type",
           "paste_text",
           "neutral_text",
           "start_stop_latch",
@@ -134,11 +135,12 @@
       "skill": {
         "name": "factorytalk-view",
         "file": "packages/ftview/SKILL.md",
-        "budget": 9500,
+        "budget": 10400,
         "allow": [
           "view_id",
           "displays_json",
           "export_root",
+          "output_root",
           "states_json",
           "animations_json",
           "children_json",

@@ -166,6 +166,19 @@
   working directory, refusing a relative path with no working directory (`OUTPUT_UNRESOLVABLE`)
   rather than guessing; `ftview_export` reports the absolute path in its summary as well as its
   data.
+- **The skills carry the session's lessons.** The L5X skill now says: after `l5x_draft_apply`, run
+  `l5x_run_checks` without a severity filter and treat `UNCATALOGUED_INSTRUCTION` as blocking; point
+  at the `structure-tag-dialect` knowledge page for timer-preset and structure-member changes; name
+  `l5x_draft_bulk_replace` for instruction migrations (symbol mode is 0.113.0, the scratch-copy
+  pattern until then); promote `l5x_edit_io_descriptions` with the never-hand-edit-module-XML and
+  never-regex-the-L5X rules; and bound the re-upload loop — "I updated the file" means reopen,
+  compare against the previous backup, report the delta and stop. The FactoryTalk View skill gained
+  the export-first flow (pick by database recency, absolute `output_root`, no disk inventory),
+  present-the-tag-CSV-and-alarm-status unprompted, the alarm-version honesty rule, caption/format
+  edits through staged tools, display scans through `ftview_find` never the shell, import-package
+  hygiene with the delete-first recreate steps, the cross-reference dialect note and the same
+  bounded refresh via `ftview_compare`. Compose-adjacent detail the knowledge pages already carry
+  left the L5X body; the FactoryTalk View budget rose 9500 -> 10400 with the measured count noted.
 
 ## 0.111.0 - 2026-12-10
 

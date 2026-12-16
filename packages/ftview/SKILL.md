@@ -38,12 +38,16 @@ is ever written to `<workspace>/_backups`.
 1. Call `ftview_open` with the export folder. Keep the returned `view_id`.
 2. Later calls may omit `view_id` when exactly one export is open.
 3. Ask only for the exports the task needs: display XML, tag CSV, or L5X for binding.
+4. **"I updated the project."** Re-export, `ftview_compare` against the previous export, report the
+   delta in a few lines, and stop; a deep review only on request.
 
 ## Inspect
 
 - `ftview_list` enumerates displays or tags, with a name filter and paging.
 - `ftview_get` reads one display (its named objects) or one tag row.
-- `ftview_find` searches displays, object names, object attribute values and tags.
+- `ftview_find` searches displays, object names, object attribute values and tags. Scan display
+  content with it — never `pwsh`/`grep` over the export: the search understands the display XML and
+  its tag bindings, a shell scan reads every file to answer one question.
 
 ## Check and compare
 
@@ -60,6 +64,8 @@ is ever written to `<workspace>/_backups`.
   them — follow the project, record the waiver.
 - `ftview_compare` compares two opened exports by display name, tag name and file hash.
 - `ftview_cross_reference` joins the export's tags to an L5X: device address, display use, logic use.
+  SLC data-table addresses (`F9:014`, `F9[14]`, `B13[0].10`) join to their file root, with the
+  element reported as structural context.
 
 ## Editing
 
@@ -70,6 +76,8 @@ unavailable, say editing is not enabled here rather than trying another tool.
 - `ftview_draft_display_add` copies an existing display to a new name.
 - `ftview_draft_tag_upsert` stages one HMI tag change; ftview_draft_tags stages a batch of them in one call.
 - One operation per call. Each returns the draft id and the operation count; nothing is written yet.
+- Caption and format edits go through `ftview_draft_object_set` or `ftview_bulk_set` — never
+  hand-edit the export XML: a raw edit is an edit you cannot diff, validate or roll back.
 - `ftview_validate` re-parses the edited copy, checks the changed displays against the installed
   `Gfx-ME*.xsd` and lists findings (including `DRAFT_OVERLAP`); `ftview_apply` refuses a document the vendor schema rejects.
 - `ftview_apply` writes a NEW export folder plus `Displays/BatchImport_<app>.xml` and `IMPORT.md`, the
@@ -83,10 +91,11 @@ unavailable, say editing is not enabled here rather than trying another tool.
 
 Start from the installed application:
 
-1. `ftview_apps` lists the ME applications installed on this host.
-2. `ftview_export` writes one to a NEW folder through the vendor export server. Studio need not be
-   open; the application is not modified. Add tags with `ftview_tag_snapshot`, and pass `export_root`
-   to `ftview_studio_export_prepare` for an alarm snapshot.
+1. `ftview_apps` lists the installed ME applications, each with its database's last-write date —
+   pick by recency, not by disk inventory (`CRAFT-ORD-01`).
+2. `ftview_export` writes one to a NEW folder through the vendor export server — pass an absolute
+   `output_root`. Studio need not be open; the application is not modified. **Present the tag CSV
+   and the alarm status in the answer unprompted**, not only in `data`.
 3. `ftview_open` that folder, then author against it:
    - `ftview_draft_display_scaffold` for a new screen: chrome plus `slots` rectangles to place into;
    - `ftview_draft_screen` for a whole screen in one call: the scaffold plus up to four cards of
@@ -104,15 +113,9 @@ Start from the installed application:
 
 ## The object contract
 
-Read the contract instead of guessing:
-
-1. `ftview_object_types all="true"` returns the element names the installed schema declares, a
-   per-type `guide` (required attributes, children, one note) and what this export uses.
-2. `ftview_object_types type="momentaryButton"` returns what the schema declares for it:
-   its attributes with the values allowed, its child elements, and how many this export has.
-3. `ftview_draft_object_add` refuses an element the schema does not declare, and refuses attributes,
-   enum values or children it does not declare for it. `left`, `top`, `width`, `height`
-   are filled when omitted. One object per call.
+Read the contract instead of guessing: `ftview_object_types all="true"` lists the element names the
+installed schema declares and what this export uses; `type="momentaryButton"` returns that element's
+attributes with the values allowed, its child elements, and how many this export has.
 
 Rules the guide encodes:
 
@@ -139,14 +142,19 @@ same rows and quoting as the wizard), alarms are decoded from `M_Alarms/MachineA
 neither needs Studio; the decoder matches wizard XML byte-for-byte.
 `ftview_studio_export_accept` validates or copies either file. If a database is missing, fall back to
 `ftview_studio_export_prepare` (tags: standalone DatabaseConverter; alarms: Studio wizard + `export_root`).
+A refused or partial alarm decode is reported, not hidden: the decoder covers the database shapes it
+has seen, and a version it has not seen goes to the Studio wizard rather than a guessed decode.
 ## Import and verify
 
 `ftview_apply` writes the folder, the manifest and `IMPORT.md`. Then:
 
 1. Draw every display in the package with `ftview_render` and read the PNGs first; `ftview_studio_import_prepare` names any display this chat never drew.
-2. A human imports the manifest in FactoryTalk View Studio; pass `current_export` so each display is typed create or update.
-3. `ftview_verify_import` exports again and compares object by object: `matched: true` for every display is the only proof the import landed.
-4. Creating the `.mer` and downloading it stay Studio and ME Transfer Utility steps.
+2. One managed package folder per application; delete a superseded package instead of leaving it
+   beside the live one. A display whose staged content adds objects comes back as **create** with
+   delete-first steps in `IMPORT.md` — honor them, or the import is refused.
+3. A human imports the manifest in FactoryTalk View Studio; pass `current_export` so each display is typed create or update.
+4. `ftview_verify_import` exports again and compares object by object: `matched: true` for every display is the only proof the import landed.
+5. Creating the `.mer` and downloading it stay Studio and ME Transfer Utility steps.
 
 ## Studio
 

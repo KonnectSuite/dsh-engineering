@@ -24,17 +24,16 @@ are read-only; controller writes need per-call human approval.
   `l5x_open_project`, no file as the deliverable.
 - Use `l5x_compose_logic`: a named pattern with `arguments_json`, or NeutralText `rungs` directly. No
   project, writes nothing; it returns `paste_text` and the tag declarations the rung expects.
-- **Put `paste_text` in a fenced code block** in the answer: it is Studio's own copy format — mnemonics
-  and operands space separated, parallel branches `BST` … `NXB` … `BND`, no parentheses, no semicolon.
-  It is a review form: a plain Ctrl+V on the v37.05 ladder canvas edits the selected instruction or does
+- **Put `paste_text` in a fenced code block** in the answer: it is Studio's own copy format. It is a
+  review form: a plain Ctrl+V on the v37.05 ladder canvas edits the selected instruction or does
   nothing, so apply the change through the import routes below. List the tags to declare.
 - NeutralText grammar: one rung per line ending in `;`; instructions are `MNEMONIC(operands)`;
   **parallel branches are `[path1,path2]`**, for example
   `[XIC(Start),XIC(Run)]XIO(Stop)OTE(Run);`. `l5x_compose_logic` validates syntax and catalogued
   instruction names; it cannot check tag existence/types without a project.
-- **Both formats parse.** Text copied out of a Studio routine is accepted by `l5x_compose_logic`,
-  `l5x_draft_rung` and `l5x_compose_rung`, so a rung the engineer pasted can be staged as-is. `paste_text`
-  always returns the Studio format; `neutral_text` beside it is the bracket form.
+- **Both formats parse.** Text copied out of a Studio routine is accepted by the compose and draft
+  tools, so a rung the engineer pasted can be staged as-is. `paste_text` always returns the Studio
+  format; `neutral_text` beside it is the bracket form.
 - A pasted rung is a complete answer on its own; open the project and use the
   `draft_*`/`l5x_compose_rung` path only when the change must land in an export.
 
@@ -49,6 +48,8 @@ when that is the source of truth. Never write to `<workspace>/_backups`.
 1. `l5x_open_project` with the export path; keep `project_id`. Later calls may omit it when one project is open.
 2. A read refuses a changed export with `STALE_EXPORT`; reopen before continuing.
 3. `l5x_project_overview` states the export's limits first: protected routines, vendor types, safety tasks.
+4. **"I updated the file."** Reopen it, `l5x_compare_projects` against the backup of the previous
+   version, report the delta in a few lines, and stop; a deep review only on request.
 
 ## Find the thing
 
@@ -124,7 +125,8 @@ when that is the source of truth. Never write to `<workspace>/_backups`.
   Rename a draft's controller by editing its `ProjectProperties` route, not by hand-editing the XML
   declaration.
 - `l5x_build_acd_from_draft` imports one changed routine into a new ACD, builds it and exports.
-- `l5x_edit_io_descriptions` edits module/channel text.
+- Module description and channel text: `l5x_edit_io_descriptions` — pass the ACD and this chat's
+  baseline export; never hand-edit module XML.
 - `l5x_studio_review_evidence` checks names and verbatim quotes before you report.
 - `l5x_controller_approval_status` says whether this session can ask. If it says controller actions
   cannot be requested, **stop and ask the engineer to switch the session to a preset that asks for
@@ -160,20 +162,26 @@ when that is the source of truth. Never write to `<workspace>/_backups`.
   program, Import Routine. `l5x_export_rungs` writes a *rung export* — in the Ladder Editor, Import
   Rungs. Not interchangeable: Import Rungs on a routine export answers 5078-0. `l5x_docs` carries
   the offline and online workflow pages. Drafts belong to this chat.
-- **Prove the edit offline, then hand it over.** Reopen the written file, `l5x_run_checks` it, and
-  `l5x_compare_projects` the source against it: the diff must be exactly the draft's operations. That is
-  the evidence, and it needs no Studio.
+- **Prove the edit offline, then hand it over.** Reopen the written file, run `l5x_run_checks`
+  **without a severity filter** — treat `UNCATALOGUED_INSTRUCTION` as blocking — and
+  `l5x_compare_projects` the source against it: the diff must be exactly the draft's operations. That
+  is the evidence, and it needs no Studio.
+- Timer presets or structure member values (`.PRE`, `.MAXI`): read the `l5x_docs` page
+  `structure-tag-dialect` for Studio's two representations and the proven MOVE-into-`.PRE` pattern.
+- `l5x_draft_bulk_replace` migrates one instruction across a routine or program in one validated
+  pass (the OSR→ONS class); symbol/member replacement is 0.113.0 — until then, the scratch-copy
+  pattern below.
 - **When the composer cannot express the change** (`FAL`/`FSC`, or a shape it refuses), edit the
   export at text level: copy the source into the backup folder, edit the **copy** with the harness
   file tools, then `l5x_open_project` + `l5x_run_checks` + `l5x_compare_projects` on it. Never edit the engineer's
-  source in place; name the file to import.
+  source in place; name the file to import. Never regex the L5X for a change: stage it, or edit the
+  copy with targeted edits you can diff.
 
 ## Compose
 
 - `l5x_list_instructions` lists slots and kinds; read it first. Its flags are enforced: array_tag,
   array_element, array_or_element, no_array, immediate, minimum/maximum, types (MESSAGE, alarms, PID,
   CONTROL).
-- For a chat-only answer, `l5x_compose_logic` is the no-project/no-file path.
 - `l5x_compose_rung` builds a rung from `spec_json` or one of these patterns, whose arguments are exact:
   `start_stop_latch` start/stop/run; `fault_latch` fault/reset/latched (two rungs);
   `ton_delay` enable/timer/preset_ms; `interlock` conditions (array) and output;
@@ -185,35 +193,31 @@ when that is the source of truth. Never write to `<workspace>/_backups`.
   rungs; `l5x_routine_diagram` draws existing logic.
 - Legacy names (`XPY`, `ASN`, `ACS`, `ATN`) are `EXPT`, `ASIN`, `ACOS`, `ATAN` in v36+. `l5x_compose_rung` writes the project's spelling.
 - `l5x_draft_routine` takes RLL, ST, FBD or SFC. **FBD and SFC take no body**: create the routine, then `l5x_draft_fbd`/`l5x_draft_sfc`.
-- `l5x_draft_udt` declares a data type; `l5x_draft_program` declares a program and schedules it into a task.
 - FBD: a block **is an instance** - its first operand names a tag of the block's structure (`FBD_MATH` for `ADD`).
   Wires use `ToParam` in and `FromParam` out, and **blocks may wire to each other**. A sheet that both writes and
   reads one tag makes Studio abort the import.
 - SFC: exactly one initial step, and a condition **must reference a tag or member** - `TRUE` fails as an undefined
   tag while `Step_1.DN` builds. `l5x_draft_sfc` creates the `SFC_STEP`, `SFC_ACTION` and BOOL tags itself.
-- `l5x_draft_tag` also accepts `TIMER`, `COUNTER`, `PID`, `STRING`, `CONTROL`, `SERIAL_PORT_CONTROL`, `ALARM_ANALOG`, `ALARM_DIGITAL`, `MESSAGE` and any **AOI name**.
+- `l5x_draft_tag` accepts any **AOI name** as `data_type`, plus the built-in structures the parameter lists.
 - AOI call: instance tag first, then only the parameters whose `Required` is true.
-- Serial ASCII (`ABL`, `ARD`, ...) is **catalogued but unmodelled**: the installed v37 help set has no
-  page for it and a 1756-L71 build answers "Unknown instruction", so `l5x_compose_rung` refuses with
-  `INSTRUCTION_NOT_MODELLED`. Raw rung text through `l5x_draft_rung` only where the controller and
-  Studio revision are known to support it; no build proved one here.
-- String positioning operands are **1-based**: `MID(s,5,1,d)` builds, and `0` fails with
-  `RxCMP_E_AUDIT_OUTOFRANGE`. `STOD` and `DTOS` convert between STRING and a number.
+- Serial ASCII (`ABL`, `ARD`, ...) is **catalogued but unmodelled**: `l5x_compose_rung` refuses with
+  `INSTRUCTION_NOT_MODELLED`; raw rung text only where the controller and Studio revision are known
+  to support it.
+- String positioning operands are **1-based** (`MID(s,5,1,d)` builds; a zero start fails); `STOD` and
+  `DTOS` convert between STRING and a number.
 - Bit instructions (`AND`, `OR`, `XOR`, `NOT`, `BTD`, `MEQ`) are **input-type**: end the rung with an output, or
   Studio answers `AUDIT_OUTPUTS`.
 - These rung rules rest on 1756-PM008J (output placement, nesting, rung-condition semantics); instruction
   semantics and fault tables on 1756-RM018A and 1756-PM014O.
-- `MSG(tag)` takes one `MESSAGE` tag and ends the rung; real code gates it with `ONS`. `COP` and `FLL` take
-  `(source element, destination element, length)` and `(value, destination element, length)`.
+- `MSG(tag)` takes one `MESSAGE` tag and ends the rung; real code gates it with `ONS`. `COP`/`FLL`
+  operand shapes: `l5x_list_instructions`.
 - A build failing with `Server execution failed` is transient: retry once.
-- `FAL` and `FSC` are **not modelled**: eight shapes were refused by the compiler, so writing them is a hand job
-  until a real export shows the accepted form. The composer answers `INSTRUCTION_NOT_MODELLED` rather than guessing.
-- `JSR` takes the routine **and** a return parameter: `JSR(Sub,0)` builds, and `JSR(Sub)` fails with
-  `RxCMP_E_AUDIT_INVALIDNOOFOPS`.
+- `FAL` and `FSC` are **not modelled**: the composer answers `INSTRUCTION_NOT_MODELLED` rather than
+  guessing; writing them is a hand job until a real export shows the accepted form.
 - A rung whose only instruction is `SBR()` is refused (`LgxSrv_E_FATAL_ERROR`; `AUDIT_OUTPUTS` beside `RET`). Write
   the body without a header rung, or declare parameters.
-- Repair: `l5x_run_checks` names it, `l5x_compose_rung` with `mode: "replace"` rewrites the rung, `l5x_draft_apply` writes a new
-  export. Verify in Studio; `l5x_verify_offline_l5x` builds it only where the SDK is licensed.
+- Repair: `l5x_run_checks` names it, `l5x_compose_rung` `mode: "replace"` rewrites the rung,
+  `l5x_draft_apply` writes a new export. Verify in Studio.
 
 ## Documentation
 
