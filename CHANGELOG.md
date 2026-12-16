@@ -117,6 +117,15 @@
   `l5x_export_rungs` results now state that the source export is untouched and that the written
   file is the deliverable — stale copies elsewhere in the workspace are not — beside the path,
   sha256 and Studio import route they already returned.
+- **Alarm databases that hold no alarms now decode.** `Slitter10_HMI` and `SL10_PV1000_30OCT2024`
+  write their 138-byte `Alarms` stream with a `[count u16][reserved u32]` message-section header
+  instead of the populated databases' `[count u32][pad u16]` — both version 16, same record shape
+  — and the decoder refused them at the message table ("Expected a string tag at byte 40").
+  `parseAlarmsStream` now reads either form: a count that cannot fit in the remaining bytes marks
+  the narrow form, and both headers consume the same six bytes, so the records start at the same
+  offset. The real `Slitter10_HMI` database is now a fixture; it decodes to zero alarms and
+  exports wizard-shaped XML (`history-size="25"`, `display-name="[ALARM]"`, empty trigger and
+  message tables) without the wizard.
 
 ## 0.111.0 - 2026-12-10
 

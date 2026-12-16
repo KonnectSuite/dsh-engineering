@@ -153,6 +153,34 @@ describe('rendering the alarm XML of a wizard-exported application', () => {
     })
   })
 
+  it('decodes a near-empty database that writes the narrow message-section header', () => {
+    // Slitter10_HMI holds no alarms: its Alarms stream is 138 bytes and its
+    // message-section header is [count u16][reserved u32] instead of the
+    // populated databases' [count u32][pad u16]. The records and the trailer
+    // are the version-16 shape either way, and the whole stream must consume.
+    withApplication('Slitter10_HMI', folder => {
+      const streams = readCompoundFile(join(folder, 'M_Alarms', 'MachineAlarms.mal'))
+      const parsed = parseAlarmsStream(streams.get('Alarms') as Buffer)
+      expect(parsed.version).toBe(16)
+      expect(parsed.triggerCount).toBe(0)
+      expect(parsed.messageCount).toBe(1)
+      const db = decodeAlarmStreams('Slitter10_HMI', streams)
+      // The single record is the settings record, not a message.
+      expect(db.triggers).toHaveLength(0)
+      expect(db.messages).toHaveLength(0)
+      // The wizard-shaped XML exports too: one <alarm> carrying the settings
+      // block and empty trigger and message tables.
+      const xml = join(folder, 'alarms.xml')
+      const exported = exportAlarmSnapshot('Slitter10_HMI', xml, folder)
+      expect(exported.triggers).toBe(0)
+      expect(exported.messages).toBe(0)
+      const drawn = readFileSync(xml, 'utf8')
+      expect(drawn).toContain('history-size="25"')
+      expect(drawn).toContain('display-name="[ALARM]"')
+      expect(drawn).toContain('<triggers>')
+    })
+  })
+
   it('decodes the localised string table by id', () => {
     withApplication('CC019_Main', folder => {
       const ls = parseLsStream(readCompoundFile(join(folder, 'M_Alarms', 'MachineAlarms.mal')).get('ls00000409') as Buffer)
