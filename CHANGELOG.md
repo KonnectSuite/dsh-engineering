@@ -1,3 +1,32 @@
+## 0.114.0 - 2026-12-17
+
+### Fixed
+
+- **On-demand tool loading is back on AryaCode 0.3.0-rc.2.** The 0.3.0 host removed the per-step
+  `register(tool, { when })` condition (its tool-registry-roots change replaced it with per-Agent
+  visibility) and silently ignores the second argument. Every engineering row's tools were therefore
+  declared at the first step: in a standard session's first request header 182 of the 288 tools —
+  about 219,000 characters, ~55k tokens of a 78k-token header — were engineering schemas the session
+  had not asked for, which is what made a 262k-token model tight. `entries/activation.js` now puts
+  each component's tools in one gate registry that the row includes with `ctx.tools.include`: a
+  fresh Agent gets none of them, a successful skill load (or `/name` invocation) reveals that
+  component's tools on the next step, a resumed session recovers its surface from the declared
+  request header, and the unscoped view still lists every definition for tool order and restrictions.
+  Volatile switches keep working: a disposed part withdraws its tools and a remount reuses the same
+  gate. A host without `include` (before 0.3.0) still gets the per-step condition, so older profiles
+  behave as they did.
+
+### Changed
+
+- **The test suite now runs against the host packages the bundle claims.** devDependencies moved from
+  `@deepseek-ai/dsh-*` 0.2.2-alpha.x to 0.3.0-rc.2 (the peer range already named it). The activation
+  spec's fake host now behaves like the 0.3.0 registry — `register(tool)` takes one argument and
+  visibility comes from included registries asked with the Agent as scope — and a new
+  `test/activation-host.spec.mjs` mounts probe parts on the real `@deepseek-ai/dsh-tools`
+  `ToolsService` and `NativeToolRegistry`. The previous fake accepted `register(definition,
+  options)` and asserted the `when` option, which is why the suite stayed green while the gate was
+  dead on the host.
+
 ## 0.113.1 - 2026-12-16
 
 ### Fixed

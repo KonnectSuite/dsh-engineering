@@ -7,12 +7,24 @@
  * for anything. The schemas only earn their place once the work matches, and the
  * skill that carries the method is already in the catalog.
  *
- * The host's tool registry takes a per-step condition — `register(definition,
- * { when })` — evaluated once for each model step; a false answer keeps the tool
- * out of that step's request: no schema, no PTC binding, no dispatch. So each row
- * registers its tools exactly as before and this module supplies the condition:
- * a component's tools are visible to an agent once it has loaded a skill whose
- * body names one of them.
+ * On the 0.3.0 host a model step declares exactly the tools its Agent can see.
+ * Visibility is per Agent: `ctx.tools.include(registry)` includes another
+ * registry's entries, and every query passes the viewing scope (the Agent) to
+ * the included registry as `get(name, scope)` / `getAll(scope)`. So a row does
+ * not register its tools with the host directly. Each component has one gate
+ * (a registry shaped like the host's own AgentToolRegistry), the parts register
+ * into it through the gated context, and the host includes it. The gate answers
+ * a scoped query with the component's tools only once that Agent has loaded a
+ * skill whose body names one of them; an unscoped query — the include-time
+ * conflict check, tool order, catalogs, `names()` — lists every definition, as
+ * the host's AgentToolRegistry does. A fresh Agent therefore sees zero
+ * engineering tools and pays zero schema characters; the skill catalog is the
+ * only cost.
+ *
+ * A harness before 0.3.0 has no `include`: its tools service took a per-step
+ * condition instead, `register(definition, { when })`. When the tools service
+ * has no `include` this module still supplies that condition, so an older
+ * harness keeps the on-demand behaviour it always had.
  *
  * Two observations arm the gate, because a skill can arrive two ways:
  *
@@ -107,6 +119,19 @@ const sessions = new Map()
 const watching = new WeakSet()
 /** Tool names per request header, cached on the frozen header the session keeps. */
 const declared = new WeakMap()
+/** Gate registries by cordis root: one per root, one per component inside it. */
+const gates = new WeakMap()
+/** Gate inclusions by cordis root: the disposer returned by the host's `include`. */
+const included = new WeakMap()
+
+/**
+ * The cordis root a context belongs to.
+ * @param ctx - any context of the tree.
+ * @returns the root context.
+ */
+function rootOf(ctx) {
+  return ctx?.[Symbol.for('cordis.root')] ?? ctx?.root ?? ctx
+}
 
 /**
  * Whether a tool name belongs to a component.
@@ -116,6 +141,79 @@ const declared = new WeakMap()
  */
 function owns(spec, name) {
   return spec.prefixes.some(prefix => name.startsWith(prefix))
+}
+
+/**
+ * Build the gate registry one component registers into.
+ *
+ * The shape is the one the host's `ctx.tools.include` reads: `get(name, scope)`
+ * and `getAll(scope)`. `scope` is the Agent whose step is being prepared, or
+ * undefined for the unscoped view (the include-time conflict check, tool order,
+ * catalogs). An Agent the component was not revealed to gets nothing; the
+ * unscoped view gets every definition.
+ *
+ * @param component - the component id from {@link COMPONENTS}.
+ * @returns the registry handed to `ctx.tools.include`.
+ */
+function createGate(component) {
+  /** Definitions this component's parts registered, by tool name. */
+  const defs = new Map()
+  /** The definitions an Agent may see, or none. */
+  const visible = scope => scope === undefined || scope === null ? [...defs.values()]
+    : admits(component, scope) ? [...defs.values()] : []
+  return {
+    /** The component this gate admits for (diagnostics and tests). */
+    component,
+    /**
+     * Register one definition with the gate.
+     * @param definition - the tool definition the part built.
+     * @returns the disposer that removes it.
+     */
+    register(definition) {
+      const name = definition?.name
+      if (typeof name !== 'string' || name === '') {
+        throw new TypeError(`activation: the ${component} part registered a tool without a name`)
+      }
+      // A volatile part can remount before its previous fiber finished disposing,
+      // so the newest registration wins and the older disposer leaves it alone.
+      const previous = defs.get(name)
+      defs.set(name, definition)
+      return () => {
+        if (defs.get(name) !== definition) return
+        if (previous !== undefined) defs.set(name, previous)
+        else defs.delete(name)
+      }
+    },
+    get(name, scope) {
+      const definition = defs.get(name)
+      if (definition === undefined) return undefined
+      if (scope === undefined || scope === null) return definition
+      return admits(component, scope) ? definition : undefined
+    },
+    getAll(scope) {
+      return visible(scope)
+    },
+  }
+}
+
+/**
+ * The gate registry for a component under a root, created on first use.
+ * @param root - the cordis root.
+ * @param component - the component id.
+ * @returns the component's gate.
+ */
+function gateFor(root, component) {
+  let byComponent = gates.get(root)
+  if (byComponent === undefined) {
+    byComponent = new Map()
+    gates.set(root, byComponent)
+  }
+  let gate = byComponent.get(component)
+  if (gate === undefined) {
+    gate = createGate(component)
+    byComponent.set(component, gate)
+  }
+  return gate
 }
 
 /**
@@ -181,6 +279,9 @@ function declaredNames(agent) {
  * caller). Fail-closed when the predicate itself cannot answer, so a broken
  * condition hides a component instead of failing step preparation.
  *
+ * This is the gate's admission rule: the included gate registry asks it on
+ * every scoped query, and the legacy `{ when }` condition asks it per step.
+ *
  * @param component - the component id from {@link COMPONENTS}.
  * @param agent - the agent preparing the step.
  * @returns whether the component's tools participate in this step.
@@ -209,9 +310,9 @@ export function admits(component, agent) {
 }
 
 /**
- * The registration options for one component's tools.
+ * The registration options a host before 0.3.0 reads per step.
  * @param component - the component id.
- * @returns the options object the host reads per step.
+ * @returns the options object with the per-step `when` condition.
  */
 export function activated(component) {
   if (COMPONENTS[component] === undefined) throw new Error(`activation: unknown component "${component}"`)
@@ -237,7 +338,7 @@ export function activated(component) {
  */
 export function observe(ctx) {
   if (ctx === undefined || ctx === null || typeof ctx.on !== 'function') return
-  const root = ctx[Symbol.for('cordis.root')] ?? ctx.root ?? ctx
+  const root = rootOf(ctx)
   if (typeof root !== 'object' || root === null || watching.has(root)) return
   watching.add(root)
   root.on('tools/result', (exec, result) => {
@@ -264,7 +365,41 @@ export function observe(ctx) {
 }
 
 /**
- * A context whose tool registrations carry the component's gate.
+ * Include a component's gate in the host's tool tree, once per root.
+ *
+ * The host's `ctx.tools.include(registry)` makes the gate's entries reach the
+ * roots the row's scope reaches; every query then asks the gate for the viewing
+ * Agent. Called after the parts registered, so a name the host's layer already
+ * offers fails the include at load. A row that remounts a volatile part reuses
+ * the same gate; when the row's scope is disposed the inclusion ends with it
+ * and the record is dropped, so a row loaded again includes a fresh gate.
+ *
+ * A host before 0.3.0 has no `include` and takes the `{ when }` path instead.
+ *
+ * @param ctx - the row's context.
+ * @param component - the component whose gate is included.
+ */
+function includeGate(ctx, component) {
+  const tools = ctx?.tools
+  if (tools === undefined || tools === null || typeof tools.include !== 'function') return
+  const root = rootOf(ctx)
+  let byComponent = included.get(root)
+  if (byComponent === undefined) {
+    byComponent = new Map()
+    included.set(root, byComponent)
+  }
+  if (byComponent.has(component)) return
+  const dispose = tools.include(gateFor(root, component))
+  byComponent.set(component, dispose)
+  if (typeof ctx.effect === 'function') {
+    ctx.effect(() => () => {
+      if (byComponent.get(component) === dispose) byComponent.delete(component)
+    })
+  }
+}
+
+/**
+ * A context whose tool registrations go into the component's gate.
  *
  * The parts register tools on the context they are handed and never see this
  * wrapper, so no package source changes. Everything except `tools`, `plugin` and
@@ -285,7 +420,7 @@ function gated(ctx, component) {
       const value = Reflect.get(target, key, target)
       if (key === 'tools' && value !== null && typeof value === 'object') {
         if (tools === undefined || tools.target !== value) {
-          tools = { target: value, proxy: gatedTools(value, component) }
+          tools = { target: value, proxy: gatedTools(ctx, value, component) }
         }
         return tools.proxy
       }
@@ -309,19 +444,36 @@ function gated(ctx, component) {
 }
 
 /**
- * A tools service whose `register` adds the component's condition.
+ * A tools service whose `register` puts the component's tools behind its gate.
+ *
+ * On a 0.3.0 host (`include` present) a registration goes into the gate and is
+ * tied to the registering context's lifetime, so disposing a volatile part
+ * removes its tools again. On an older host `register` adds the component's
+ * `{ when }` condition instead.
+ *
+ * @param ctx - the context the registering part holds.
  * @param tools - the real tools service.
  * @param component - the component whose tools this subtree registers.
  * @returns a proxied tools service.
  */
-function gatedTools(tools, component) {
+function gatedTools(ctx, tools, component) {
   const bound = new WeakMap()
   const spec = COMPONENTS[component]
+  const gatedByInclude = typeof tools.include === 'function'
+  const root = gatedByInclude ? rootOf(ctx) : undefined
   const condition = context => admits(component, context?.agent)
   return new Proxy(tools, {
     get(target, key) {
       const value = Reflect.get(target, key, target)
       if (key === 'register' && typeof value === 'function') {
+        if (gatedByInclude) {
+          return definition => {
+            if (COMPONENTS[component] === undefined) return value.call(target, definition)
+            const gate = gateFor(root, component)
+            const attach = () => gate.register(definition)
+            return typeof ctx.effect === 'function' ? ctx.effect(attach) : attach()
+          }
+        }
         return (definition, options) => {
           const name = definition?.name
           if (spec === undefined || typeof name !== 'string' || !owns(spec, name)) {
@@ -377,7 +529,9 @@ function gatedPart(part, component) {
  */
 export function mount(ctx, component, part, config) {
   observe(ctx)
-  return ctx.plugin(gatedPart(part, component), config)
+  const fiber = ctx.plugin(gatedPart(part, component), config)
+  includeGate(ctx, component)
+  return fiber
 }
 
 /**
@@ -398,4 +552,5 @@ export function apply(ctx, component, part, config = {}) {
     throw new TypeError(`activation: the ${component} part has no apply`)
   }
   part.apply(gated(ctx, component), config)
+  includeGate(ctx, component)
 }

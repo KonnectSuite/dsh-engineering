@@ -57,6 +57,15 @@ Turn any row off from its Configure page when the profile is read-only or the re
 tight. PLC-5 and SLC 500 are read-only surfaces on a legacy platform, so they ship listed and
 disabled until a person enables them.
 
+## On-demand tools
+
+A fresh session sends the bundle's skill catalog and no engineering tool schemas. Every row's tools
+sit behind a component gate that the host includes: an Agent sees a row's tools only after its
+session has loaded a skill that names one of them (`rockwell-l5x` reveals the L5X and standards
+tools on the next step, and no other product's), or when the request header the session already sent
+declares one. On AryaCode 0.3.0 the gate is the host's own per-Agent tool visibility
+(`ctx.tools.include`); on an older host it falls back to the per-step `when` condition.
+
 ## Screenshots
 
 ![The engineering viewer showing a ladder-logic routine](docs/figures/viewer-ladder.png)

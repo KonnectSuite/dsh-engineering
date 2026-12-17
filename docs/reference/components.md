@@ -95,10 +95,11 @@ evidence behind.
 
 ## Context budget
 
-A mounted row does not cost every request. `entries/activation.js` registers each tool with a per-step
-condition, so the host declares a row's schemas only after this session loads a skill that names one of
-its tools (see [conditional admission](../architecture.md#conditional-admission)). Two surfaces are
-budgeted: what an idle session sends — the skill catalog — and what a fully activated row sends.
+A mounted row does not cost every request. `entries/activation.js` puts each component's tools behind
+a gate the host includes (per-Agent visibility on 0.3.0; a per-step `when` condition on older hosts),
+so the host declares a row's schemas only after this session loads a skill that names one of its tools
+(see [conditional admission](../architecture.md#conditional-admission)). Two surfaces are budgeted:
+what an idle session sends — the skill catalog — and what a fully activated row sends.
 
 `docs/reference/tools.json` measures the schema surface per group and per product, and `components.json`
 records the ceilings:

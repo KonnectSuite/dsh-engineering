@@ -158,13 +158,20 @@ injected into the request when it is invoked; depth belongs on `docs/` pages and
 
 ## Conditional admission
 
-Registering a tool is not declaring it. `@deepseek-ai/dsh-tools` accepts
-`register(definition, { when })` and evaluates that condition once per model step; `false` keeps the tool
-out of the tool list, the PTC bindings and dispatch, and the row pays nothing for it that step.
-`entries/activation.js` is the bundle's only gate: `mount()` and `apply()` wrap the context a part is
-given so every `tools.register` it makes carries the condition for its row.
+Registering a tool is not declaring it. On 0.3.0 a model step declares what its Agent can see:
+visibility is per Agent, and a registry included with `ctx.tools.include(registry)` is asked for the
+viewing Agent through `get(name, scope)` and `getAll(scope)`. The host's own Office tools use that
+seam (`AgentToolRegistry`), and the bundle's gate does too. `entries/activation.js` is the bundle's
+only gate: each component has one gate registry, `mount()` and `apply()` hand every part a context
+whose `tools.register` puts the definition in that gate, and the row includes the gate once. A fresh
+Agent gets nothing from it; an unscoped query — the include-time conflict check, tool order, catalogs —
+lists every definition, as the host's own registry does.
 
-The condition is open when the session has loaded a skill that names one of the row's tools, or when the
+Hosts before 0.3.0 have no `include`: their tools service took a per-step condition instead,
+`register(definition, { when })`. When the tools service has no `include`, `entries/activation.js`
+falls back to that condition, so an older harness keeps its on-demand behaviour.
+
+The gate is open when the session has loaded a skill that names one of the row's tools, or when the
 request header it already sent declares one. That table is `COMPONENTS` in the same module:
 
 | Row | Prefixes | Skills that admit it |
@@ -193,9 +200,10 @@ prose and gate cannot drift. Three consequences are deliberate:
   A project skill that reuses a bundle skill's name admits that row, because the name is the key.
 
 The gate fails open when there is no agent (an executor test, a scripted caller) and fails closed when
-its own predicate throws, so a broken condition hides a row rather than failing step preparation. On a
-harness older than `0.2.2-alpha.2` the second argument to `register` is ignored, every schema is sent as
-before, and nothing breaks.
+its own predicate throws, so a broken condition hides a row rather than failing step preparation. A
+gate included before its part has registered (cordis applies a mounted plugin on a later turn) is
+live: the host asks the registry on every query. On a harness that has neither `include` nor the
+second argument to `register`, every schema is sent as before, and nothing breaks.
 
 ## Switches
 
@@ -212,8 +220,8 @@ row is absent (`dsh: [...] patch: entry "..." not found`) and the bundle refuses
 `toolPolicy`, `capabilities`) inherited from a different harness. That filter lives in that fork of
 `@deepseek-ai/dsh-tool-skill`; the DeepSeek Harness (AryaCode) line's copy has no such config, so the
 layer could only ever be skipped on an older harness or fail composition on the current one. The
-replacement is [conditional admission](#conditional-admission): the same intent, but the condition is
-evaluated by the host per step and no harness config is involved.
+replacement is [conditional admission](#conditional-admission): the same intent, but the gate is
+evaluated by the host per Agent (per step on older hosts) and no harness config is involved.
 
 ## The EtherNet/IP surface
 

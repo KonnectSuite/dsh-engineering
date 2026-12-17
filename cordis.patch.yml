@@ -19,10 +19,12 @@
 # when the profile is read-only or the request budget is tight.
 #
 # A mounted row is not a declared row. Each entry registers its tools with
-# `entries/activation.js`, which attaches a per-step condition: the host omits a
-# tool from the request until this session has loaded a skill that names it, so
-# a fresh session sends the skill catalog only. Loading `rockwell-l5x` sends the
-# L5X and standards tools on the next step, and no other product's.
+# `entries/activation.js`, which puts them behind a component gate the host
+# includes (`ctx.tools.include`, per-Agent tool visibility since 0.3.0; a
+# per-step `when` condition on older hosts): the host omits a tool from the
+# request until this session has loaded a skill that names it, so a fresh
+# session sends the skill catalog only. Loading `rockwell-l5x` sends the L5X
+# and standards tools on the next step, and no other product's.
 #
 # The patch only ever inserts. It must never target a row another bundle owns:
 # a profile without that row makes composition fail ("patch: entry ... not

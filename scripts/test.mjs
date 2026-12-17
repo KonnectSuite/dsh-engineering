@@ -30,6 +30,7 @@ const BUNDLE = [
   'test/config.spec.mjs',
   'test/entries-schema.spec.mjs',
   'test/activation.spec.mjs',
+  'test/activation-host.spec.mjs',
   'test/netlogic.spec.mjs',
   'test/optix-chain.spec.mjs',
   'test/optix-arm.spec.mjs',
