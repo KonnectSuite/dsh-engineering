@@ -372,10 +372,11 @@ layout: they are read-only history.
 
 ## Compatibility and verification
 
-The bundle is pinned to the DeepSeek Harness `0.2.x` line: `dsh.engines.dsh` is
-`^0.2.1-rc.3 || ^0.2.2-alpha.2`, `@deepseek-ai/dsh-tool-skill` is a `^0.2.0-rc.2` peer and Cordis
-`~4.0.4` (peer); a profile on another line refuses the bundle at boot rather than composing it
-partially, and it runs on Node `^22.19.0` or `>=24.0.0`.
+The bundle supports the DeepSeek Harness `0.2.x` through `0.4.x` lines: `engines.dsh` and
+`dsh.engines.dsh` are `^0.2.2-alpha.2 || ^0.3.0-rc.2 || ^0.4.0-rc.2`, the `@deepseek-ai/dsh-*`
+peers carry the matching arms (see `package.json`), and Cordis is `>=4.0.4 <5.0.0` (peer); a profile
+on another line refuses the bundle at boot rather than composing it partially, and it runs on Node
+`^22.19.0` or `>=24.0.0`.
 
 ```sh
 pnpm test          # patch invariants, docs agreement, tool reference, components, client face

@@ -1,3 +1,12 @@
+## 0.114.1 - 2026-12-30
+
+### Fixed
+
+- **Runs on AryaCode 0.4.0-rc.2.** `engines.dsh` and `dsh.engines.dsh` now declare
+  `^0.2.2-alpha.2 || ^0.3.0-rc.2 || ^0.4.0-rc.2`; the `@deepseek-ai/dsh-*` peers gained the same
+  `^0.4.0-rc.2` arm. The bundle already used only Host APIs that remain on 0.4 and has no tool,
+  viewer or skill change in this release.
+
 ## 0.114.0 - 2026-12-17
 
 ### Fixed

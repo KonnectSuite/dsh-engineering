@@ -1,8 +1,8 @@
 # AryaCode Engineering
 
-[![Version](https://img.shields.io/badge/version-0.112.1-informational.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.114.1-informational.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![DSH 0.3.0-rc.2](https://img.shields.io/badge/DSH-0.3.0--rc.2-6b4fbb.svg)
+![DSH 0.4.0-rc.2](https://img.shields.io/badge/DSH-0.4.0--rc.2-6b4fbb.svg)
 
 **Automation-engineering tools, skills and file viewers for DeepSeek Harness / AryaCode.** One
 install gives an agent the surfaces an automation engineer works in: Studio 5000, FactoryTalk
@@ -81,9 +81,9 @@ More figures and diagrams live in `docs/figures/` and `docs/diagrams/`; the prin
 
 | Component | Requirement |
 | --- | --- |
-| Host | DSH / AryaCode `^0.2.2-alpha.2 \|\| ^0.3.0-rc.2` (verified on AryaCode 0.3.0-rc.2) |
+| Host | DSH / AryaCode `^0.2.2-alpha.2 \|\| ^0.3.0-rc.2 \|\| ^0.4.0-rc.2` (verified on AryaCode 0.4.0-rc.2) |
 | Node.js | `^22.19.0 \|\| >=24.0.0` |
-| Host-provided peers | `@deepseek-ai/cordis` `>=4.0.4 <5.0.0`; `@deepseek-ai/dsh-compaction-basic`, `dsh-llm`, `dsh-subprocess`, `dsh-typert-protocol`, `dsh-util-values` at `^0.2.1-rc.3 \|\| ^0.2.2-alpha.2 \|\| ^0.3.0-rc.2`; `dsh-tool-skill` `^0.2.0-rc.2 \|\| ^0.3.0-rc.2`; `dsh-tools` `^0.2.2-alpha.2 \|\| ^0.3.0-rc.2` |
+| Host-provided peers | `@deepseek-ai/cordis` `>=4.0.4 <5.0.0`; `@deepseek-ai/dsh-compaction-basic`, `dsh-llm`, `dsh-subprocess`, `dsh-typert-protocol`, `dsh-util-values` at `^0.2.1-rc.3 \|\| ^0.2.2-alpha.2 \|\| ^0.3.0-rc.2 \|\| ^0.4.0-rc.2`; `dsh-tool-skill` `^0.2.0-rc.2 \|\| ^0.3.0-rc.2 \|\| ^0.4.0-rc.2`; `dsh-tools` `^0.2.2-alpha.2 \|\| ^0.3.0-rc.2 \|\| ^0.4.0-rc.2` |
 | Product tools | Each component row states its own prerequisites (for example Studio 5000, FactoryTalk View ME, Office/Office Open XML readers, a browser for print figures). See [docs/getting-started.md](docs/getting-started.md). |
 
 ## Install into DSH / AryaCode
@@ -103,14 +103,14 @@ More figures and diagrams live in `docs/figures/` and `docs/diagrams/`; the prin
 
 1. Open **Plugins -> Installed** and install a plugin from a Git spec.
 2. Enter `github:KonnectSuite/dsh-engineering` (default branch) or pin the release tag:
-   `github:KonnectSuite/dsh-engineering#v0.112.1`.
+   `github:KonnectSuite/dsh-engineering#v0.114.1`.
 3. Confirm the install and restart AryaCode if the Plugins page asks.
 
 ### Not from npm
 
 AryaCode Engineering is released from GitHub (the GitHub release carries the tarball). It is
 **no longer installed from npm**: the registry's newest copy is 0.109.0 and is older than the
-current GitHub release 0.112.1. Use the index or the Git spec above.
+current GitHub release 0.114.1. Use the index or the Git spec above.
 
 ## Usage
 
@@ -143,9 +143,9 @@ harness (`e2e:ladder`, `e2e:diagrams`, `e2e:routines`, ...).
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md). 0.112.1 is the current release. It carries the
-AryaCode 0.3.0-rc.2 ranges in `engines.dsh`, `dsh.engines.dsh` and the peer ranges, and the
-Cordis root fix below. No tool or viewer code changed for 0.3.0-rc.2.
+See [CHANGELOG.md](CHANGELOG.md). 0.114.1 is the current release. It carries the
+AryaCode 0.4.0-rc.2 ranges in `engines.dsh`, `dsh.engines.dsh` and the peer ranges. No tool or
+viewer code changed for 0.4.0-rc.2.
 
 ## License
 
